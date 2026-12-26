@@ -14,6 +14,8 @@ button { cursor:pointer; }
    Textfelder haben immer mindestens 16 px, sonst zoomt das iPhone beim Antippen hinein */
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .telefon, .telefon * { touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+/* Berührt wird immer der ganze Knopf, nie der Text darin. Den tauscht das Zeichnen aus, und das iPhone meldet das Loslassen nur dem Teil, auf dem der Finger aufgesetzt hat */
+.telefon [data-tu] * { pointer-events:none; }
 .telefon :is(input, textarea) { -webkit-user-select:text; user-select:text; }
 /* Hell oder dunkel gilt fest, wie gewählt. Ohne „only“ dürfte iOS 27 eine helle Seite selbst abdunkeln. In der App liegt das Telefon direkt im Body, dann folgt die ganze Seite */
 :root, .telefon { color-scheme:light; color-scheme:only light; }

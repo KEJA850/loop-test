@@ -4,10 +4,12 @@ Mitlauf/erwartet-<Fassung>.txt, eine Zeile je Eintrag (pruef hat dieselben Tests
   muss Klasse 5                   so viele Fälle müssen gelaufen sein
   gruen Klasse/testName           muss mit „passed“ dastehen
 Maßgeblich ist test.log, das Protokoll von Xcode selbst. junit.xml verschweigt abgestürzte Tests. Rot ist ein Test, wenn er scheitert, wenn er in Xcodes Liste „Failing tests:“ steht oder wenn er beginnt und nie endet, also abstürzt.
-Loops Tests aus LoopKitTests warten manchmal nur 10 Sekunden, und der Rechner bei GitHub ist langsam. --nochmal schreibt höchstens fünf davon auf, die unerwartet rot und nicht abgestürzt sind. Der Ablauf lässt sie einzeln nochmal laufen und gibt das Protokoll mit --zweiter.
-Für das Bündel LoopTests gilt das nie, denn dort liegen unsere eigenen Tests und alles, was unsere Patches berührt. Ein echter Fehler, der nur manchmal kommt, verschwände sonst.
-Eine Ausnahme: AlertStoreTests (Lauf 51918994861). Diese Tests von Loop warten nur 1,5 Sekunden. Kommt die Antwort später, greift sie auf etwas zu, das der Test schon weggeräumt hat, und das Testprogramm stürzt ab. Unsere Patches ändern AlertStore nicht.
-Auch dort nur, wenn jede Meldung „Exceeded timeout“ heißt oder jeder Absturzbericht von Loop auf AlertStoreTests.swift selbst zeigt (--berichte). Was wiederholt wurde und warum, steht im Ergebnis.
+Nochmal: Viele von Loops Tests warten nur 1,5 oder 10 Sekunden, und der Mac bei GitHub hängt manchmal. --nochmal schreibt auf, welche einmal einzeln nachlaufen dürfen, --zweiter nimmt das zweite Protokoll dazu. Dafür muss alles davon stimmen:
+  - Der Test steht in einer Datei von Loop aus LoopTests oder LoopKitTests, die unsere Patches nicht ändern. Unsere eigenen Tests laufen nie nach.
+  - Seine Datei nennt nichts, was in einer von uns geänderten Datei steht. Das liest dieses Skript jedes Mal selbst aus patches/ ab. Dazu nie, was in NIE steht: alles, was Insulin ausrechnet.
+  - Jede Meldung zu ihm heißt „Exceeded timeout“. Oder er stürzte ab, weil die zu späte Antwort eines anderen Tests derselben Datei noch kam. Dann muss jeder Absturzbericht von Loop in eine Testdatei zeigen, in der ein Test zu lange wartete.
+  - Es sind höchstens fünf. Sind es mehr, läuft keiner nach.
+Ist er beim zweiten Mal rot, bleibt er rot. Jeder steht mit Grund im Ergebnis.
 Eine andere Ausgabe kann die Zeile mit dem Ergebnis zerreißen (Lauf 51923143366). Dann sieht ein grüner Test aus wie abgestürzt. Er gilt nur als grün, wenn Xcode selbst seine Klasse grün abschließt, siehe gruene_klassen.
 Bei original wird nur gezählt."""
 import re
@@ -19,7 +21,8 @@ import abstuerze
 
 FALL = re.compile(r"Test Case '-\[(\w+)\.(\w+) (test\w*)\]' (started|passed|failed|skipped)")
 MELDUNG = re.compile(r"error: -\[\w+\.(\w+) (test\w*)\] : (.*)")
-HOECHSTENS, NUR_AUS, AUSNAHME = 5, "LoopKitTests", "AlertStoreTests"
+HOECHSTENS, ORTE = 5, {"LoopTests": "Loop/LoopTests", "LoopKitTests": "LoopKit/LoopKitTests"}
+NIE = ("LoopDataManager", "DeviceDataManager", "DoseEnactor", "DoseMath", "LoopAlgorithm", "LoopMath", "InsulinMath", "SimpleBolus", "BolusEntry", "ManualEntryDose", "AlertManager", "UserNotificationAlertScheduler")
 ZU_LANGSAM = "Asynchronous wait failed: Exceeded timeout"
 
 
@@ -74,18 +77,41 @@ def meldungen(bericht, text):
     return aus
 
 
-def warum_nochmal(test, was, buendel, gesagt, ordner):
-    """Der Grund, warum dieser Test noch einmal laufen darf. Leer heißt: darf er nicht."""
-    if buendel == NUR_AUS and was == "failed":
-        return f"Test von Loop aus {NUR_AUS}"
-    if test.split("/")[0] != AUSNAHME:
-        return ""
-    if was == "failed" and gesagt and all(ZU_LANGSAM in m for m in gesagt):
-        return "Test von Loop, wartet nur 1,5 Sekunden, der Rechner war zu langsam"
+def von_uns_geaendert():
+    """(Dateien, die unsere Patches ändern, alle Namen, die darin stehen, auch die von geänderten Tests). Ohne Patches gibt es nichts abzulesen, dann darf auch nichts nachlaufen."""
+    dateien = {d for p in Path("patches").glob("*.patch") for d in re.findall(r"^diff --git a/\S+ b/(\S+)", p.read_text(encoding="utf-8", errors="replace"), re.M)}
+    namen = {Path(d).stem.split("+")[0] for d in dateien if d.endswith(".swift")}
+    for d in dateien:
+        if d.endswith(".swift") and Path(d).is_file():
+            namen |= set(re.findall(r"^\s*(?:@\w+ )*(?:\w+ )*(?:class|struct|enum|protocol|actor) (\w+)", Path(d).read_text(encoding="utf-8", errors="replace"), re.M))
+    return dateien, namen
+
+
+def testdatei(klasse, buendel, geaendert, namen):
+    """Die Datei von Loop, in der diese Testklasse steht, wenn ihre Tests nachlaufen dürfen. Sonst None."""
+    if not geaendert or buendel not in ORTE or klasse.startswith(NIE):
+        return None
+    for p in sorted(Path(ORTE[buendel]).rglob("*.swift")):
+        inhalt = p.read_text(encoding="utf-8", errors="replace")
+        if re.search(rf"^(?:@?\w+ )*class {klasse}\b", inhalt, re.M):
+            return None if namen & set(re.findall(r"\w+", inhalt)) else p
+    return None
+
+
+def gruende_nochmal(unerwartet, ergebnis, buendel, gesagt, ordner):
+    """Welche Tests noch einmal laufen dürfen, und warum. Die Bedingungen stehen ganz oben."""
+    geaendert, namen = von_uns_geaendert()
+    orte = {t: p.name for t in unerwartet if (p := testdatei(t.split("/")[0], buendel.get(t), geaendert, namen))}
+    zu_spaet = {t for t in orte if gesagt.get(t) and all(ZU_LANGSAM in m for m in gesagt[t])}
+    dateien = {orte[t] for t in zu_spaet}
+    aus = {t: "Loops eigener Test, er wartete zu kurz, der Rechner war zu langsam" for t in zu_spaet if ergebnis[t] == "failed"}
     stellen = abstuerze.stellen(ordner) if ordner else []
-    if was == "abgestürzt" and stellen and all(s.split(":")[0] == f"{AUSNAHME}.swift" for s in stellen):
-        return f"Test von Loop, der Absturz liegt im Test selbst ({stellen[0]})"
-    return ""
+    if stellen and {s.split(":")[0] for s in stellen} <= dateien:
+        for t in orte:
+            hier = [s for s in stellen if s.split(":")[0] == orte[t]]
+            if ergebnis[t] == "abgestürzt" and hier:
+                aus[t] = f"Loops eigener Test, eine zu späte Antwort kam erst nach dem Aufräumen, Absturz im Test selbst ({hier[0]})"
+    return aus if len(aus) <= HOECHSTENS else {}
 
 
 def lies_liste(fassung):
@@ -129,8 +155,8 @@ def main():
     soll_rot, zahl, gruen, weg = lies_liste(fassung)
     unerwartet = rot - soll_rot
     gesagt = meldungen(bericht, text)
-    gruende = {t: warum_nochmal(t, ergebnis[t], buendel.get(t), gesagt.get(t, []), wert("--berichte")) for t in unerwartet}
-    darf_nochmal = {t for t, g in gruende.items() if g}
+    gruende = gruende_nochmal(unerwartet, ergebnis, buendel, gesagt, wert("--berichte"))
+    darf_nochmal = set(gruende)
     if wert("--zweiter"):
         zweites = lies_protokoll(Path(wert("--zweiter")))[0]
         wackelig = {t for t in darf_nochmal if zweites.get(t) == "passed"}
@@ -138,8 +164,7 @@ def main():
             print(f"::warning::Einmal wiederholt: {t}, beim zweiten Mal {'grün' if t in wackelig else 'wieder rot'}. Grund: {gruende[t]}")
         unerwartet -= wackelig
     if wert("--nochmal"):
-        noch = sorted(darf_nochmal)
-        Path(wert("--nochmal")).write_text("".join(f"{buendel[t]}/{t}\n" for t in noch) if len(noch) <= HOECHSTENS else "", encoding="utf-8", newline="\n")
+        Path(wert("--nochmal")).write_text("".join(f"{buendel[t]}/{t}\n" for t in sorted(darf_nochmal)), encoding="utf-8", newline="\n")
     if not fertig:
         weg.append("Das Protokoll hört mittendrin auf, Xcode ist nicht fertig geworden")
     for klasse, n in zahl.items():

@@ -88,3 +88,9 @@ Die Regeln lesen nichts davon, sie reichen es höchstens weiter (`start({ ...S }
 | `W.offen` | was nach der Antwort offen sein wird. Seine Uhrzeiten laufen mit, solange sie wartet |
 
 **Kurze Sperren und das Warten beim Zeichnen zählen mit `performance.now()`,** nie mit der Uhrzeit. Stellt sich die Uhr am iPhone zurück, wären die Knöpfe sonst eine Stunde lang taub.
+
+## Tippen
+Am iPhone zählt ein Klick nur, wenn beim Loslassen noch derselbe Knopf unter dem Finger liegt. Darum gilt:
+- **Im selben Blatt wird kein Knopf ausgetauscht, den es danach noch gibt** (`ersetze` in `regeln.js`). Neu gemalt wird nur, was sich dazwischen ändert.
+- **`BEIM_TIPPEN`** nennt alles, was bestimmt, wohin eine Ziffer geht und was sie heißt. Diese Knöpfe hören selbst auf die Finger, zählen in der Reihenfolge des Aufsetzens und auch dann, wenn die Seite gerade einen neuen Stand holt. **Kommt ein solcher Knopf dazu, gehört er in diese Liste,** sonst landet eine Ziffer im falschen Feld. In `probe/t8-jede-ziffer.mjs` steht dieselbe Liste noch einmal von Hand (`ZIELE`).
+- `TASTEN_SOFORT = false` schaltet nur das eigene Hören ab. Dann zählen wieder die Klicks.

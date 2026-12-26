@@ -6,6 +6,7 @@ Loops Rechnung, Sensor und Platte sind hier gespielt.
 import copy
 import datetime as dt
 import json
+import math
 import os
 import re
 
@@ -13,6 +14,7 @@ ORDNER = os.path.dirname(os.path.abspath(__file__))
 FAST = 4                 # bis 4 Minuten gilt als dasselbe Ereignis (T14)
 MIN = 60_000
 STUNDE = 60 * MIN
+SENDEN_NACH = 72 * STUNDE      # so lange nach dem letzten Senden steht „Bitte Daten an Kevin senden“ da (T23, 4.1)
 ZURUECK = 36 * STUNDE    # so weit reicht der Abgleich (T13), davor nimmt der Kern nichts Neues an
 SCHEMA = json.load(open(os.path.join(ORDNER, "bruecke.schema.json"), encoding="utf-8"))
 NUR_KERN = {"loop", "ie", "vergleich", "ohne_vergleich", "eingabe", "frueher", "bewertungen", "stand", "ende_eingabe", "geplant", "nur"}
@@ -121,10 +123,24 @@ def rund2(x):
     return round(x + 1e-9, 2)
 
 
+def gerundet(x, stufen):
+    """„Wirkt noch“: zur nächsten Stufe, genau die Hälfte weg von 0, und nie „−0“."""
+    return ohne_komma(math.copysign(math.floor(abs(x) * stufen + 0.5) / stufen, x))
+
+
+def ohne_komma(x):
+    """4.0 und 4 sind dieselbe Zahl. Python schriebe zwei verschiedene Texte."""
+    if isinstance(x, dict):
+        return {k: ohne_komma(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [ohne_komma(v) for v in x]
+    return int(x) if isinstance(x, float) and x.is_integer() else x
+
+
 def abdruck(auftrag, inhalt):
     """FNV-1a, 64 Bit, über den Text mit sortierten Schlüsseln. Nur der Kern rechnet ihn, die Seite nie."""
     h = 0xCBF29CE484222325
-    for b in json.dumps([auftrag, inhalt], sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode():
+    for b in json.dumps(ohne_komma([auftrag, inhalt]), sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode():
         h = ((h ^ b) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
     return f"{h:016x}"
 
@@ -296,6 +312,7 @@ class Kern:
         self.noetig, self.abgeglichen_bis, self.zahl_seit = 0, -1, None      # `noetig` zählt, was einen Abgleich verlangt
         self.geladen_mit, self.neuer_versuch, self.nach, self.gleich = None, True, [], None
         self.huelle = lambda name: None      # was die Hülle dabei tut
+        self.wirkung = {"insulin": 2.1, "essen": 18, "insulin_kurve": [2.1] * 25, "essen_kurve": [18] * 25}      # was Loop liefert, ungerundet
         self.p, self.unlesbar, self.vorlaeufig = None, False, False
         self._starte()
 
@@ -403,7 +420,7 @@ class Kern:
 
         `gleich` ist der Eintrag, dessen Rechnung gleich nach diesem Schreiben beginnt.
         """
-        self._ohne_haengende(neu, gleich)
+        self._ohne_haengende(self._mit_zeitzone(neu), gleich)      # eine neue Zeitzone steht im selben Schreiben, egal was er gerade bucht (2.3)
         neu["stand"] = self.p["stand"] + 1
         neu["geschrieben"] = self.u.jetzt_text()
         f = schema_fehler({"$ref": "#/$defs/protokoll"}, neu)
@@ -454,8 +471,9 @@ class Kern:
             self.nach = []
             if x.grund != "veraltet" and (x.grund != "speichern" or x.was):
                 self.startzeilen.append(f"Auftrag {name} abgelehnt: {x.grund} {x.was or ''}")
-        if not kopf["geschrieben"] and not self.unlesbar and name in SCHEMA["x-auftraege"] and SCHEMA["x-auftraege"][name]["bucht"]:
-            self.pruefe_zeitzone()      # gebucht ist nichts, also schreibt er eine neue Zeitzone für sich
+        bucht = SCHEMA["x-auftraege"].get(name, {"bucht": True})["bucht"]      # einen ohne bekannten Namen behandelt er wie einen, der bucht
+        if bucht and (not kopf["geschrieben"] or name == "kevin_bestaetigt") and not self.unlesbar:
+            self.pruefe_zeitzone()      # im Protokoll ist nichts gebucht, also schreibt er eine neue Zeitzone für sich
         self.punkt("vor der Antwort")
         self.schicke("laden" if name == "laden" and kopf["ok"] else "antwort", kopf)      # jede Antwort trägt die Nummer des Auftrags
         self._danach()
@@ -773,7 +791,8 @@ class Kern:
             raise Abgelehnt("gibt_es_nicht", "id")
         if x["geloescht"] is None:      # schon gelöscht heißt: nichts zu tun, kein Fehler
             x["geloescht"] = self.u.jetzt_text()
-            self.nach.append("abgleich")
+            if liste in ("eintraege", "pumpe"):      # Notiz und Fingertest stehen nicht in Loops Speicher (3.4)
+                self.nach.append("abgleich")
         return x
 
     def _eintrag_loeschen(self, p, i):
@@ -1008,7 +1027,7 @@ class Kern:
         return d if d and not schema_fehler({"$ref": "#/$defs/gesendet"}, d) else {"format": 1, "zuletzt": None, "ende": None}
 
     def _dateistand(self):
-        """Was in der Datendatei stünde, ohne Sensorwerte und Durchgänge, dazu die Notizen. Hier vereinfacht: Felder wie im Protokoll."""
+        """`inhalt` in gesendet.json: die Felder des Protokolls ohne alles aus 2.6, dazu die Notizen (2.2, Entscheidung 44)."""
         def ohne(x, *weg):
             return {k: v for k, v in x.items() if k not in weg}
 
@@ -1156,6 +1175,7 @@ class Kern:
             self.reihe.append(was)
 
     def arbeite(self):
+        self._beende_abgelaufene()
         while self.laeuft is None and self.reihe:
             was = self.reihe.pop(0)
             if was == "abgleich":
@@ -1171,9 +1191,12 @@ class Kern:
         """Loops Speicher aus dem Protokoll. Es fehlt, wofür eine Rechnung läuft oder noch wartet."""
         return sorted((e["id"], e["dosis"], e["gramm"]) for e in self.p["eintraege"] if e["geloescht"] is None and e["id"] not in self.rechnungen)
 
-    def abgleich_fertig(self):
+    def abgleich_fertig(self, gelungen=True):
+        """`gelungen` nein: Loop hat einen Fehler gemeldet oder 20 Sekunden geschwiegen (5). Dann bleibt „Wirkt noch“ leer."""
         war_leer = self._wirkt() is None
-        self.loop, self.abgeglichen_bis, self.wirkt_um, self.laeuft = self.laeuft["soll"], self.laeuft["bis"], self.u.jetzt, None
+        if gelungen:
+            self.loop, self.abgeglichen_bis = self.laeuft["soll"], self.laeuft["bis"]
+        self.wirkt_um, self.laeuft = self.u.jetzt if gelungen else None, None
         self.punkt("nach dem Abgleich")
         if self.zahl_seit is not None:
             self.zahl_seit = None
@@ -1196,15 +1219,22 @@ class Kern:
         """Gefüllt nur, wenn der letzte nötige Abgleich gelungen, höchstens 2 Minuten her und nichts zu rechnen ist."""
         if self.rechnungen or self.abgeglichen_bis < self.noetig or self.wirkt_um is None or self.u.jetzt - self.wirkt_um > 2 * MIN:
             return None
-        return {"um": self.u.zp(self.wirkt_um), "insulin": 2.1, "essen": 18, "insulin_kurve": [2.1] * 25, "essen_kurve": [18] * 25}
+        w = self.wirkung      # gerundet wird nur hier (4.1)
+        return {"um": self.u.zp(self.wirkt_um), "insulin": gerundet(w["insulin"], 10), "essen": gerundet(w["essen"], 1), **{k: [gerundet(x, 100) for x in w[k]] for k in ("insulin_kurve", "essen_kurve")}}
+
+    def _abgelaufen(self, id):
+        laeuft = self.laeuft and self.laeuft.get("id") == id
+        return self.u.jetzt - (self.laeuft["beginn"] if laeuft else self.seit[id]) > (10_000 if laeuft else 30_000)
+
+    def _beende_abgelaufene(self):
+        """Hielt iOS die App an, sind vielleicht mehrere Fristen auf einmal um, und eine Zahl kommt vor dem Wecker. Keine davon gilt mehr."""
+        for id, nr in list(self.rechnungen.items()):
+            if self._abgelaufen(id):
+                self._trage_ein({"id": id, "rechnung": nr, "ergebnis": {"art": "keine", "grund": "unklar", "fehler": "zu lange gerechnet"}})
 
     def pruefe_fristen(self):
         """10 Sekunden je Rechnung ab ihrem Beginn, 30 Sekunden bis sie dran ist, 5 Sekunden Abgleich."""
-        keine = {"art": "keine", "grund": "unklar", "fehler": "zu lange gerechnet"}
-        for id, nr in list(self.rechnungen.items()):
-            laeuft = self.laeuft and self.laeuft.get("id") == id
-            if self.u.jetzt - (self.laeuft["beginn"] if laeuft else self.seit[id]) > (10_000 if laeuft else 30_000):
-                self.zahl_eintragen({"id": id, "rechnung": nr, "ergebnis": keine})
+        self.arbeite()
         if self.zahl_seit is not None and self.u.jetzt - self.zahl_seit > 5000:
             self.zahl_seit = None
             self.schicke("zahl")      # ohne Abgleich, „Wirkt noch“ ist darin leer
@@ -1214,8 +1244,14 @@ class Kern:
 
     def zahl_eintragen(self, x):
         """Kommt nur aus der Rechnung in der App. Zu spät oder nicht mehr gefragt: still verworfen."""
-        if self.rechnungen.get(x["id"]) != x["rechnung"]:
-            return False
+        self._beende_abgelaufene()
+        gefragt = self.rechnungen.get(x["id"]) == x["rechnung"]
+        if gefragt:
+            self._trage_ein(x)
+        self.arbeite()
+        return gefragt
+
+    def _trage_ein(self, x):
         neu = copy.deepcopy(self.p)
         e, r = next(e for e in neu["eintraege"] if e["id"] == x["id"]), x["ergebnis"]
         del self.rechnungen[x["id"]]
@@ -1234,11 +1270,11 @@ class Kern:
             self.punkt("vor dem Schreiben der Zahl")
             if not self._schreibe(neu):
                 self.startzeilen.append("Loops Zahl nicht gespeichert, sie wird nie gezeigt")
+        else:
+            self.pruefe_zeitzone()      # nichts einzutragen, also schreibt er eine neue Zeitzone für sich
         self.noetig += 1      # auch wenn sich nichts schreiben ließ: Ab jetzt gehört die Dosis in Loops Speicher
         self.zahl_seit = self.u.jetzt
         self.reihe = ["abgleich"] + [x for x in self.reihe if x != "abgleich"]      # Schritt 4 kommt vor der nächsten Rechnung
-        self.arbeite()
-        return True
 
     # ---- Angefangene Eingabe
 
@@ -1265,8 +1301,10 @@ class Kern:
         """Prüft vor dem Laden jeden Fall aus T13 und T17."""
         if self.unlesbar:
             return {"folge": 0, "inhalt": None, "erledigt": []}
-        versuche = (self.platte.lies("start.json") or {"versuche": 0})["versuche"] + (1 if self.neuer_versuch else 0)
-        self.platte.dateien["start.json"] = json.dumps({"versuche": max(1, versuche)})
+        versuche = (self.platte.lies("start.json") or {"versuche": 0})["versuche"]
+        if self.neuer_versuch:      # dasselbe `laden` noch einmal ändert hier nichts, auch nicht, wenn die Seite schon gezeichnet hat
+            versuche += 1
+            self.platte.dateien["start.json"] = json.dumps({"versuche": versuche})
         s = self._sicherung()
         if s["kaputt"] or s["inhalt"] and versuche > 2:      # zweimal geladen, nie „gezeichnet“ gehört: Es liegt vielleicht an ihr
             self._lege_sicherung_weg()
@@ -1275,6 +1313,7 @@ class Kern:
             self.platte.lege_beiseite("sicherung.json")      # längst abgelöst, also ohne Satz
         i, erledigt, gebucht = s["inhalt"], [], {g["nummer"] for g in self.p["gebucht"]}
         if i:
+            self.blatt = i["blatt"]
             da = {x["id"] for l in ("eintraege", "pumpe", "fingertests", "notizen", "umstaende") for x in self.p[l]}
             da |= {f["id"] for f in self._eigenes_lesen()["lieblingsessen"]}
             for t in i["teile"]:
@@ -1301,7 +1340,8 @@ class Kern:
         if b["art"] in ("insulin", "pumpenuhr"):
             return len(p[b["art"]]) != o["staende"]
         x = next((x for l in ("pumpe", "fingertests") for x in p[l] if x["id"] == b["id"]), None)
-        return bool(x) and (x["geloescht"] is not None or x.get("ende_eingabe") is not None)
+        # Ein eingetragenes Ende zählt nur in der Uhrzeitwahl. Wer die Umstellung bloß ansah, sieht sie nach dem Neuladen wieder (6.4)
+        return bool(x) and (x["geloescht"] is not None or self.blatt == "zeit" and x.get("ende_eingabe") is not None)
 
     # ---- Die eine Nachricht an die Seite
 
@@ -1311,10 +1351,12 @@ class Kern:
 
     def stand(self, anlass, antwort=None, ereignis=None):
         u, jetzt = self.u, self.u.jetzt_text()
+        # Zuerst: Legt er dabei die Eingabe weg, schreibt er, und dann gilt schon die neue Standnummer
+        sicherung = self._sicherung_fuer_seite() if anlass == "laden" else {"folge": 0 if self.unlesbar else self._sicherung()["folge"], "inhalt": None, "erledigt": []}
         n = {"bruecke": 1, "laufend": max(1, self.laufend), "anlass": anlass, "antwort": antwort, "ereignis": ereignis, "zustand": "unlesbar" if self.unlesbar else "einrichtung" if self.p["einrichtung"] else "bereit",
              "stand": None if self.unlesbar else self.p["stand"], "uhr": {"jetzt": jetzt, "heute": jetzt[:10], "zonen": self._zonen()}, "app": {"fassung": "Testfassung 1", "laeuft_ab": "2027-04-28"},
              "test_beginn": None, "protokoll": None, "einrichtung": None, "lagen": [], "hinweis": None, "zucker": None, "kurve": None, "sensor": None, "wirkt": None, "daten": None, "eigenes": None,
-             "sicherung": self._sicherung_fuer_seite() if anlass == "laden" else {"folge": 0 if self.unlesbar else self._sicherung()["folge"], "inhalt": None, "erledigt": []}}
+             "sicherung": sicherung}
         if self.unlesbar:
             return n
         p, z = self.p, {**u.zucker, "zustand": u.zustand_zucker()}
@@ -1331,10 +1373,11 @@ class Kern:
         lebt = lambda l: [{k: v for k, v in x.items() if k not in ("geloescht", "geaendert")} for x in p[l] if x["geloescht"] is None]
         n["protokoll"] = {"eintraege": [self._fuer_seite(e) for e in p["eintraege"] if e["geloescht"] is None], "pumpe": lebt("pumpe"), "fingertests": lebt("fingertests"), "werte": p["werte"], "insulin": p["insulin"], "pumpenuhr": p["pumpenuhr"],
                           "umstaende": lebt("umstaende"), "notizen": [{**{k: v for k, v in x.items() if k not in ("eingabe", "geaendert", "geloescht")}, "gesendet": self._notiz_gesendet(x)} for x in p["notizen"] if x["geloescht"] is None], "tage": [t["datum"] for t in p["tage"]]}
-        n["lagen"] = [l for l in self.LAGEN + ["lernt"] if l in u.lagen or l == "uhr_falsch" and u.uhr_falsch or l == "aenderung_fehlt" and p["merker"]["aenderung_fehlt"] or l == "uhr_neu" and self._uhr_neu() or l == "lernt" and u.jetzt < ms(p["test_beginn"]) + 24 * STUNDE]
+        zuletzt = self._gesendet()["zuletzt"]
+        seit = ms(zuletzt["um"] if zuletzt else p["test_beginn"])
+        n["lagen"] = [l for l in self.LAGEN + ["lernt"] if l in u.lagen and l != "senden" or l == "senden" and u.jetzt - seit >= SENDEN_NACH or l == "uhr_falsch" and u.uhr_falsch or l == "aenderung_fehlt" and p["merker"]["aenderung_fehlt"] or l == "uhr_neu" and self._uhr_neu() or l == "lernt" and u.jetzt < ms(p["test_beginn"]) + 24 * STUNDE]
         n["hinweis"] = next((l for l in self.LAGEN if l in n["lagen"]), None)
         n["wirkt"] = self._wirkt()
-        zuletzt = self._gesendet()["zuletzt"]
         n["daten"] = {"zuletzt_gesendet": zuletzt and zuletzt["um"], "neu_seitdem": self._neu_seitdem(), "test_ende": self._test_ende(),
                       "tage_im_test": (dt.date.fromisoformat(jetzt[:10]) - dt.date.fromisoformat(p["test_beginn"][:10])).days + 1, "zuckerwerte": 1390}
         return n
@@ -1394,6 +1437,8 @@ def pruefe_stand(n, laufend=0):
     oben = next((l for l in Kern.LAGEN if l in n["lagen"]), None)
     if n["zustand"] == "bereit" and n["hinweis"] != oben:
         return "passt_nicht", "hinweis"
+    if n["zustand"] == "bereit" and ("senden" in n["lagen"]) != (ms(n["uhr"]["jetzt"]) - ms(n["daten"]["zuletzt_gesendet"] or n["test_beginn"]) >= SENDEN_NACH):
+        return "passt_nicht", "lagen.senden"
     if n["protokoll"]:
         ids = [x["id"] for l in ("eintraege", "pumpe", "fingertests", "notizen", "umstaende") for x in n["protokoll"][l]]
         if len(ids) != len(set(ids)):

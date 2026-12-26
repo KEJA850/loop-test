@@ -28,7 +28,7 @@ export async function gruppe(name, tu) {
   await tu({ p, app, fall });
   await chrome.zu();
   console.log(`${gut} bestanden, ${rot} Fehler`);
-  process.exitCode = rot ? 1 : 0;
+  if (rot) process.exitCode = 1;
 }
 // Gilt für jeden Lauf: Kein Stand nennt Loops Zahl, solange er rechnet. Und die Folge der Sicherungen steigt, solange die Seite offen ist. Nach dem Laden zählt sie dort weiter, wo der Kern steht
 export const pruefeVerlauf = a => {

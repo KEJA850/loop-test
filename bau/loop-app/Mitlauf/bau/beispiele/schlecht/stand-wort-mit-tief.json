@@ -370,8 +370,10 @@
   ]
  },
  "einrichtung": null,
- "lagen": [],
- "hinweis": null,
+ "lagen": [
+  "senden"
+ ],
+ "hinweis": "senden",
  "zucker": {
   "zustand": "wert",
   "wert": 62,

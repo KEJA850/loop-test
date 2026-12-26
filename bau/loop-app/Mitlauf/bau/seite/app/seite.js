@@ -977,9 +977,54 @@ const neuVermessen = () => {
 };
 // Was gerade dasteht, je Teil der Text und seine Knoten. Ein Teil mit demselben Text wird nicht angefasst: Vorlesen, Rollen und ein Finger auf dem Knopf bleiben ungestört
 const GEMALT = {};
-const male = (name, text, eltern, setze) => {
-  const alt = GEMALT[name], sperre = !!SENDET?.lange;
+// Jeder Tipp auf eine Ziffer ändert das Blatt. Tauschte er dabei auch die Tasten aus, ginge der nächste verloren: Am iPhone zählt ein Tipp nur, wenn beim Loslassen noch derselbe Knopf unter dem Finger liegt.
+// Schnell getippt liegt der zweite Finger schon da, bevor der erste Tipp verarbeitet ist. Aus 4,5 IE würden 45 IE. Darum bleibt im selben Blatt jeder Knopf stehen, den es danach noch gibt, samt allem, worin er steckt. Alles andere wird neu gemalt
+// Wer bleibt: Knöpfe mit demselben Namen und die Zeilen darum herum, in derselben Reihenfolge und so, dass möglichst viele Knöpfe stehen bleiben
+const beschreibe = k => {
+  if (k.nodeType !== Node.ELEMENT_NODE) return { k, namen: [] };
+  const knoepfe = k.dataset.tu ? [k] : [...k.querySelectorAll("[data-tu]")];
+  return { k, art: k.dataset.tu ? "Knopf" : `${k.nodeName} ${k.classList[0]}`, namen: knoepfe.map(b => `${b.dataset.tu} ${b.dataset.w}`) };
+};
+const werBleibt = (alte, neue) => {
+  const a = alte.map(beschreibe).filter(x => x.namen.length), n = neue.map(beschreibe).filter(x => x.namen.length);
+  const gleiche = a.map(x => n.map(y => x.art === y.art ? x.namen.filter(name => y.namen.includes(name)).length : 0));
+  const beste = Array.from({ length: a.length + 1 }, () => Array(n.length + 1).fill(0)), stehen = new Map();
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = n.length - 1; j >= 0; j--)
+      beste[i][j] = Math.max(beste[i + 1][j], beste[i][j + 1], gleiche[i][j] && gleiche[i][j] + beste[i + 1][j + 1]);
+  for (let i = 0, j = 0; i < a.length && j < n.length;) {
+    if (gleiche[i][j] && beste[i][j] === gleiche[i][j] + beste[i + 1][j + 1]) stehen.set(n[j++].k, a[i++].k);
+    else if (beste[i][j] === beste[i + 1][j]) i++;
+    else j++;
+  }
+  return stehen;
+};
+const ersetze = (alte, neue, eltern) => {
+  const danach = alte.at(-1)?.nextSibling ?? null, stehen = werBleibt(alte, neue), bleibt = new Set(stehen.values());
+  alte.forEach(k => { if (!bleibt.has(k)) k.remove(); });
+  // Von hinten nach vorn, dann ist immer klar, vor welchem Knoten der nächste steht
+  let vor = danach;
+  return [...neue].reverse().map(n => {
+    const alt = stehen.get(n);
+    if (alt) gleicheAn(alt, n); else eltern.insertBefore(n, vor);
+    return vor = alt ?? n;
+  }).reverse();
+};
+const gleicheAn = (alt, neu) => {
+  for (const { name } of [...alt.attributes]) if (!neu.hasAttribute(name)) alt.removeAttribute(name);
+  for (const { name, value } of neu.attributes) if (alt.getAttribute(name) !== value) alt.setAttribute(name, value);
+  if (alt.innerHTML === neu.innerHTML) return;
+  if (alt.dataset.tu) alt.replaceChildren(...neu.childNodes); else ersetze([...alt.childNodes], [...neu.childNodes], alt);
+};
+const male = (name, text, eltern, setze, imSelbenBlatt) => {
+  const alt = GEMALT[name], sperre = !!SENDET?.lange, steht = alt?.knoten.length && alt.knoten.every(k => k.isConnected && k.parentNode === eltern);
   if (alt && alt.text === text && alt.sperre === sperre && alt.knoten.every(k => k.isConnected && k.parentNode === eltern)) return false;
+  if (steht && text && imSelbenBlatt) {
+    const neu = document.createElement("template");
+    neu.innerHTML = text;
+    GEMALT[name] = { text, sperre, knoten: ersetze(alt.knoten, [...neu.content.childNodes], eltern) };
+    return true;
+  }
   alt?.knoten.forEach(k => k.remove());
   const neu = document.createElement("template");
   neu.innerHTML = text;
@@ -998,11 +1043,14 @@ function zeichne(vonSelbst) {
   const aktiv = T.contains(document.activeElement) ? document.activeElement : null, knopf = aktiv?.closest("[data-tu]"), merk = knopf && [knopf.dataset.tu, knopf.dataset.w], ein = aktiv?.dataset.eingabe, marke = ein && [aktiv.selectionStart, aktiv.selectionEnd];
   T.dataset.a = S.ansicht; T.dataset.b = [S.blatt, S.schritt, S.wert].join();
   // Von hinten nach vorn, dann ist immer klar, vor welchem Knoten ein neuer Teil steht
-  const bild = bildTeile(S), imBlatt = !!bild.blatt?.includes(MELDEPLATZ);
+  const bild = bildTeile(S), imBlatt = !!bild.blatt?.includes(MELDEPLATZ), imSelbenBlatt = altB === T.dataset.b;
+  // Eine Meldung schiebt das Blatt nach unten. Liegt schon der nächste Finger, kommt oder geht sie erst danach, sonst träfe er etwas anderes
+  const meldungSpaeter = imBlatt && imSelbenBlatt && finger && performance.now() < fingerSeit + 1000 && (GEMALT.meldung?.text ?? "") !== (bild.meldung || "");
+  if (meldungSpaeter) bild.meldung = GEMALT.meldung?.text ?? "";
   let danach = null, blattNeu = false;
   for (const name of [...TEILE].reverse()) {
     if (name === "meldung" && imBlatt) continue;
-    const vor = danach, neu = male(name, bild[name] || "", T, inhalt => T.insertBefore(inhalt, vor));
+    const vor = danach, neu = male(name, bild[name] || "", T, inhalt => T.insertBefore(inhalt, vor), name === "blatt" && imSelbenBlatt);
     if (name === "blatt") blattNeu = neu;
     danach = GEMALT[name].knoten[0] || danach;
   }
@@ -1016,7 +1064,7 @@ function zeichne(vonSelbst) {
   // Was hinter einem Blatt oder einer Rückfrage liegt, ist nicht zu bedienen und wird nicht vorgelesen
   T.querySelectorAll(":scope > .inhalt, :scope > .fuss").forEach(e => { e.inert = !!(S.blatt || S.frage); });
   if (blattTeil) blattTeil.inert = !!S.frage;
-  if (SENDET?.lange) T.querySelectorAll("[data-tu]").forEach(e => { e.disabled = true; });
+  if (SENDET?.lange) T.querySelectorAll("[data-tu]").forEach(e => { e.disabled = !(SENDET.ziffern && BEIM_TIPPEN.includes(e.dataset.tu)); });
   if (ein && S.frage) aktiv.blur();
   if (aktiv && !aktiv.isConnected) {
     if (merk) [...T.querySelectorAll(`[data-tu="${merk[0]}"]`)].find(e => e.dataset.w === merk[1])?.focus({ preventScroll: true });
@@ -1024,12 +1072,17 @@ function zeichne(vonSelbst) {
   }
   if (neueGroesse()) blattNeu = true;
   if (blattNeu) richteAus(altB === T.dataset.b ? blattHoehe : null, vonSelbst); else passeRand();
+  hingerollt = T.querySelector(".blatt.rollt, .rumpf")?.scrollTop ?? null;
   GEZEICHNET();
+  if (meldungSpaeter) zeichneBald();
 }
 // Zeichnen, das nicht von einem Tipp kommt: neue Minute, neuer Zucker, eine Meldung läuft ab. Es wartet
 // - solange sie in ein Textfeld schreibt, bis zum nächsten Tipp oder 0,3 Sekunden nach dem Verlassen,
 // - solange ein Finger auf dem Bildschirm liegt, höchstens 1 Sekunde. Wird ein Knopf zwischen Drücken und Loslassen ausgetauscht, kommt am iPhone kein Klick an
-let faellig = 0, wecker = null, finger = false, ruheBis = 0;
+// Was bestimmt, wohin eine Ziffer geht und was sie heißt, zählt im selben Moment und in derselben Reihenfolge wie die Ziffern selbst. Sonst stünde nach „Deine Dosis“ und „4“ die 4 bei den Kohlenhydraten: 454 g
+const BEIM_TIPPEN = ["taste", "feld", "art", "pumpe", "prozent", "verz", "zeileneu", "zeileweg"];
+let hingerollt = null;
+let faellig = 0, wecker = null, finger = false, fingerSeit = 0, ruheBis = 0;
 const zeichneBald = () => {
   faellig ||= performance.now();
   clearTimeout(wecker);
@@ -1043,8 +1096,9 @@ const kurzWarten = () => {
   clearTimeout(wecker);
   wecker = setTimeout(zeichneBald, 300);
 };
-for (const art of ["touchstart", "mousedown"]) document.addEventListener(art, () => { finger = true; }, { passive: true, capture: true });
-for (const art of ["touchend", "touchcancel", "mouseup"]) document.addEventListener(art, e => { if (!e.touches?.length) { finger = false; kurzWarten(); } }, { passive: true, capture: true });
+for (const art of ["touchstart", "mousedown"]) document.addEventListener(art, () => { finger = true; fingerSeit = performance.now(); }, { passive: true, capture: true });
+const fingerWeg = e => { if (!e.touches?.length) { finger = false; kurzWarten(); } };
+for (const art of ["touchend", "touchcancel", "mouseup"]) document.addEventListener(art, fingerWeg, { passive: true, capture: true });
 T.addEventListener("focusout", e => { if (e.target.dataset?.eingabe) kurzWarten(); });
 function sagen(t) { S.meldung = t; const s = S; setTimeout(() => { if (S === s && S.meldung === t) { S.meldung = ""; zeichneBald(); } }, 3200); }
 // „0“, „0,“, „0,0“ und „1,“ sind noch nicht fertig. Tippt sie das Feld noch einmal an oder war kurz woanders, geht die Zahl weiter. Sonst würden aus gewollten 0,5 IE 5 IE
@@ -1379,7 +1433,7 @@ const TU = {
 T.addEventListener("input", e => { const k = e.target.dataset.eingabe; if (!k) return; S[k] = e.target.value.replace(/\u00a0/g, " "); merkUm(); const notiz = k === "notiztext", [offen, zu] = notiz ? [notizZeile(S), !!notizOffen(S)] : favOffen(S); T.querySelector("[data-offen]").innerHTML = fest(offen); const wann = notiz && T.querySelector('.blatt [data-tu="zeit"][data-w="eintrag"] b'); if (wann) wann.innerHTML = fest(notizWann(S)); T.querySelector(notiz ? "[data-tu=notizok]" : "[data-tu=favok]").disabled = zu; schonGemalt(); GETIPPT(); });
 // Schriftgröße umgestellt, Tastatur auf oder zu: nachmessen, damit nichts verdeckt bleibt. Das Maß ist genau so breit, wie die Schrift groß ist
 const MASS = document.body.appendChild(Object.assign(document.createElement("i"), { style: "position:absolute;visibility:hidden;width:1rem;height:0" }));
-const MESSER = new ResizeObserver(() => { if (neueGroesse()) neuVermessen(); });
+const MESSER = new ResizeObserver(() => { if (!neueGroesse()) return; neuVermessen(); hingerollt = T.querySelector(".blatt.rollt, .rumpf")?.scrollTop ?? null; });
 MESSER.observe(T); MESSER.observe(MASS);
 // Vom Namen zur Zahl: Die Tastatur des iPhones geht zu, die Ziffern kommen (blur).
 // Lag der Finger auf „Ja“, während sich die Rückfrage geändert hat, steht noch die alte da. Dann zählt der Tipp nicht, die neue wird gezeigt
@@ -1391,7 +1445,68 @@ const veraltet = () => {
 };
 // frageVon: mit welchem Knopf sich die Rückfrage neu rechnen lässt. Fenster mit „Verstanden“ rechnet niemand neu, sie bleiben stehen
 // Nach jedem Bildschirmwechsel kurz taub, damit ein Doppeltipp nicht gleich den nächsten Knopf auslöst
-T.addEventListener("click", e => { const b = e.target.closest("[data-tu]"); if (!b || b.disabled || SENDET || performance.now() < sperrBis) return; if (b.closest(".frage") && veraltet()) return; if (["feld", "taste"].includes(b.dataset.tu) && document.activeElement?.dataset.eingabe) document.activeElement.blur(); const vorher = schluessel(), frage0 = S.frage, { tu, w } = b.dataset; if (tu === "ja" && S.frage && !S.nochmal && S.frageVon) S.gefragt = { titel: S.frage.titel, text: S.frage.text }; if (tu !== "ja" || !nochmalAnders()) FUEHRE(tu, w); if (S.frage && S.frage !== frage0 && tu !== "ja") S.frageVon = S.frage.ja && S.frage.tu !== "nichts" ? [tu, w] : null; merkUm(); if (schluessel() !== vorher || b.dataset.tu === "note") sperrBis = performance.now() + 400; zeichne(); GETIPPT(); });
+const tippAuf = b => { if (!b || b.disabled || SENDET && !(SENDET.ziffern && BEIM_TIPPEN.includes(b.dataset.tu)) || performance.now() < sperrBis) return; if (b.closest(".frage") && veraltet()) return; if (["feld", "taste"].includes(b.dataset.tu) && document.activeElement?.dataset.eingabe) document.activeElement.blur(); const vorher = schluessel(), frage0 = S.frage, { tu, w } = b.dataset; if (tu === "ja" && S.frage && !S.nochmal && S.frageVon) S.gefragt = { titel: S.frage.titel, text: S.frage.text }; if (tu !== "ja" || !nochmalAnders()) FUEHRE(tu, w); if (S.frage && S.frage !== frage0 && tu !== "ja") S.frageVon = S.frage.ja && S.frage.tu !== "nichts" ? [tu, w] : null; merkUm(); if (schluessel() !== vorher || b.dataset.tu === "note") sperrBis = performance.now() + 400; zeichne(); GETIPPT(); };
+T.addEventListener("click", e => { const b = e.target.closest("[data-tu]"); if (!istNachzuegler(b)) tippAuf(b); });
+
+// Ziffern und alles, was bestimmt, wohin sie gehen, hören selbst auf die Finger und warten nicht auf den Klick. Mit zwei Daumen liegt der zweite Finger oft schon, bevor der erste loslässt, und am iPhone kommt dann vielleicht für einen kein Klick
+// - Jede Berührung zählt genau einmal, in der Reihenfolge des Aufsetzens: beim Loslassen oder schon, wenn der nächste Finger aufsetzt
+// - Wer den Finger wegzieht oder rollt, tippt nicht. Wer ein Blatt, das noch rollt, nur anhält, wählt damit kein Feld
+// - VoiceOver und Schaltersteuerung schicken nur Klicks, die zählen wie immer. Käme nach einer Berührung doch noch ihr Klick, zählt er nicht noch einmal: Jede verschluckt höchstens einen, auf denselben Knopf und kurz danach
+let TASTEN_SOFORT = true;      // false: wie alle anderen Knöpfe nur auf den Klick
+const LIEGEN = new Map();      // je Finger: sein Knopf, wo er aufgesetzt hat, ob er schon gezählt hat
+let erledigt = [];      // Berührungen der letzten 0,7 Sekunden, deren Klick nicht mehr zählt
+const istNachzuegler = b => {
+  erledigt = erledigt.filter(x => performance.now() < x.bis);
+  const i = erledigt.findIndex(x => x.b === b);
+  if (i >= 0) erledigt.splice(i, 1);
+  return i >= 0;
+};
+// Rollt sie selbst? Wo die Seite von sich aus hinrollt, steht in `hingerollt`
+let gerollt = -Infinity;
+document.addEventListener("scroll", e => { if (e.target.closest?.(".blatt") && e.target.scrollTop !== hingerollt) gerollt = performance.now(); }, { passive: true, capture: true });
+const derselbe = b => b.isConnected ? b : [...T.querySelectorAll(`[data-tu="${b.dataset.tu}"]`)].find(x => x.dataset.w === b.dataset.w);
+// Hat sich der Finger kaum bewegt, gilt der Knopf, auf den er aufgesetzt hat, auch wenn sich das Blatt inzwischen verschoben hat. Eine Taste gilt auch, wenn er auf ihr verrutscht
+const gemeint = (l, p) => {
+  if (Math.hypot(p.clientX - l.x, p.clientY - l.y) <= 10) return derselbe(l.b);
+  if (l.b.dataset.tu !== "taste" || performance.now() - gerollt < 100) return null;
+  return document.elementFromPoint(p.clientX, p.clientY)?.closest("[data-tu]") === l.b ? l.b : null;
+};
+const zaehle = (l, p) => {
+  if (l.gezaehlt) return;
+  const b = gemeint(l, p);
+  if (!b) return;
+  l.gezaehlt = true;
+  tippAuf(b);
+};
+document.addEventListener("touchstart", e => {
+  if (!TASTEN_SOFORT || !e.changedTouches) return;
+  const neu = new Set([...e.changedTouches].map(p => p.identifier));
+  // Setzt der nächste Finger auf, ist über die davor entschieden. Wer jetzt nicht zählt, weil es seine Taste gerade nicht gibt, zählt auch später nicht, sonst stimmte die Reihenfolge nicht mehr
+  for (const p of e.touches) {
+    const l = !neu.has(p.identifier) && LIEGEN.get(p.identifier);
+    if (!l) continue;
+    zaehle(l, p);
+    l.gezaehlt = true;
+  }
+  for (const p of e.changedTouches) {
+    p.target.addEventListener("touchend", losgelassen, { passive: false });      // dort und nicht an der Seite: Wird der Teil unter dem Finger ausgetauscht, erfährt es nur noch er
+    const b = p.target.closest?.("[data-tu]");
+    if (!b || !BEIM_TIPPEN.includes(b.dataset.tu) || b.dataset.tu !== "taste" && performance.now() - gerollt < 100) continue;
+    LIEGEN.set(p.identifier, { b, x: p.clientX, y: p.clientY, gezaehlt: false });
+  }
+}, { passive: true });
+function losgelassen(e) {
+  if (!e.target.isConnected) fingerWeg(e);
+  for (const p of e.changedTouches) {
+    const l = LIEGEN.get(p.identifier);
+    LIEGEN.delete(p.identifier);
+    if (!l) continue;
+    zaehle(l, p);
+    erledigt.push({ b: l.b, bis: performance.now() + 700 });
+    if (e.cancelable) e.preventDefault();      // dann schickt das iPhone keinen Klick mehr hinterher
+  }
+}
+document.addEventListener("touchcancel", e => { for (const p of e.changedTouches) LIEGEN.delete(p.identifier); }, { passive: true });
 // Hell oder dunkel, Farben und Foto
 const klasse = () => `telefon d-${A.design}${istDunkel() ? " dunkel" : ""}${A.bild ? " bild" : ""}`;
 const kleide = () => {
@@ -1403,7 +1518,7 @@ LOS();
 /* Nur in der App, steht hinter regeln.js: Macht aus jeder Aktion den Auftrag an den Kern (bau/bruecke.md, Abschnitt 3), wartet auf die Antwort (3.3 und 4.3)
    und sichert die angefangene Eingabe (6). Was danach dasteht, rechnen die Regeln selbst aus (vorschau). Hier steht keine Regel und kein Satz ein zweites Mal. */
 
-const SEITENFASSUNG = "04160c1da44c";      // setzt bauen.mjs ein
+const SEITENFASSUNG = "a527603bfca2";      // setzt bauen.mjs ein
 // Diese buchen: Sie haben basis und danach (Vertrag 3.4)
 const BUCHT = ["eintrag_anlegen", "eintrag_aendern", "eintrag_abbrechen", "eintrag_loeschen", "bewerten", "pumpe_anlegen", "pumpe_beenden", "pumpe_loeschen", "fingertest_anlegen", "fingertest_loeschen",
   "wert_setzen", "insulin_setzen", "pumpenuhr_setzen", "besonderer_tag", "notiz_anlegen", "notiz_aendern", "notiz_loeschen", "hinweis_weg", "einrichtung_setzen", "einrichtung_fertig", "kevin_bestaetigt"];
@@ -1652,11 +1767,13 @@ const warumHolen = () => tagSchluessel(tagHeute()) !== STAND.uhr.heute ? "tag" :
 const holeStand = warum => schicke({ name: "stand_holen", inhalt: { warum } });
 
 function fuehreAus(tu, w) {
-  if (!BEREIT || WARTE) return;
+  // Ziffern und alles, was bestimmt, wohin sie gehen, zählen immer, denn daran hängt noch keine Entscheidung. Sonst würde aus „45“ eine „5“, wenn der Stand gerade zu alt ist. Geholt wird er beim nächsten anderen Tipp oder vom Takt
+  const ziffer = BEIM_TIPPEN.includes(tu);
+  if (!BEREIT || WARTE && !(ziffer && WARTE.name === "stand_holen")) return;
   const frage = S.frage;
   stelleUhr();
   if (S.frage !== frage) return;      // Seit dem letzten Bild hat sich die Rückfrage geändert. Sie sieht jetzt zuerst die neue
-  const warum = warumHolen();
+  const warum = !ziffer && warumHolen();
   if (warum) return holeStand(warum);
   versorge(S);
   if (tu === "zeitok" && !S.vor && !uhrDerPumpe(S)) S[umFeld(S)] ??= GENAU();      // „Übernehmen“ hält „Jetzt“ fest, auch wenn sie sonst nichts getippt hat (Vertrag 6.1)
@@ -1683,10 +1800,10 @@ const zeigeSuche = () => {
 // ---------- Warten ----------
 function schicke(a) {
   WARTE = { versuch: 0, ...a, teil: a.teil ?? "haupt", sichtbar: 0, seit: document.visibilityState === "hidden" ? null : performance.now() };
-  SENDET = { lange: false };
+  SENDET = { lange: false, ziffern: a.name === "stand_holen" };      // Während sie nur einen neuen Stand holt, zählen Ziffern weiter
   GESCHEITERT = null;
   // Die Tastatur geht zu, und das Textfeld hält das neue Bild nicht mehr auf
-  if (tippt()) document.activeElement.blur();
+  if (tippt() && a.name !== "stand_holen") document.activeElement.blur();
   if (BUCHT.includes(a.name)) {
     WARTE.nummer = S.teile[WARTE.teil].nummer;
     WARTE.folge = ++FOLGE;
@@ -2057,7 +2174,7 @@ const umschlag = s => {
   };
 };
 function sichere(immer) {
-  if (!BEREIT || WARTE || STAND.zustand === "unlesbar") return;
+  if (!BEREIT || WARTE && WARTE.name !== "stand_holen" || STAND.zustand === "unlesbar") return;      // Holt sie nur einen Stand, tippt sie weiter, und das muss auch gesichert sein (Vertrag 4.3)
   const inhalt = umschlag(S);
   if (!immer && ohneUm(inhalt) === GESICHERT) return;
   GESICHERT = ohneUm(inhalt);

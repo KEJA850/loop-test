@@ -63,9 +63,21 @@ class Seite:
         self.folge += 1
         self.schicke("sichern", {"folge": self.folge, "inhalt": self.umschlag(self.S)})
 
-    def gesperrt(self):
-        """Vom Tippen bis zur Antwort nimmt sie nichts an. Jeder Tipp fragt hier zuerst."""
-        return self.wartet is not None or self.W is None
+    def gesperrt(self, ziffer=False):
+        """Vom Tippen bis zur Antwort nimmt sie nichts an. Jeder Tipp fragt hier zuerst. Ist der Stand zu alt, holt sie erst einen, und der Tipp zählt nicht.
+
+        Nur Ziffern, Komma und Löschtaste zählen immer, auch während sie einen Stand holt (4.3). Eine verschluckte machte aus „45“ „5“.
+        """
+        if self.W is None or self.wartet and not (ziffer and self.wartet["name"] == "stand_holen"):
+            return True
+        return not ziffer and self._hole_falls_alt()
+
+    def _hole_falls_alt(self):
+        tag = self.jetzt()[:10] != self.W["uhr"]["heute"]
+        if not tag and abs(self.welt.u.jetzt - self.zuletzt) <= 3 * m.MIN:
+            return False
+        self._bitte("stand_holen", {"warum": "tag" if tag else "alt"})
+        return True
 
     def buche(self, name, inhalt, nummer, danach):
         """Sperrt sofort. Der alte Bildschirm bleibt, bis die Antwort da ist."""
@@ -79,8 +91,10 @@ class Seite:
 
     def bitte(self, name, inhalt, danach=None):
         """Auftrag ohne Buchung. Auch darauf wartet sie."""
-        if self.gesperrt():
-            return
+        if not self.gesperrt():
+            self._bitte(name, inhalt, danach)
+
+    def _bitte(self, name, inhalt, danach=None):
         nummer = kennung()
         self.wartet = {"name": name, "inhalt": inhalt, "nummer": nummer, "danach": danach, "text": None, "versuch": 0}      # ohne `danach` bleibt alles, wie es dann gerade ist
         self.schicke(name, inhalt, nummer)
@@ -135,14 +149,13 @@ class Seite:
         elif erste:
             self.welt.zum_kern(self.laden_text)      # sie hat noch gar keinen Stand, also dasselbe `laden`
         elif not self.wartet:
-            self.bitte("stand_holen", {"warum": "passt_nicht"})
+            self._bitte("stand_holen", {"warum": "passt_nicht"})
 
     def wecker(self):
         """Der eigene Zeitgeber, jede halbe Minute. Nach dem Aufwachen läuft er oft vor `rueckkehr`."""
-        if self.gesperrt():
+        if self.wartet or self.W is None:
             return      # es ist nie mehr als ein Auftrag unterwegs, und nichts ohne Tipp ersetzt dieses Warten
-        if self.welt.u.jetzt - self.zuletzt > 3 * m.MIN or self.jetzt()[:10] != self.W["uhr"]["heute"]:
-            self.bitte("stand_holen", {"warum": "alt" if self.jetzt()[:10] == self.W["uhr"]["heute"] else "tag"})
+        self._hole_falls_alt()
 
     def _antwort(self, a):
         w, self.wartet, self.gescheitert = self.wartet, None, None
@@ -205,7 +218,7 @@ class Seite:
     def _stelle_her(self, s):
         self.S, i = start(), s["inhalt"]
         if i and self._uhrzeit_fehlt(i):
-            self.bitte("sicherung_verwerfen", {"folge": s["folge"], "warum": "feld"})
+            self._bitte("sicherung_verwerfen", {"folge": s["folge"], "warum": "feld"})
         elif i:
             self.S.update(ansicht=i["ansicht"], blatt=i["blatt"], bezug=i["bezug"], frage=i["frage"], zeiten=i["zeiten"], felder=i["felder"], teile={t["teil"]: {"nummer": t["nummer"], "id": t["id"]} for t in i["teile"]})
             if i["blatt"] == "zeit":
@@ -304,8 +317,14 @@ class Seite:
         self.S["zeiten"]["im_zeitblatt"] = self.S["zeiten"]["im_zeitblatt"] or self.jetzt()      # ab hier steht sie fest, mit den Sekunden dieses Tipps
         self.fragen("laeuft")
 
+    def taste(self, feld, zeichen):
+        """Eine Ziffer, das Komma oder „weg“."""
+        alt = self.S["felder"].get(feld) or ""
+        self.tippe(feld, alt[:-1] if zeichen == "weg" else alt + zeichen)
+
     def tippe(self, feld, wert):
-        if self.gesperrt():
+        """Ein ganzer Wert. Bei einer Zahl sind das nur Ziffern, Komma und Löschtaste."""
+        if self.gesperrt(ziffer=feld in ("kh", "dosis")):
             return
         self.S["felder"][feld] = wert
         uhr = "pumpe_zeit" if feld == "umstellung" else "zeit"

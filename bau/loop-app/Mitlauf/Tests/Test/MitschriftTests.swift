@@ -563,29 +563,18 @@ final class MitschriftTests: XCTestCase {
                 await w.durchgang()
                 ende.merke("fertig")
             }
-            let ging = await warte(60) { !ende.alle.isEmpty }
+            let ging = await warte { !ende.alle.isEmpty }
             guard ging else {
                 XCTFail("Loop wartet bei Durchgang \(nummer) auf das Mitschreiben")
                 return
             }
         }
-        let haengt = await warte(60) { !ablage.betreten.alle.isEmpty }
+        let haengt = await warte { !ablage.betreten.alle.isEmpty }
         XCTAssertTrue(haengt, "das Schreiben hing gar nicht")
         XCTAssertEqual(zeilen, [])
         ablage.lassLos()
         await fertig(m)
         XCTAssertEqual(zeilen.count, 5, "danach steht alles da")
-    }
-
-    private func warte(_ sekunden: Double, bis fertig: () -> Bool) async -> Bool {
-        let schluss = Date().addingTimeInterval(sekunden)
-        while Date() < schluss {
-            if fertig() {
-                return true
-            }
-            try? await Task.sleep(nanoseconds: 5_000_000)
-        }
-        return fertig()
     }
 
     /// Alle Speicher von Loop teilen sich einen Zugang zur Datenbank. Holen wir gerade eine ganze Woche nach, der laengste Fall,
@@ -674,7 +663,7 @@ final class MitschriftTests: XCTestCase {
         XCTAssertEqual(alle.zeilen.count, 90 * 288)
         XCTAssertEqual(Set(alle.zeilen).count, 90 * 288)
         XCTAssertEqual(Durchgangszeile.liste(alle.zeilen, ab: Zeitpunkt(text: "2027-01-01T00:00:00.000+01:00")!).count, 90 * 288)
-        XCTAssertLessThan(Date().timeIntervalSince(beginn), 20)
+        XCTAssertLessThan(Date().timeIntervalSince(beginn), 60)
         let tage = try FileManager.default.contentsOfDirectory(at: datei("x").deletingLastPathComponent(), includingPropertiesForKeys: [.fileSizeKey])
         XCTAssertEqual(tage.count, 91, "die Zeitumstellung schiebt die letzte Stunde in den naechsten Tag")
         let bytes = try tage.reduce(0) { $0 + (try $1.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) }

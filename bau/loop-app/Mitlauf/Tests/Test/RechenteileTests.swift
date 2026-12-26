@@ -182,7 +182,7 @@ final class RechenteileTests: XCTestCase {
         let reihe = Arbeitsreihe(), liste = Merkliste()
         await withCheckedContinuation { (weiter: CheckedContinuation<Void, Never>) in
             for n in 0..<20 {
-                reihe.stelleAn(frist: 5, sonst: ()) { _ in
+                reihe.stelleAn(frist: 60, sonst: ()) { _ in
                     liste.merke("an \(n)")
                     try? await Task.sleep(nanoseconds: UInt64((n * 7) % 5) * 1_000_000)
                     liste.merke("ab \(n)")
@@ -195,9 +195,12 @@ final class RechenteileTests: XCTestCase {
     }
 
     func testGenauEineAntwortAuchWennLoopNieZurueckkommt() async throws {
-        let reihe = Arbeitsreihe(aufgabe: 0.4), liste = Merkliste()
+        let reihe = Arbeitsreihe(aufgabe: 1), liste = Merkliste(), losgelassen = Merkliste()
         reihe.stelleAn(frist: 0.1, sonst: "zu spaet") { lauf in
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            // Haengt, bis der Test es loslaesst
+            while losgelassen.alle.isEmpty {
+                try? await Task.sleep(nanoseconds: 5_000_000)
+            }
             liste.merke("erste vorbei: \(lauf.istVorbei)")
             return "da"
         } fertig: { liste.merke("erste \($0)") }
@@ -211,11 +214,16 @@ final class RechenteileTests: XCTestCase {
             liste.merke("dritte laeuft")
             return "da"
         } fertig: { liste.merke("dritte \($0)") }
-        reihe.stelleAn(frist: 5, sonst: "zu spaet") { _ in "da" } fertig: { liste.merke("vierte \($0)") }
-        try await Task.sleep(nanoseconds: 1_000_000_000)
+        reihe.stelleAn(frist: 60, sonst: "zu spaet") { _ in "da" } fertig: { liste.merke("vierte \($0)") }
+        let weiter = await warte { liste.alle.count >= 5 }
+        XCTAssertTrue(weiter)
         XCTAssertEqual(Set(liste.alle.prefix(3)), ["erste zu spaet", "zweite zu spaet", "dritte zu spaet"])
         XCTAssertEqual(Array(liste.alle.dropFirst(3)), ["dritte laeuft", "vierte da"])
-        try await Task.sleep(nanoseconds: 1_300_000_000)
+        losgelassen.merke("los")
+        let zurueck = await warte { liste.alle.count >= 6 }
+        XCTAssertTrue(zurueck)
+        // Zeit fuer eine zweite Antwort, die es nicht geben darf
+        try await Task.sleep(nanoseconds: 300_000_000)
         XCTAssertEqual(liste.alle.last, "erste vorbei: true")
         XCTAssertEqual(liste.alle.count, 6)
     }

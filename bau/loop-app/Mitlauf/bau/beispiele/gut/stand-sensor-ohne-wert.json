@@ -371,7 +371,8 @@
  },
  "einrichtung": null,
  "lagen": [
-  "bluetooth_aus"
+  "bluetooth_aus",
+  "senden"
  ],
  "hinweis": "bluetooth_aus",
  "zucker": {

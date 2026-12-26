@@ -11,6 +11,7 @@ ORDNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "b
 sys.path.insert(0, ORDNER)
 sys.dont_write_bytecode = True
 import modell_kern as m      # noqa: E402
+Modell = m.Kern
 
 SWIFT = "--swift" in sys.argv
 if SWIFT:
@@ -44,6 +45,7 @@ class PCKern(Grundkern):
         neu = [e for e in self.p["eintraege"] if e["geloescht"] is None and int(e["eingabe"][0:4]) and e["id"] not in x["alt"] and m.minute(m.ms(e["zeit"])) > m.minute(self.u.jetzt) - 240]
         if "zucker_steigt" in n["lagen"] and any(e["gramm"] or e["dosis"] for e in self.p["eintraege"] if e["geloescht"] is None and e["id"] not in x["alt"]):
             n["lagen"].remove("zucker_steigt")
+        n["lagen"] = [l for l in [*self.LAGEN, "lernt"] if l in (x if l == "senden" else n)["lagen"]]      # „Bitte Daten senden“ bestimmt am PC die gespielte Lage, nicht der Kern
         n["hinweis"] = next((l for l in self.LAGEN if l in n["lagen"]), None)
         if n["wirkt"] and x["wirkt"]:
             insulin, essen = 2.1 + sum(e["dosis"] or 0 for e in neu), 18 + sum(e["gramm"] or 0 for e in neu)
@@ -78,10 +80,11 @@ class Welt:
 
     def schon_gesendet(self, x):
         """Die Datei, die sie zuletzt gesendet hat: alles von jetzt, ohne die Notizen, die noch neu sind."""
-        inhalt = self.kern._dateistand()
+        inhalt = Modell._dateistand(self.kern)      # braucht nur das Protokoll, geht darum auch mit dem Kern aus Swift
         ende = {"um": x["geteilt"] or self.u.jetzt_text(), "abdruck": m.abdruck("datei", inhalt), "bestaetigt": x["ende"] == 2} if x["ende"] else None
         inhalt["notizen"] = [{**n, "text": n["text"] + " (früher)"} if n["id"] in x["notizen_frueher"] else n for n in inhalt["notizen"] if n["id"] not in x["notizen_neu"]]
         self.platte.dateien["gesendet.json"] = json.dumps({"format": 1, "zuletzt": x["geteilt"] and {"um": x["geteilt"], "inhalt": inhalt}, "ende": ende})
+        self.starte()      # der Kern aus Swift liest sie beim Start
 
     def starte(self):
         """App-Start mit dem, was auf der Platte liegt."""

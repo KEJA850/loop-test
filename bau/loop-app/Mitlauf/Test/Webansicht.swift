@@ -195,6 +195,11 @@ final class Webansicht: UIViewController {
     }
 
     /// Nur fuer Lauf D2: fuehrt ein Programm in der Seite aus und gibt zurueck, was es sagt. In `test` gibt es das nicht.
+    /// Wo die Seite auf dem Bildschirm liegt.
+    var seitenrahmen: CGRect? {
+        seite.map { view.convert($0.ansicht.bounds, from: $0.ansicht) }
+    }
+
     func frageSeite(_ programm: String, _ angaben: [String: Any], _ fertig: @escaping @MainActor (String?) -> Void) {
         guard let seite else {
             fertig(nil)

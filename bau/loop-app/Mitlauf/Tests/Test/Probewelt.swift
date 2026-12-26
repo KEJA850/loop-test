@@ -89,6 +89,13 @@ final class Probewelt: @unchecked Sendable {
         return try XCTUnwrap(gelesen, "\(meldungen.alle)", file: file, line: line)
     }
 
+    /// Bis alles erledigt ist, was jetzt schon auf Loops Rechenfaden wartet. Danach steht fest, ob er gerechnet hat.
+    func bisLoopRuht() async {
+        await withCheckedContinuation { weiter in
+            rechner.mitlaufStand(alles: false) { _, _ in weiter.resume() }
+        }
+    }
+
     /// Ein ganzer Durchgang von Loop, bis zu seiner Meldung am Ende.
     func durchgang() async {
         speicher.bereiteDurchgangVor()
@@ -151,6 +158,19 @@ final class Probewelt: @unchecked Sendable {
     func gespeichertesEssen() async throws -> [StoredCarbEntry] {
         try await essen.getCarbEntries(start: Date().addingTimeInterval(-48 * 3600))
     }
+}
+
+/// Wartet, bis es so weit ist, und hoert dann sofort auf. Die Minute bedeutet nichts: Die Macs bei GitHub haengen manchmal
+/// sekundenlang, und nur wer nie fertig wird, soll rot werden.
+func warte(bis fertig: () -> Bool) async -> Bool {
+    let ende = Date().addingTimeInterval(60)
+    while Date() < ende {
+        if fertig() {
+            return true
+        }
+        try? await Task.sleep(nanoseconds: 5_000_000)
+    }
+    return fertig()
 }
 
 /// Was der Anschluss ins Startprotokoll schreibt.

@@ -221,7 +221,7 @@ await gruppe('Störungen', async ({ p, app, fall }) => {
 
   await fall('Rückkehr beim Öffnen der Einstellungen', async () => {
     const a = await app({ umgebung: { lagen: ['mitteilungen_aus'] } });
-    await a.befehl({ tu: 'gesendet', mit: 'AirDrop', aus_ende: false });      // sonst steht „Bitte Daten an Kevin senden“ oben, das zählt der Kern aus Swift selbst
+    await a.befehl({ tu: 'gesendet', mit: 'AirDrop', aus_ende: false });      // sonst steht „Bitte Daten an Kevin senden“ oben, das rechnet der Kern selbst
     a.stoerung = { her: t => !antwortAuf(a, 'einstellungen_oeffnen')(t) };
     await a.k('iphone');
     a.stoerung = null;

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'; import { beweis } from './gemein.mjs';
 await beweis('Finger auf dem Bildschirm, Textfeld offen', readFileSync(new URL('../../beweise/wie-neu.js', import.meta.url), 'utf8') + `
 if(typeof zeichneBald==="undefined"){globalThis.zeichneBald=()=>zeichne()}
-const q1=s=>T.querySelector(s),da=()=>{lage("normal");uhrGeht(761);leer();W.zucker={zustand:"wert",wert:122,pfeil:"→",wort:"stabil",zeit:759};S=start();zeichne()},stand=v=>{W.zucker={...W.zucker,wert:v,zeit:JETZT};uhrGeht(JETZT+1);zeichneBald()},ev=(e,n)=>e.dispatchEvent(new Event(n,{bubbles:true,cancelable:true}));
+const q1=s=>T.querySelector(s),da=()=>{lage("normal");uhrGeht(761);leer();W.zucker={zustand:"wert",wert:122,pfeil:"→",wort:"stabil",zeit:759};S=start();zeichne()},stand=v=>{W.zucker={...W.zucker,wert:v,zeit:JETZT};uhrGeht(JETZT+1);zeichneBald()},ev=(e,n)=>e.dispatchEvent(Object.assign(new Event(n,{bubbles:true,cancelable:true}),n.startsWith("touch")?{changedTouches:[],touches:[]}:{}));
 // wie das iPhone: drücken, Textfeld verliert den Fokus, loslassen, und der Klick kommt nur an, wenn der Knopf noch derselbe ist
 const druecke=(e,mitten,dauer)=>new Promise(async f=>{sperrBis=0;ev(e,"touchstart");ev(e,"mousedown");if(document.activeElement?.dataset?.eingabe)document.activeElement.blur();mitten?.();if(dauer)await w(dauer);const da=e.isConnected;ev(e,"touchend");ev(e,"mouseup");if(da)e.click();f(da)});
 da();k("eintragen");let an=await druecke(q("taste","4"),()=>stand(130));let b=await druecke(q("taste","5"),()=>stand(140));pruefe("„45“ tippen, bei jeder Ziffer kommt ein neuer Zucker","45, und „Heute“ zeigt danach 140",[an,b,S.kh,q1(".zucker b").innerText].join(),an&&b&&S.kh==="45"&&q1(".zucker b").innerText==="140");

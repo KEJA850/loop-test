@@ -11,7 +11,6 @@ const z = () => { s = s * 48271 % 2147483647; return s / 2147483647; }, wahl = l
 const GEWICHT = { taste: .25, vor: .5, abbrechen: .25, blattzurueck: .35, tab: .4, nein: .4, feld: .6, artzeigen: .2, essvor: .4, ja: 3, fragen: 3, zeitok: 3, notizok: 2, eintragen: 2, oeffne: 1.5, wertspeichern: 3, fingerok: 3, abbruchok: 3, favok: 3, aendern: 2, bildwahl: .1, bildweg: .1, iphone: .2, design: .2, modus: .2, aussen: .2, vorbereiten: .2, suchen: .3 };
 // Das hätte die Seite schon selbst sperren oder richtig schicken müssen
 const NIE = ['zukunft', 'reihenfolge', 'ueberschneidet', 'grenze', 'feld', 'unvollstaendig', 'nur_kern', 'unbekannt', 'falsche_phase', 'ankuendigung', 'passt_nicht', 'gibt_es_schon', 'nummer_vergeben', 'gibt_es_nicht'];
-const SWIFT = (process.env.KERN || '').includes('--swift');
 const chrome = await starteChrome(), funde = [], zahl = {};
 const zaehl = n => { zahl[n] = (zahl[n] || 0) + 1; };
 const LAGEN = ['normal', 'nachmittag', 'pause', 'reise', 'heimreise', 'sommerzeit', 'uhr_heimreise', 'nach_dem_sport', 'abgeloest', 'erster_tag', 'zwei_reisen', 'einrichtung', 'neuseeland'];
@@ -29,9 +28,8 @@ while (gemacht < +schritte && !funde.length) {
     else if (r < .10 && lage !== 'neuseeland') { const zone = wahl(['Europe/Zurich', 'Europe/London', 'America/New_York']); spur.push(`REISE:${zone}`); zaehl('reise'); await a.stelleUhr(a.jetzt + wahl([1, 90, 500]) * 60000); await a.kernNur({ tu: 'zone', zone }); await a.befehl({ tu: 'rueckkehr' }); }
     else if (r < .16) {
       // Neu laden: Ist etwas offen, muss derselbe Bildschirm wiederkommen
-      // Ausgenommen: eine schon beendete Umstellung nur ansehen. Der Kern hält das für ein gespeichertes „Läuft wieder“ und zeigt „Heute“ (Vertrag 6.3 Nr. 5). Entschieden am 26.12.2026 (Nr. 29): Der Kern aus Swift macht es schon richtig, das Modell noch nicht
-      // Ausgenommen auch: beim ersten Start ließ sich nur der Schritt oder das Insulin nicht speichern. Das steht im Protokoll, nach dem Laden gilt wieder das Gespeicherte (nach.js, AKTION_ZU)
-      const offen = await a.js(`!!umschlag(S)&&!SENDET&&!(S.nochmal&&/^\\{"(schritt|insulin)":[^,]*\\}$/.test(JSON.stringify(umschlag(S)?.frage?.tun?.inhalt??null)))${SWIFT ? '' : '&&!(S.blatt==="eintrag"&&eintrag(S.id)?.endeEingabe!=null)'}`), vorher = await a.js('(()=>{const s=S.meldung;S.meldung="";const t=telefon(S);S.meldung=s;return ohneMerker(t).replace(/data-w="\\d+"/g,"")})()');
+      // Ausgenommen: beim ersten Start ließ sich nur der Schritt oder das Insulin nicht speichern. Das steht im Protokoll, nach dem Laden gilt wieder das Gespeicherte (nach.js, AKTION_ZU)
+      const offen = await a.js(`!!umschlag(S)&&!SENDET&&!(S.nochmal&&/^\\{"(schritt|insulin)":[^,]*\\}$/.test(JSON.stringify(umschlag(S)?.frage?.tun?.inhalt??null)))`), vorher = await a.js('(()=>{const s=S.meldung;S.meldung="";const t=telefon(S);S.meldung=s;return ohneMerker(t).replace(/data-w="\\d+"/g,"")})()');
       spur.push('NEU'); zaehl('neu geladen');
       await a.lade(); await a.js(wieNeu);
       const nachher = await a.js('(()=>{S.meldung="";return ohneMerker(telefon(S)).replace(/data-w="\\d+"/g,"")})()');

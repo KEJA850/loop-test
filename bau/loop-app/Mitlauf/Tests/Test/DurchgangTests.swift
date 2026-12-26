@@ -29,45 +29,41 @@ final class DurchgangTests: XCTestCase {
         }
     }
 
-    private func warteAufDurchgang(_ w: Probewelt, _ dauer: TimeInterval) async -> Bool {
-        let vorher = w.rechner.lastLoopCompleted
-        let ende = Date().addingTimeInterval(dauer)
-        while Date() < ende {
-            if w.rechner.lastLoopCompleted != vorher {
-                return true
-            }
-            try? await Task.sleep(nanoseconds: 10_000_000)
-        }
-        return false
-    }
-
     func testErstAbgleichenDannRechnen() async throws {
         let liste = Merkliste(), jetzt = Date()
         let w = Probewelt(Protokoll.probe(jetzt: jetzt)), kern = Spielkern(liste)
         try await w.gib((0..<60).reversed().map { (jetzt.addingTimeInterval(-60 - Double($0) * 300), 130) })
 
+        // Jeder Anlauf zaehlt, auch einer, der scheitert. `lastLoopCompleted` zeigt nur die gelungenen.
+        let anlaeufe = Merkliste()
+        let beobachter = NotificationCenter.default.addObserver(forName: .LoopRunning, object: w.rechner, queue: nil) { _ in anlaeufe.merke("rechnet") }
+        defer { NotificationCenter.default.removeObserver(beobachter) }
+        func anzahl() async -> Int {
+            await w.bisLoopRuht()
+            return anlaeufe.alle.count
+        }
+
         // Ein Zuckerwert kommt, bevor es den Kern gibt: nichts rechnen, aber merken.
         Mitlaufdurchgang.fordereAn(w.rechner)
-        var gelaufen = await warteAufDurchgang(w, 0.2)
-        XCTAssertFalse(gelaufen)
+        var bisher = await anzahl()
+        XCTAssertEqual(bisher, 0, "es gibt noch keinen Kern")
         Mitlaufdurchgang.verbinde(kern: kern, speicher: w.speicher)
         XCTAssertEqual(liste.alle, ["abgleich"])
 
         // Der Kern ist fertig, aber Loop hat noch keine Werte: wieder nichts.
         kern.werdeFertig()
-        gelaufen = await warteAufDurchgang(w, 0.2)
-        XCTAssertFalse(gelaufen)
+        bisher = await anzahl()
+        XCTAssertEqual(bisher, 0, "Loop kennt noch keine Werte")
 
         try w.setzeWerte()
         await w.gleicheAb()
         Mitlaufdurchgang.fordereAn(w.rechner)
         Mitlaufdurchgang.fordereAn(w.rechner)
-        gelaufen = await warteAufDurchgang(w, 0.2)
-        XCTAssertFalse(gelaufen, "der Abgleich ist noch nicht zurueck")
+        bisher = await anzahl()
+        XCTAssertEqual(bisher, 0, "der Abgleich ist noch nicht zurueck")
         kern.werdeFertig()
-        gelaufen = await warteAufDurchgang(w, 5)
-        XCTAssertTrue(gelaufen, "mit frischem Stempel klappt der Durchgang auch ohne Pumpe")
-        gelaufen = await warteAufDurchgang(w, 0.3)
-        XCTAssertFalse(gelaufen, "zweimal angefordert ist ein Durchgang")
+        bisher = await anzahl()
+        XCTAssertEqual(bisher, 1, "zweimal angefordert ist ein Durchgang")
+        XCTAssertNotNil(w.rechner.lastLoopCompleted, "mit frischem Stempel klappt er auch ohne Pumpe")
     }
 }

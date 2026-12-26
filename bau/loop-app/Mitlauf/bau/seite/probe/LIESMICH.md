@@ -11,6 +11,7 @@ Die echte Seite aus `bau/seite/app/` läuft in einem Chrome ohne Fenster. Statt 
 | `node t5-sicherung-und-tempo.mjs [Fall]` | was der Kern beim Laden mitgibt: schon Erledigtes, Unvollständiges, Verschwundenes (6.3). Dazu, ob sie nach 90 Tagen noch schnell ist |
 | `node t6-zufall.mjs [Startzahl] [Schritte]` | freier Zufall: Tipps, dazwischen vergeht Zeit, sie reist, das Speichern scheitert, Nachrichten gehen verloren, die Seite wird neu geladen. Der Kern darf nie etwas ablehnen, das die Seite selbst hätte sperren müssen. `LAUT=1` davor zeigt jeden Schritt |
 | `node t7-nochmal-speichern.mjs [Fall] [--saat=1] [--ketten=3]` | 22 Arten zu speichern, davor eine zufällige Kette aus Fehlschlägen. Im Protokoll muss Feld für Feld stehen, was sie zuerst bestätigt hat. **Das Soll steht von Hand im Test** |
+| `node t8-jede-ziffer.mjs [Fall]` | jede Ziffer steht dort, wo sie hingetippt wurde: echte Berührungen, bis zu drei Finger zugleich, alter Stand, laufendes Holen, Mitternacht. Zweimal, nur mit Klicks und mit Tasten, die selbst hören (`TASTEN_SOFORT`). `SAAT=7` nimmt andere Zufallsfolgen, `LAUT=1` zeigt jeden Tipp |
 | `node mutanten.mjs [Teil des Namens]` | baut absichtliche Fehler in die Brücke ein, jeder muss auffallen |
 
 ## Derselbe Klickweg am PC und über die Brücke
@@ -20,7 +21,7 @@ Die echte Seite aus `bau/seite/app/` läuft in einem Chrome ohne Fenster. Statt 
 Was anders sein darf, steht oben in `nachspielen.mjs`: „Neu seitdem“ und Nachkommastellen („0,9“ getippt heißt über die Brücke „0,90“).
 
 ## Gegen den echten Kern aus Swift
-`bash swift.sh t1-stoerungen.mjs [Fall]` führt jede Prüfung `t1` bis `t7` gegen ihn aus. Dahinter läuft derselbe `kern_ersatz.py` in Ubuntu, mit dem Schalter `--swift`: Er nimmt `SwiftKern` aus `bau/kern/anschluss.py` statt des Modells. Zuerst `bash swift.sh bauen`: Das baut den jetzigen Stand von `bau/kern` nach `/root/kern-bau-seite`, getrennt vom Ordner des Swift-Helfers. **Nach jeder Änderung am Kern neu bauen, sonst läuft die Prüfung gegen den alten.** `BAU=<Ordner>` nennt einen anderen Ordner, `UBUNTU=<Name>` eine andere Installation. Nur `nachspielen.mjs` geht nicht, denn dort spielt das Modell die Welt vom PC.
+`bash swift.sh t1-stoerungen.mjs [Fall]` führt jede Prüfung `t1` bis `t7` gegen ihn aus. Dahinter läuft derselbe `kern_ersatz.py` in Ubuntu, mit dem Schalter `--swift`: Er nimmt `SwiftKern` aus `bau/kern/anschluss.py` statt des Modells. Zuerst `bash swift.sh bauen`: Das baut den jetzigen Stand von `bau/kern` nach `/root/kern-bau-seite`, getrennt vom Ordner des Swift-Helfers. **Nach jeder Änderung am Kern neu bauen, sonst läuft die Prüfung gegen den alten.** `BAU=<Ordner>` nennt einen anderen Ordner, `UBUNTU=<Name>` eine andere Installation. Auch `nachspielen.mjs` geht. **Aufnahmen immer frisch machen:** Aus einer älteren Seite, oder aus der Zeit vor dem Feld `meldung`, meldet es Unterschiede, die keine sind.
 
 ## Noch ein anderer Kern
 `KERN='["/pfad/zum/programm","schalter"]'` nimmt statt `kern_ersatz.py` ein ganz eigenes Programm. Es liest je Zeile einen Befehl als JSON und antwortet mit genau einer Zeile:

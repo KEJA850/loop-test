@@ -1,6 +1,6 @@
 """Baut absichtliche Fehler in unsere Dateien und in das Stueck am Ende von LoopDataManager.swift ein. Jeder muss auffallen.
 In Ubuntu, nach lauf.sh: absichtlich.py <loop-auswertung> [von] [bis]. Arbeitet an einer Kopie von /root/loop1-bau."""
-import os, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 
 HIER, PC = Path(__file__).resolve().parent, sys.argv[1]
@@ -95,7 +95,8 @@ for nr, (name, datei, alt, neu) in [(-1, ("ohne Fehler", None, "", ""))] + auswa
             gruen.append(name)
         else:
             t = lauf("nice", "-n", "19", "timeout", "300", "swift", "test", "--skip-build", *(("--filter", "MitschriftTests") if datei in (MD, DU, M + "MitschriftAblage.swift") else ("--skip", "SperrenTests", "--skip", "VergleichTests", "--skip", "LoopKitTests")), "--skip", "testNeunzigTage", "--skip", "testNachholenBremstLoopKaum")
-            wie = "Tests rot" if t.returncode else ""
+            wer = sorted(set(re.findall(r"error: (\w+\.\w+) :", t.stdout + t.stderr)))      # keiner heisst: abgestuerzt oder zu lange
+            wie = f"rot: {', '.join(wer) or 'Absturz oder Zeitgrenze'}" if t.returncode else ""
             if not wie and datei not in (MD, DU, M + "MitschriftAblage.swift"):
                 e = dict(os.environ, LOOP_VERGLEICH=f"/tmp/mut-{VON}.txt", LOOP_SAAT="7", LOOP_ANZAHL="60", PYTHONDONTWRITEBYTECODE="1")
                 t = lauf("nice", "-n", "19", "timeout", "120", "swift", "test", "--skip-build", "--filter", "VergleichTests", env=e)

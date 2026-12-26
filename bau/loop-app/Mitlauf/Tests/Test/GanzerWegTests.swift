@@ -30,17 +30,6 @@ final class GanzerWegTests: XCTestCase {
         }
     }
 
-    private func warte(_ sekunden: Double, bis fertig: () -> Bool) async -> Bool {
-        let ende = Date().addingTimeInterval(sekunden)
-        while Date() < ende {
-            if fertig() {
-                return true
-            }
-            try? await Task.sleep(nanoseconds: 5_000_000)
-        }
-        return fertig()
-    }
-
     private func auftrag(_ name: String, basis: Int?, _ inhalt: [String: Any]) throws -> String {
         var alles: [String: Any] = ["bruecke": 1, "auftrag": name, "nummer": UUID().uuidString, "jetzt": zeitpunkt(Date()).text, "inhalt": inhalt]
         if let basis {
@@ -70,7 +59,7 @@ final class GanzerWegTests: XCTestCase {
 
         // Beim App-Start: Werte, dann abgleichen, dann erst ein Durchgang.
         Mitlaufdurchgang.fordereAn(welt.rechner)
-        let gelaufen = await warte(5) { welt.rechner.lastLoopCompleted != nil }
+        let gelaufen = await warte { welt.rechner.lastLoopCompleted != nil }
         XCTAssertTrue(gelaufen, "\(welt.meldungen.alle)")
         var dosen = try await welt.gespeicherteDosen()
         XCTAssertEqual(dosen.map(\.programmedUnits), [3])
@@ -84,7 +73,8 @@ final class GanzerWegTests: XCTestCase {
             "id": id.uuidString, "art": "mahlzeit", "zeit": zeitpunkt(Date()).text, "gramm": 50, "tempo": "normal", "essen_abstand": 0,
             "gegen_unterzucker": false, "dosis": 4, "womit": "pumpe", "verzoegert": NSNull(),
         ]))
-        let aufgedeckt = await warte(12) { huelle.alle.contains { $0["anlass"] as? String == "zahl" } }
+        // Rechnet Loop laenger als 10 Sekunden, kommt hier „keine Zahl“ (`Loopspeicher.rechenfrist`), und unten wird es rot.
+        let aufgedeckt = await warte { huelle.alle.contains { $0["anlass"] as? String == "zahl" } }
         let verlauf = huelle.alle.map { "\($0["anlass"] ?? "?") \($0["antwort"] ?? "")" }
         XCTAssertTrue(aufgedeckt, "\(verlauf)")
 

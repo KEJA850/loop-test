@@ -250,11 +250,13 @@ const warumHolen = () => tagSchluessel(tagHeute()) !== STAND.uhr.heute ? "tag" :
 const holeStand = warum => schicke({ name: "stand_holen", inhalt: { warum } });
 
 function fuehreAus(tu, w) {
-  if (!BEREIT || WARTE) return;
+  // Ziffern und alles, was bestimmt, wohin sie gehen, zählen immer, denn daran hängt noch keine Entscheidung. Sonst würde aus „45“ eine „5“, wenn der Stand gerade zu alt ist. Geholt wird er beim nächsten anderen Tipp oder vom Takt
+  const ziffer = BEIM_TIPPEN.includes(tu);
+  if (!BEREIT || WARTE && !(ziffer && WARTE.name === "stand_holen")) return;
   const frage = S.frage;
   stelleUhr();
   if (S.frage !== frage) return;      // Seit dem letzten Bild hat sich die Rückfrage geändert. Sie sieht jetzt zuerst die neue
-  const warum = warumHolen();
+  const warum = !ziffer && warumHolen();
   if (warum) return holeStand(warum);
   versorge(S);
   if (tu === "zeitok" && !S.vor && !uhrDerPumpe(S)) S[umFeld(S)] ??= GENAU();      // „Übernehmen“ hält „Jetzt“ fest, auch wenn sie sonst nichts getippt hat (Vertrag 6.1)
@@ -281,10 +283,10 @@ const zeigeSuche = () => {
 // ---------- Warten ----------
 function schicke(a) {
   WARTE = { versuch: 0, ...a, teil: a.teil ?? "haupt", sichtbar: 0, seit: document.visibilityState === "hidden" ? null : performance.now() };
-  SENDET = { lange: false };
+  SENDET = { lange: false, ziffern: a.name === "stand_holen" };      // Während sie nur einen neuen Stand holt, zählen Ziffern weiter
   GESCHEITERT = null;
   // Die Tastatur geht zu, und das Textfeld hält das neue Bild nicht mehr auf
-  if (tippt()) document.activeElement.blur();
+  if (tippt() && a.name !== "stand_holen") document.activeElement.blur();
   if (BUCHT.includes(a.name)) {
     WARTE.nummer = S.teile[WARTE.teil].nummer;
     WARTE.folge = ++FOLGE;
@@ -655,7 +657,7 @@ const umschlag = s => {
   };
 };
 function sichere(immer) {
-  if (!BEREIT || WARTE || STAND.zustand === "unlesbar") return;
+  if (!BEREIT || WARTE && WARTE.name !== "stand_holen" || STAND.zustand === "unlesbar") return;      // Holt sie nur einen Stand, tippt sie weiter, und das muss auch gesichert sein (Vertrag 4.3)
   const inhalt = umschlag(S);
   if (!immer && ohneUm(inhalt) === GESICHERT) return;
   GESICHERT = ohneUm(inhalt);

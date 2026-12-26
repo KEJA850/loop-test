@@ -255,10 +255,15 @@ final class LoopspeicherTests: XCTestCase {
         XCTAssertEqual(erste.insulin, -1.47, accuracy: 0.1)
         XCTAssertNil(w.rechner.basalDeliveryState)
         try await Task.sleep(nanoseconds: 50_000_000)
+        let davor = Date()
         await w.gleicheAb()
+        let danach = Date()
         let dosen = try await w.gespeicherteDosen()
         XCTAssertTrue(dosen.allSatisfy { $0.type == .suspend && $0.insulinType == .lyumjev && $0.endDate > $0.startDate })
-        XCTAssertEqual(try XCTUnwrap(dosen.last).endDate.timeIntervalSinceNow, 0, accuracy: 1)
+        // Sie reicht genau bis zu diesem Abgleich, auf Tausendstel abgeschnitten.
+        let ende = try XCTUnwrap(dosen.last).endDate
+        XCTAssertGreaterThanOrEqual(ende, davor.addingTimeInterval(-0.002))
+        XCTAssertLessThanOrEqual(ende, danach)
     }
 
     func testPauseMitEndeGenauBeimBeginnZaehltNicht() async throws {

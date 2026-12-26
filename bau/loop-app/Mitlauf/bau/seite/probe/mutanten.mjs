@@ -31,9 +31,9 @@ export const M = [
   ['„Wirkt noch“ aus der Zukunft', V, 'return alter > 2 || alter < -1 ? null :', 'return alter > 2 ? null :', R, 'Kleine'],
   ['HOCH heißt nur „Letzter Wert“', V, 'q.letzter.art === "wert" ? q.letzter.wert : q.letzter.art.toUpperCase()', 'q.letzter.wert', R, 'Jeder Zustand'],
   // Warten
-  ['„Ja“ sperrt nicht sofort', N, '  SENDET = { lange: false };\n  GESCHEITERT = null;', '  GESCHEITERT = null;', S, 'Antwort kommt spät'],
+  ['„Ja“ sperrt nicht sofort', N, '  SENDET = { lange: false, ziffern: a.name === "stand_holen" };      // Während sie nur einen neuen Stand holt, zählen Ziffern weiter\n  GESCHEITERT = null;', '  GESCHEITERT = null;', S, 'Antwort kommt spät'],
   // Zwei Riegel, jeder allein genügt: der Klick in regeln.js und fuehreAus. Darum beide zugleich
-  ['Zweiter Tipp schickt noch einmal', N, 'if (!BEREIT || WARTE) return;', 'if (!BEREIT) return;', S, 'Antwort kommt spät', 'regeln.js', 'b.disabled || SENDET || performance', 'b.disabled || performance'],
+  ['Zweiter Tipp schickt noch einmal', N, 'if (!BEREIT || WARTE && !(ziffer && WARTE.name === "stand_holen")) return;', 'if (!BEREIT) return;', S, 'Antwort kommt spät', 'regeln.js', 'b.disabled || SENDET && !(SENDET.ziffern && BEIM_TIPPEN.includes(b.dataset.tu)) || performance', 'b.disabled || performance'],
   ['Kein „Das dauert einen Moment“', N, 'SENDET.lange = true;', '', S, 'Antwort kommt spät'],
   ['Nach 15 Sekunden passiert nichts', N, 'if (schon >= 15000) return vonVorn();', 'if (schon >= 15000) return;', S, 'Antwort kommt nie'],
   ['Zeit im Hintergrund zählt', N, 'WARTE.seit = null;', '', S, 'Im Hintergrund'],
@@ -41,6 +41,13 @@ export const M = [
   ['Rückkehr: Einstellungen gehen wieder auf', N, 'if (SPEICHERT.includes(WARTE.name)) zumKern(WARTE.text); else warteNichtMehr();', 'zumKern(WARTE.text);', S, 'Rückkehr beim'],
   ['Neues Bild nimmt sofort Tipps an', N, '    sperrBis = performance.now() + 400;\n    zeichne();', '    sperrBis = 0;\n    zeichne();', R, 'Ein Klick, während'],
   ['Zeitgeber ersetzt das Warten', N, 'const warum = !WARTE && document', 'const warum = document', S, 'Der eigene Zeitgeber'],
+  ['Beim Holen getippt, nicht gesichert', N, 'WARTE && WARTE.name !== "stand_holen" ||', 'WARTE ||', 't8-jede-ziffer', 'Antwort kommt'],
+  ['Alter Stand: Nur Ziffern zählen sofort', 'regeln.js', '["taste", "feld", "art", "pumpe", "prozent", "verz", "zeileneu", "zeileweg"]', '["taste"]', 't8-jede-ziffer', 'alt'],
+  ['Die Einheit wechselt nicht mit', 'regeln.js', '"pumpe", "prozent", "verz"', '"pumpe", "verz"', 't8-jede-ziffer', 'Einheit'],
+  ['Alter Stand: Ziffern zählen nicht', N, 'const warum = !ziffer && warumHolen();', 'const warum = warumHolen();', 't8-jede-ziffer', 'alt'],
+  ['Ziffern gehen verloren, während sie den Stand holt', N, 'WARTE && !(ziffer && WARTE.name === "stand_holen")', 'WARTE', 't8-jede-ziffer', 'geholt'],
+  ['Ziffern gehen verloren: Der Klick ist gesperrt', 'regeln.js', 'SENDET && !(SENDET.ziffern && BEIM_TIPPEN.includes(b.dataset.tu))', 'SENDET', 't8-jede-ziffer', 'geholt'],
+  ['Über die Brücke wird jede Ziffer ausgetauscht', 'regeln.js', 'if (steht && text && imSelbenBlatt) {', 'if (false) {', 't8-jede-ziffer', 'nichts'],
   ['Alter Stand: Sie holt keinen', N, 'Math.abs(Date.now() - ZULETZT) > 3 * 60000 ? "alt" : null', 'null', S, 'Lange kein Stand'],
   ['Nach Mitternacht zählt der Tipp', N, '  if (warum) return holeStand(warum);\n  versorge', '  versorge', S, 'Lange kein Stand'],
   // Antworten

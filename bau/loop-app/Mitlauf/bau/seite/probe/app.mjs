@@ -18,7 +18,12 @@ const warte = ms => new Promise(r => setTimeout(r, ms));
 export function kern() {
   const p = spawn(KERN[0], KERN.slice(1), { stdio: ['pipe', 'pipe', 'inherit'] });
   const offen = [];
-  createInterface({ input: p.stdout }).on('line', z => offen.shift()(JSON.parse(z)));
+  createInterface({ input: p.stdout }).on('line', z => {
+    let antwort;
+    // Startet Ubuntu nicht, schickt Windows statt des Kerns eine eigene Meldung, mit einem Nullzeichen hinter jedem Buchstaben
+    try { antwort = JSON.parse(z); } catch { antwort = { fehler: 'keine Antwort vom Kern, sondern: ' + z.replaceAll('\0', '').trim().slice(0, 300) }; }
+    offen.shift()?.(antwort);
+  });
   return { frag: b => new Promise(r => { offen.push(r); p.stdin.write(JSON.stringify(b) + '\n'); }), zu: () => p.stdin.end() };
 }
 
@@ -53,6 +58,12 @@ export async function starteChrome() {
   };
 }
 
+// Auch auf eine Anfrage antwortet Chrome ganz selten nicht. Nach 15 Sekunden noch einmal, nach dem dritten Mal ist der Fall rot
+async function hole(adresse, wie) {
+  for (let versuch = 1; ; versuch++) {
+    try { return await fetch(adresse, { ...wie, signal: AbortSignal.timeout(15000) }); } catch (e) { if (versuch === 3) throw Error('Chrome antwortet nicht: ' + e.message); }
+  }
+}
 // Selten scheitert die Verbindung zu Chrome. Wer nur auf „offen“ wartet, wartet dann für immer
 async function verbinde(adresse) {
   for (let versuch = 0; versuch < 5; versuch++) {
@@ -75,7 +86,7 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   const K = kern();
   const start = await K.frag({ tu: 'neu', lage, ...mehr });
   if (start.fehler) throw Error('Kern: ' + start.fehler);
-  const ziel = await (await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ziel = await (await hole(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = await verbinde(ziel.webSocketDebuggerUrl);
   let n = 0;
   const offen = {}, wecken = new Set();
@@ -150,7 +161,7 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   app.S = () => js('JSON.parse(JSON.stringify(S))');
   app.platte = async () => { const a = await app.kernNur({ tu: 'platte' }); return a; };
   app.letzter = name => app.hin.findLast(a => !name || a.auftrag === name);
-  app.zu = async () => { wecken.forEach(clearTimeout); ws.close(); K.zu(); if (eigener) await chrome.zu(); else await fetch(`http://127.0.0.1:${chrome.port}/json/close/${ziel.id}`); };
+  app.zu = async () => { wecken.forEach(clearTimeout); ws.close(); K.zu(); if (eigener) await chrome.zu(); else await hole(`http://127.0.0.1:${chrome.port}/json/close/${ziel.id}`).catch(() => {}); };
   await app.lade();
   return app;
 }

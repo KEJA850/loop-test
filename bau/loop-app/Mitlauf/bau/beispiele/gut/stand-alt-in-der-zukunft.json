@@ -371,7 +371,8 @@
  },
  "einrichtung": null,
  "lagen": [
-  "uhr_falsch"
+  "uhr_falsch",
+  "senden"
  ],
  "hinweis": "uhr_falsch",
  "zucker": {

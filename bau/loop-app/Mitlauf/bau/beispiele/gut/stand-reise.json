@@ -380,7 +380,8 @@
  },
  "einrichtung": null,
  "lagen": [
-  "uhr_neu"
+  "uhr_neu",
+  "senden"
  ],
  "hinweis": "uhr_neu",
  "zucker": {

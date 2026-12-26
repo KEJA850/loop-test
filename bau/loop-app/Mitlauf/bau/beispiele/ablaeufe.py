@@ -679,7 +679,8 @@ def pruefe_geloescht(w):
 
 
 def ohne_rechnen(w):
-    w.rechnen = False
+    """Loop braucht eine Weile. Sie tippt dabei schnell, sonst wären die 10 Sekunden vorbei, bevor sie fertig ist."""
+    w.rechnen, w.pause = False, 500
 
 
 def mit_rechnen(w):
@@ -691,6 +692,16 @@ def waehrend_rechnet(tu):
         l = w.neue()
         return tu(w, l[0]["id"]) if l else True
     return schritt
+
+
+def pruefe_berichtigt(w):
+    e = einmal(45, 5, w)
+    assert w.wo or e["vergleich"] == "da" and len(e["frueher"]) == 1, "Nur die Dosis berichtigt, und Loops Zahl fehlt"
+
+
+def pruefe_zwei_an_loop(w):
+    pruefe_zwei(w)
+    assert w.wo or "erste fertig" in w.gesehen and all(e["vergleich"] == "da" for e in w.neue()), "Die beiden Rechnungen liefen nicht hintereinander"
 
 
 def eine(id_oder_none, g, d):
@@ -1188,7 +1199,7 @@ ABLAEUFE = [
     Ablauf("Wert ändern: 8 g ab 12:00", lambda w: sofort(w, fertig_wert, "wert_setzen", {"name": "Kohlenhydrate zu Insulin", "ab": T.format("12:00:00.000"), "zeilen": [["00:00", 8]], "angekuendigt": {"gilt_wieder": []}}), pruefe_wert),
     Ablauf("Notiz „Pod gewechselt“ mit Fenster danach", notiz_mit_fenster, pruefe_notiz),
     Ablauf("Zwei Mahlzeiten schnell hintereinander", folge(mahlzeit, lambda w: mahlzeit(w, "30", "3")), pruefe_zwei),
-    Ablauf("Dosis berichtigt, während Loop noch rechnet", folge(nur_einmal(ohne_rechnen), mahlzeit, waehrend_rechnet(lambda w, id: aendern(w, id, dosis="5")), nur_einmal(mit_rechnen)), eine(None, 45, 5)),
+    Ablauf("Dosis berichtigt, während Loop noch rechnet", folge(nur_einmal(ohne_rechnen), mahlzeit, waehrend_rechnet(lambda w, id: aendern(w, id, dosis="5")), nur_einmal(mit_rechnen)), pruefe_berichtigt),
     Ablauf("Gelöscht, während Loop noch rechnet", folge(nur_einmal(ohne_rechnen), mahlzeit, waehrend_rechnet(loeschen), nur_einmal(mit_rechnen)), pruefe_geloescht),
     Ablauf("Loops Zahl kommt nach Ablauf der 10 Sekunden", folge(nur_einmal(ohne_rechnen), mahlzeit, nur_einmal(zu_spaet)), lambda w: einmal(45, 4, w)["loop"] is None or 1 / 0),
     Ablauf("Dosis gespeichert, Loops Zahl lässt sich nicht speichern", folge(nur_einmal(ohne_rechnen), mahlzeit, nur_einmal(zahl_nicht_speicherbar)), pruefe_keine_zahl),
@@ -1229,7 +1240,7 @@ ABLAEUFE = [
     Ablauf("Auf „Neue Uhrzeit“ geantwortet, erst 8 Stunden später gespeichert", hinweis_spaet_gespeichert, lambda w: [x["ab"] for x in w.kern.p["pumpenuhr"][1:]] == [HINWEIS_AN] or 1 / 0, lage="sommerzeit"),
     Ablauf("Wert mit derselben Zeit noch einmal bestätigt, App endet", wert_nochmal, lambda w: len(w.kern.p["werte"]) == len(w.vorher["werte"]) or 1 / 0),
     Ablauf("„Pod gewechselt“ zweimal in der Reihe, der erste scheitert, App endet", pod_zweimal_in_der_reihe, pruefe_notiz),
-    Ablauf("Zwei Dosen schnell hintereinander, Loop rechnet eine nach der anderen", folge(nur_einmal(ohne_rechnen), mahlzeit, lambda w: mahlzeit(w, "30", "3"), zwei_dosen_an_loop, nur_einmal(mit_rechnen)), pruefe_zwei),
+    Ablauf("Zwei Dosen schnell hintereinander, Loop rechnet eine nach der anderen", folge(nur_einmal(ohne_rechnen), mahlzeit, lambda w: mahlzeit(w, "30", "3"), zwei_dosen_an_loop, nur_einmal(mit_rechnen)), pruefe_zwei_an_loop),
     Ablauf("Beim App-Start ist die neueste Datei gesperrt", folge(mahlzeit, nur_einmal(datei_gesperrt)), eine(None, 45, 4)),
     Ablauf("Dieselbe Datei gesperrt, 45 g und 4 IE noch offen", folge(tippe_nur, nur_einmal(datei_gesperrt), mahlzeit), eine(None, 45, 4)),
     Ablauf("Nach der Rückkehr antwortet die Seite nicht mehr", folge(tippe_nur, nur_einmal(seite_haengt), mahlzeit), lambda w: einmal(45, 4, w, uhrzeit=False)),
@@ -1375,6 +1386,234 @@ def pruefe_fristen():
     w.kern.pruefe_fristen()
     assert [(n["anlass"], n["wirkt"]) for n in gesehen] == [("zahl", None)], "Nach 5 Sekunden kommt die Zahl auch ohne Abgleich, „Wirkt noch“ ist leer"
 
+    # iOS hält die App an, während beide warten: Danach ist jede Frist um. Keine rechnet noch, sonst nähme Loop für eine Dosis von vorhin den Zucker von jetzt
+    for zahl_zuerst in (False, True):
+        w, a, b = zwei()
+        nr = w.kern.rechnungen[a]
+        w.u.jetzt += 60_000
+        if zahl_zuerst:
+            assert not w.kern.zahl_eintragen({"id": a, "rechnung": nr, "ergebnis": {"art": "keine", "grund": "alt", "fehler": None}}), "Eine Zahl nach Ablauf der 10 Sekunden gilt"
+        else:
+            w.kern.pruefe_fristen()
+        assert vergleich(w, a) == vergleich(w, b) == "keiner" and not w.kern.rechnungen and w.kern.laeuft is None, "Eine abgelaufene Rechnung fängt noch an"
+        assert w.kern.loop == w.kern._soll() and w.kern._wirkt(), "Danach fehlt der Abgleich"
+    # Loop meldet einen Fehler oder schweigt 20 Sekunden: „Wirkt noch“ bleibt leer, die nächste Minute versucht es wieder
+    w = Welt()
+    w.neue_seite()
+    w.kern.langsam = True
+    w.kern.minute()
+    w.kern.abgleich_fertig(gelungen=False)
+    assert w.kern.laeuft is None and w.kern._wirkt() is None, "Ein gescheiterter Abgleich zählt als gelungen"
+    w.kern.langsam = False
+    w.kern.minute()
+    assert w.kern._wirkt() and w.seite.W["wirkt"]
+    pruefe_rundung()      # von hier aus, denn wie das hier greift sie ins Innere des Modells. Der Kern aus Swift hat dafür eigene Tests
+
+
+def pruefe_rundung():
+    """„Wirkt noch“ wird nur im Kern gerundet, zur nächsten Stufe und nie auf „−0“ (4.1)."""
+    k = nur_kern()[0]
+    for insulin, essen, soll in ((1.3499, 23.47, (1.3, 23)), (1.35, 23.5, (1.4, 24)), (-0.04, 0.4, (0, 0)), (-0.26, 17.5, (-0.3, 18)), (2.1, 18, (2.1, 18))):
+        k.wirkung = {"insulin": insulin, "essen": essen, "insulin_kurve": [insulin / 3] * 25, "essen_kurve": [essen / 3] * 25}
+        n = k.stand("minute")["wirkt"]
+        assert (n["insulin"], n["essen"]) == soll, n
+        assert all(round(x, 2) == x and str(x) != "-0.0" for x in (n["insulin"], n["essen"], *n["insulin_kurve"], *n["essen_kurve"])), n
+
+
+def nur_kern(name="normal", protokoll=None, jetzt=None, dateien=None):
+    """Ein Kern ohne Seite, dazu alles, was er hinausschickt. Auch der aus Swift läuft hier (`bau/kern/anschluss.py`)."""
+    l, post = lage(name), []
+    u = m.umgebung_aus(l["umgebung"])
+    u.jetzt = m.ms(jetzt) if jetzt else u.jetzt
+    platte = m.Platte({"protokoll.json": json.dumps(protokoll or l["protokoll"]), **{k: json.dumps(v) for k, v in (dateien or {}).items()}})
+    return m.Kern(platte, u, lambda t: post.append(json.loads(t))), u, platte, post
+
+
+def auftrag(k, u, name, inhalt, nummer=None):
+    """Schickt einen Auftrag ohne Seite, so wie sie es täte. Gibt die Nummer zurück."""
+    nummer = nummer or kennung()
+    a = {"bruecke": 1, "auftrag": name, "nummer": nummer, "jetzt": u.jetzt_text(), "inhalt": inhalt}
+    if m.SCHEMA["x-auftraege"][name]["bucht"]:
+        a.update(basis=k.p["stand"], danach={"folge": k._sicherung()["folge"] + 1, "inhalt": None})
+    k.empfange(json.dumps(a))
+    return nummer
+
+
+def pruefe_senden():
+    """„Bitte Daten an Kevin senden“ (4.1): genau 72 Stunden nach dem letzten Senden, vorher nach dem Testbeginn. Der Kern rechnet es selbst."""
+    p = lage("sommerzeit")["protokoll"]
+    beginn = "2027-03-27T12:00:00.000+01:00"      # dazwischen springt die Uhr vor: 72 Stunden sind hier 13 Uhr
+    p.update(test_beginn=beginn, geschrieben=beginn)
+    for l in ("werte", "insulin", "pumpenuhr"):
+        p[l] = [{**x, "ab": beginn, "eingabe": beginn} for x in p[l]]
+    p["merker"]["uhr_antwort"].update(um=beginn, iphone_abstand=120)
+    um = m.ms("2027-03-30T13:00:00.000+02:00")
+
+    def steht_da(k):
+        n = k.stand("minute")
+        assert m.pruefe_stand(n) is None, m.pruefe_stand(n)
+        falsch = [l for l in n["lagen"] if l != "senden"] if "senden" in n["lagen"] else ["senden", *n["lagen"]]
+        falsch = {**n, "lagen": falsch, "hinweis": next((l for l in m.Kern.LAGEN if l in falsch), None)}
+        assert m.pruefe_stand(falsch) == ("passt_nicht", "lagen.senden"), "Ein Stand mit falschem `senden` fällt nicht auf"
+        assert ("senden" in n["lagen"]) == (n["hinweis"] == "senden") or n["hinweis"] in m.Kern.LAGEN[:m.Kern.LAGEN.index("senden")], n["hinweis"]
+        return "senden" in n["lagen"]
+
+    k, u, platte, _ = nur_kern("sommerzeit", p, "2027-03-29T12:00:00.000+02:00")
+    u.lagen = ["senden"]      # was die Hülle dazu sagt, zählt nicht
+    assert not steht_da(k)
+    u.lagen = []
+    for jetzt, soll in ((um - 1, False), (um, True)):
+        u.jetzt = jetzt
+        assert steht_da(k) == soll, u.jetzt_text()
+    u.lagen = ["bluetooth_aus"]
+    assert steht_da(k) and k.stand("minute")["hinweis"] == "bluetooth_aus"
+    u.lagen, platte.scheitert = [], {"gesendet.json": 1}
+    k.gesendet("AirDrop", False)
+    assert steht_da(k), "Das Senden ließ sich nicht aufschreiben, also gilt es als nicht gesendet"
+    k.gesendet("AirDrop", False)
+    assert not steht_da(k)
+    for dazu, soll in ((72 * m.STUNDE - 1, False), (1, True)):
+        u.jetzt += dazu
+        assert steht_da(k) == soll, u.jetzt_text()
+    k.gesendet("Nachrichten", True)
+    platte.dateien["gesendet.json"] = "{"
+    assert steht_da(m.Kern(platte, u)), "Ist gesendet.json kaputt, zählt der Testbeginn"
+    k, *_ = nur_kern("einrichtung")
+    assert k.stand("minute")["lagen"] == []
+
+
+def pruefe_ansehen():
+    """Eine Umstellung mit eingetragenem Ende (6.3 Nr. 5): Wer sie nur ansah, sieht sie nach dem Neuladen wieder. Die Uhrzeitwahl für das Ende geht zu."""
+    vorlage = json.load(open(f"{m.ORDNER}/gut/sichern-laeuft-wieder-frage-offen.json", encoding="utf-8"))["inhalt"]
+    id = vorlage["inhalt"]["bezug"]["id"]
+    for blatt in ("eintrag", "zeit"):
+        for wie in ("läuft noch", "beendet", "gelöscht", "nie dagewesen"):
+            p = lage("pause")["protokoll"]
+            x = next(x for x in p["pumpe"] if x["id"] == id)
+            if wie == "beendet":
+                x.update(ende=T.format("12:10:00.000"), ende_eingabe=T.format("12:11:00.000"))
+            elif wie == "gelöscht":
+                x.update(geloescht=T.format("12:11:00.000"))
+            elif wie == "nie dagewesen":
+                p["pumpe"].remove(x)
+            s = {"format": 1, **copy.deepcopy(vorlage)}
+            if blatt == "eintrag":
+                s["inhalt"].update(blatt="eintrag", frage=None, zeiten={}, felder={})
+            k, u, platte, post = nur_kern("pause", p, dateien={"sicherung.json": s})
+            auftrag(k, u, "laden", {"seite": "Testfassung 1"})
+            n = next(n for n in post if n["anlass"] == "laden")
+            da = wie == "läuft noch" or wie == "beendet" and blatt == "eintrag"
+            assert bool(n["sicherung"]["inhalt"]) == da, f"{blatt}, {wie}"
+            assert ("aenderung_fehlt" in n["lagen"]) == (wie == "nie dagewesen"), f"{blatt}, {wie}: Satz „fehlt vielleicht“"
+            assert n["stand"] == k.p["stand"], "Beim Weglegen schreibt er, dann gilt schon die neue Standnummer"
+
+
+def pruefe_laden():
+    """Dasselbe `laden` noch einmal ist dieselbe Seite und zählt nie als Versuch. Eine neue Nummer schon (3.5, 6.3 Nr. 1)."""
+    s = {"format": 1, **json.load(open(f"{m.ORDNER}/gut/sichern-laeuft-wieder-frage-offen.json", encoding="utf-8"))["inhalt"]}
+    k, u, platte, post = nur_kern("pause", dateien={"sicherung.json": s})
+    seite = {"seite": "Testfassung 1"}
+
+    def lade(nummer=None):
+        post.clear()
+        nummer = auftrag(k, u, "laden", seite, nummer)
+        return nummer, next(n for n in post if n["anlass"] == "laden")["sicherung"]["inhalt"]
+
+    nummer, da = lade()
+    for _ in range(5):
+        u.jetzt += 15_000
+        assert lade(nummer)[1] == da and da, "Nach dem dritten Mal liegt die Eingabe weg, obwohl es dieselbe Seite war"
+    assert json.loads(platte.dateien["start.json"]) == {"versuche": 1}
+    auftrag(k, u, "gezeichnet", {"laufend": k.laufend, "ok": True, "zeichen": 400})
+    assert "start.json" not in platte.dateien
+    lade(nummer)
+    assert "start.json" not in platte.dateien, "Ein spätes, gleiches `laden` zählt nach dem Zeichnen als neuer Versuch"
+    assert lade()[1] and lade()[1] and not lade()[1], "Beim dritten neuen Versuch liegt die Eingabe weg"
+
+
+def pruefe_zone_im_schreiben():
+    """Eine neue Zeitzone steht im selben Schreiben wie das, was der Kern gerade bucht, auch bei Loops Zahl. Schreibt er im Protokoll nichts, kommt sie für sich (2.3)."""
+    k, u, platte, post = nur_kern()
+
+    def reise(zone, tu):
+        davor, u.zone = k.p["stand"], zone
+        tu()
+        assert k.p["zeitzonen"][-1]["zone"] == zone and k.p["stand"] == davor + 1, f"{zone}: {k.p['stand'] - davor}-mal geschrieben"
+
+    dosis = json.load(open(f"{m.ORDNER}/gut/eintrag_anlegen-mahlzeit.json", encoding="utf-8"))["inhalt"]
+    auftrag(k, u, "eintrag_anlegen", dosis)
+    id, nr = k.rechnet_gerade()
+    reise("America/New_York", lambda: k.zahl_eintragen({"id": id, "rechnung": nr, "ergebnis": {"art": "keine", "grund": "unklar", "fehler": None}}))
+    k.gesendet("AirDrop", True)
+    reise("Europe/Zurich", lambda: auftrag(k, u, "kevin_bestaetigt", {}))
+    assert post[-1]["antwort"]["geschrieben"] and post[-1]["daten"]["test_ende"] == 2
+    reise("Europe/London", lambda: auftrag(k, u, "sicherung_verwerfen", {"folge": 1, "warum": "feld"}))
+    reise("America/New_York", lambda: k.empfange(json.dumps({"bruecke": 1, "auftrag": "gibt_es_nicht", "nummer": kennung(), "jetzt": u.jetzt_text(), "inhalt": {}})))
+    assert post[-1]["antwort"]["grund"] == "unbekannt"
+
+
+def pruefe_abdruck():
+    """4 und 4.0 sind dieselbe Zahl und geben denselben Abdruck (2.3). Sonst hieße dieselbe Nachricht beim zweiten Mal `nummer_vergeben`."""
+    k, u, platte, post = nur_kern()
+    i = json.load(open(f"{m.ORDNER}/gut/eintrag_anlegen-mahlzeit.json", encoding="utf-8"))["inhalt"]
+    nummer = auftrag(k, u, "eintrag_anlegen", {**i, "dosis": 4})
+    auftrag(k, u, "eintrag_anlegen", {**i, "dosis": 4.0}, nummer)
+    assert post[-1]["antwort"]["schon_gebucht"], post[-1]["antwort"]
+
+
+def pruefe_ziffern():
+    """Ziffern, Komma und Löschtaste zählen auch bei altem Stand und während die Seite einen holt. Alles andere holt zuerst (4.3, Entscheidung 47)."""
+    holt = lambda w: [json.loads(t)["auftrag"] for t in w.stau].count("stand_holen")
+    for warum in ("alt", "tag"):
+        for antwort_kommt in (True, False):
+            w = Welt()
+            w.neue_seite()
+            s = w.seite
+            if warum == "tag":
+                w.u.jetzt = m.ms(T.format("23:59:50.000"))
+                w.kern.minute()
+            s.oeffne("eintragen")
+            s.taste("kh", "4")
+            zeit = s.S["zeiten"]["zeit"]
+            w.u.jetzt += 20_000 if warum == "tag" else 4 * m.MIN
+            w.stau = []      # der Kern lässt sich Zeit
+            s.taste("kh", "5")
+            assert s.S["felder"]["kh"] == "45" and not s.wartet, "Bei altem Stand geht eine Ziffer verloren"
+            s.fragen("dosis")
+            assert s.wartet["name"] == "stand_holen" and s.wartet["inhalt"]["warum"] == warum and not s.S["frage"], "Bei altem Stand rechnet sie die Rückfrage, statt zuerst zu holen"
+            for zeichen in ("4", "1", "weg"):
+                s.taste("dosis", zeichen)
+            s.fragen("dosis")
+            s.fertig()
+            f = s.S["felder"]
+            assert (f["kh"], f["dosis"], s.S["blatt"], s.S["frage"], holt(w)) == ("45", "4", "eintragen", None, 1), "Beim Holen zählt eine Ziffer nicht oder etwas anderes schon"
+            if antwort_kommt:
+                w.stau_weg()
+                assert not s.wartet and s.W["uhr"]["heute"] == w.u.jetzt_text()[:10]
+            else:
+                w.seite_neu(15_000)      # keine Antwort: Sie fängt von vorn an, und was sie dabei getippt hat, ist gesichert
+                s = w.seite
+            f = s.S["felder"]
+            assert (f["kh"], f["dosis"], s.S["zeiten"]["zeit"]) == ("45", "4", zeit), f"Nach dem Holen steht etwas anderes da: {f}"
+            s.fragen("dosis")
+            w.stau = []
+            s.ja("pumpe")
+            davor = json.dumps(s.S)
+            s.taste("kh", "9")
+            assert json.dumps(s.S) == davor, "Eine Ziffer zählt, während gebucht wird"
+            w.stau_weg()
+            e = w.neue()
+            assert len(e) == 1 and (e[0]["gramm"], e[0]["dosis"], e[0]["zeit"]) == (45, 4, zeit), e
+
+
+def pruefe_ohne_abgleich():
+    """Notiz und Fingertest stehen nicht in Loops Speicher: „Wirkt noch“ bleibt auch beim Löschen stehen (3.4, 4.1)."""
+    for name in ("notiz_loeschen", "fingertest_loeschen", "eintrag_loeschen"):
+        k, u, platte, post = nur_kern()
+        auftrag(k, u, name, json.load(open(f"{m.ORDNER}/gut/{name}.json", encoding="utf-8"))["inhalt"])
+        n = next(n for n in post if n["antwort"])
+        assert n["antwort"]["geschrieben"] and bool(n["wirkt"]) == (name != "eintrag_loeschen"), name
+
 
 def pruefe_abstand_fuer_loop():
     """Loop bekommt immer eine Zeitzone, die es in iOS gibt, mit derselben Uhrzeit am Tag."""
@@ -1440,13 +1679,18 @@ def lauf(a, stoerung=None, stelle=0, nochmal=0):
     return w
 
 
+def einzelne():
+    """Erst beim Aufruf nachgesehen: Für den Kern aus Swift ersetzt `anschluss.py` die vier, die ins Innere des Modells greifen."""
+    return (pruefe_verstellen, pruefe_waechter, pruefe_abstand_fuer_loop, pruefe_sensorlagen, pruefe_fristen, pruefe_fruehere_staende, pruefe_senden, pruefe_ansehen, pruefe_laden, pruefe_zone_im_schreiben, pruefe_abdruck, pruefe_ohne_abgleich, pruefe_ziffern)
+
+
 def main():
     doppelt = "--doppelt" in sys.argv
     teil = next((x.split("=")[1].split("/") for x in sys.argv if x.startswith("--teil=")), (1, 1))
     liste = ABLAEUFE[int(teil[0]) - 1::int(teil[1])]
     fehler, zahl, zeilen = [], 0, []
     if teil[0] in (1, "1"):
-        for f in (pruefe_verstellen, pruefe_waechter, pruefe_abstand_fuer_loop, pruefe_sensorlagen, pruefe_fristen, pruefe_fruehere_staende):
+        for f in einzelne():
             try:
                 f()
             except AssertionError as x:

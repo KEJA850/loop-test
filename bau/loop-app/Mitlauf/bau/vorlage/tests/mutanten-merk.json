@@ -1392,5 +1392,51 @@
  ],
  "Überschrift wächst gar nicht mit": [
   "a6-einstellungen-als-wort.mjs"
+ ],
+ "Tippen: Das Blatt wird bei jeder Ziffer ausgetauscht": [
+  "a3-kein-knopf-wird-ausgetauscht.mjs",
+  "a1-jede-ziffer-zaehlt.mjs"
+ ],
+ "Tippen: Zuordnung nach der ersten gleichen Zeile": [
+  "a3-kein-knopf-wird-ausgetauscht.mjs"
+ ],
+ "Tippen: Der alte Wert bleibt im Feld stehen": [
+  "a3-kein-knopf-wird-ausgetauscht.mjs"
+ ],
+ "Tippen: Gewählt und gesperrt wird nicht nachgezogen": [
+  "a3-kein-knopf-wird-ausgetauscht.mjs"
+ ],
+ "Tippen: Eine Meldung schiebt das Blatt unter dem Finger weg": [
+  "a1-jede-ziffer-zaehlt.mjs"
+ ],
+ "Tippen: Die aufgeschobene Meldung kommt nie": [
+  "a1-jede-ziffer-zaehlt.mjs"
+ ],
+ "Tasten: Wer wegzieht, tippt trotzdem": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Reihenfolge des Loslassens statt des Aufsetzens": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Der Klick zählt noch einmal": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Klicks von VoiceOver zählen kurz nach einer Berührung nicht": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: hören nicht selbst": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Rollen wählt ein Feld": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Anhalten wählt ein Feld": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Nur Ziffern zählen sofort": [
+  "a4-zwei-finger.mjs"
+ ],
+ "Tasten: Eine Ziffer ohne Taste zählt später doch": [
+  "a4-zwei-finger.mjs"
  ]
 }

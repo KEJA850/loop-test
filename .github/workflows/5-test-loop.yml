@@ -117,7 +117,7 @@ jobs:
           xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination "$ZIEL" -parallel-testing-enabled NO -skipMacroValidation -skipPackagePluginValidation $weg test-without-building 2>&1 | tee test.log | xcbeautify --report junit --report-path ergebnis || true
           pruefe() { python3 Mitlauf/testergebnis.py "$FASSUNG" ergebnis/junit.xml test.log --berichte ~/Library/Logs/DiagnosticReports "$@"; }
           pruefe --nochmal nochmal.txt > ergebnis.txt 2>&1 && gut=0 || gut=1
-          # Loops Tests aus LoopKitTests warten manchmal nur 10 Sekunden. Waren höchstens fünf davon unerwartet rot, laufen genau die noch einmal, einzeln. Aus LoopTests nie, außer AlertStoreTests in dem einen Fall, der in testergebnis.py steht
+          # Manche von Loops Tests warten nur 1,5 oder 10 Sekunden. War der Mac dafür zu langsam, laufen höchstens fünf davon einmal einzeln nach. Die strengen Bedingungen stehen in testergebnis.py
           if [ $gut -ne 0 ] && [ -s nochmal.txt ]; then
             xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination "$ZIEL" -parallel-testing-enabled NO -skipMacroValidation -skipPackagePluginValidation $(sed 's/^/-only-testing:/' nochmal.txt) test-without-building > nochmal.log 2>&1 || true
             pruefe --zweiter nochmal.log > ergebnis.txt 2>&1 && gut=0 || gut=1

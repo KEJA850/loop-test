@@ -3,7 +3,7 @@
 Aufruf: python -B -X utf8 warteschlangen.py [von] [bis] [-v]
 
 Nachrichten bleiben liegen, kommen doppelt oder gar nicht an. Die App schläft, lädt neu oder endet, die Platte scheitert, Loop ist langsam.
-Die Testperson trägt drei Mahlzeiten ein und tippt dabei auch dann, wenn die Seite gerade auf eine Antwort wartet.
+Die Testperson trägt drei Mahlzeiten ein und tippt dabei auch dann, wenn die Seite gerade auf eine Antwort wartet. Die Gramm tippt sie Ziffer für Ziffer, ohne hinzusehen.
 Am Ende steht jede Mahlzeit genau einmal da, mit der zuletzt bestätigten Dosis. Die Idee stammt aus dem Angriff auf Fassung 1.
 """
 import collections
@@ -75,7 +75,7 @@ class Welt:
             if x and x["nummer"] == self.unterwegs and d["laufend"] > self.seite.laufend and self.seite.W is not None:
                 self.unterwegs = None
             s = self.seite
-            getippt = json.dumps(s.S["felder"]) if s.W is not None and not s.wartet and s.S["blatt"] == "eintragen" and s.S["felder"].get("kh") else None
+            getippt = json.dumps(s.S["felder"]) if s.W is not None and (not s.wartet or s.wartet["name"] == "stand_holen") and s.S["blatt"] == "eintragen" and s.S["felder"].get("kh") else None
             s.vom_kern(text)
             fertig = x and x["ok"] and s.S["blatt"] == "vergleich"      # ein spätes `ok` zu „Nicht gespeichert“
             assert getippt is None or fertig or json.dumps(s.S["felder"]) == getippt, "Ein neuer Stand nimmt weg, was sie getippt hat"
@@ -91,7 +91,7 @@ class Welt:
     def lade(self):
         self.seite, self.gewartet, self.unterwegs = Seite(self), 0, None
         if hasattr(self, "person"):
-            self.person.neu = True
+            self.person.neu, self.person.rest = True, None
         self.seite.lade()
 
     def zurueck(self):
@@ -129,16 +129,17 @@ class Testperson:
 
     def __init__(self, welt):
         self.w, self.k, self.gewollt, self.neu = welt, 0, {}, False
+        self.rest = None      # Ziffern, die sie noch blind tippt. None: Sie schaut zuerst, was dasteht
 
     def tippe(self, blind=False):
         w, s = self.w, self.w.seite
         if s.W is None or not w.vorne:
             return
         wartete = w.unterwegs is not None
-        davor, post, gewollt, neu = json.dumps(s.S, sort_keys=True), len(w.hin), dict(self.gewollt), self.neu
+        davor, post, gewollt, neu, rest = json.dumps(s.S, sort_keys=True), len(w.hin), dict(self.gewollt), self.neu, self.rest
         self._tippe(s, blind)
         if wartete:
-            self.gewollt, self.neu = gewollt, neu      # der Tipp zählte nicht
+            self.gewollt, self.neu, self.rest = gewollt, neu, rest      # der Tipp zählte nicht
             assert json.dumps(s.S, sort_keys=True) == davor and len(w.hin) == post, "Die Seite nimmt einen Tipp an, bevor die Antwort auf den letzten da ist"
 
     def _tippe(self, s, blind):
@@ -171,9 +172,18 @@ class Testperson:
             f = S["felder"]
             if self.k >= len(SOLL) and not f.get("kh"):
                 s.fertig()
-            elif not f.get("kh"):
-                s.tippe("kh", str(SOLL[self.k][0]))
-            elif not f.get("dosis"):
+                return
+            soll = str(SOLL[min(self.k, len(SOLL) - 1)][0])
+            if self.rest is None:
+                assert soll.startswith(f.get("kh") or ""), f"Statt {soll} g steht {f['kh']} da"
+                self.rest = soll[len(f.get("kh") or ""):]
+            if self.rest:      # Ziffer für Ziffer, ohne hinzusehen. Eine verschluckte fällt erst am Ende auf
+                w.sagt(f"tippt „{self.rest[0]}“")
+                s.taste("kh", self.rest[0])
+                self.rest = self.rest[1:]
+                return
+            assert f.get("kh") == soll, f"Eine Ziffer ging verloren: getippt {soll}, da steht {f.get('kh')}"
+            if not f.get("dosis"):
                 s.tippe("dosis", str(SOLL[self.k][1]))
             else:
                 s.fragen("dosis")
@@ -186,6 +196,7 @@ class Testperson:
                 self.offen = getattr(self, "offen", 0) + 1
             elif self.k < len(SOLL):
                 w.sagt("öffnet „Eintragen“")
+                self.rest = None
                 s.oeffne("eintragen")
 
 
@@ -203,6 +214,9 @@ def lauf(saat, laenge=220):
         if r.random() < .02:
             w.kern.minute()
         if w.vorne and w.seite.W and r.random() < .03:
+            w.sagt("der letzte Stand ist auf einmal alt")
+            w.seite.zuletzt -= 4 * m.MIN
+        if w.vorne and w.seite.W and r.random() < .03:
             w.seite.wecker()
         if w.vorne and w.seite.wartet:
             w.gewartet += schritt
@@ -210,6 +224,12 @@ def lauf(saat, laenge=220):
                 w.sagt("15 Sekunden ohne Antwort, die Seite lädt neu")
                 w.lade()
                 continue
+        elif w.vorne and w.seite.W is None:
+            w.gewartet += schritt
+            if w.gewartet > 15_000:
+                w.sagt("15 Sekunden ohne Antwort auf `laden`, dieselbe Nachricht noch einmal")
+                w.zum_kern(w.seite.laden_text)
+                w.gewartet = 0
         else:
             w.gewartet = 0
         if x < .30:

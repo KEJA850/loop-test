@@ -1971,6 +1971,24 @@
   "warum": "Zuerst über „Test beenden“ gesendet, dann etwas eingetragen und über „Daten“ gesendet: `neu_seitdem` ist leer, `test_ende` aber 0"
  },
  {
+  "datei": "gut/stand-senden.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Genau 72 Stunden nach dem letzten Senden steht „Bitte Daten an Kevin senden“ oben. Das rechnet der Kern, vorher zählt der Testbeginn"
+ },
+ {
+  "datei": "gut/stand-laden-umstellung-angesehen.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Pause hat schon ein Ende, und sie hat sie nur angesehen: Das Blatt steht nach dem Neuladen wieder da. In der Uhrzeitwahl hieße es „schon gespeichert“"
+ },
+ {
   "datei": "gut/stand-suche-vorbei.json",
   "art": "stand",
   "lage": "normal",
@@ -2323,7 +2341,7 @@
   "erwartet": {
    "ok": true
   },
-  "warum": "Zwei Stände: `zuletzt` für „Neu seitdem“, `ende` für „Test beenden“. Die Felder in `inhalt` sind hier die des Protokolls, in echt die der Datendatei"
+  "warum": "Zwei Stände: `zuletzt` für „Neu seitdem“, `ende` für „Test beenden“. `inhalt` sind die Felder des Protokolls ohne alles, was nie in die Datendatei kommt (2.6)"
  },
  {
   "datei": "schlecht/gesendet-datei-ein-stand.json",
