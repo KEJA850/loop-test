@@ -550,7 +550,7 @@ final class KernAblaufTests: XCTestCase {
 
     func testAuchEinFalscherAuftragBringtDieZeitzoneMit() throws {
         let welt = try Spielwelt(lage: "normal")
-        welt.uhr.zone = try zone("Africa/Tunis")
+        welt.uhr.zone = try testzone("Africa/Tunis")
         XCTAssertEqual(try tu(welt, "besonderer_tag", "{}").first?["antwort.grund"], .text("feld"))
         XCTAssertEqual(try welt.protokoll.zeitzonen.staende.last?.zone, "Africa/Tunis")
     }
@@ -558,14 +558,14 @@ final class KernAblaufTests: XCTestCase {
     func testNeueZeitzone() throws {
         let welt = try Spielwelt(lage: "normal")
         _ = try welt.huelle.hole()
-        welt.uhr.zone = try zone("America/New_York")
+        welt.uhr.zone = try testzone("America/New_York")
         let post = try welt.tu { $0.melde(.zeitzone) }
         XCTAssertEqual(post.map(\.anlass), ["zeitzone"])
         XCTAssertEqual(try welt.protokoll.zeitzonen.staende.last?.zone, "America/New_York")
         XCTAssertEqual(post.first?["stand"], .zahl(Double(try welt.protokoll.stand)))
         XCTAssertEqual(post.first?["uhr.zonen"]?.alsListe.map { $0.stelle("zone") }, [.text("America/New_York"), .text("Europe/Zurich")])
         XCTAssertEqual(post.first?["hinweis"], .text("uhr_neu"))
-        welt.uhr.zone = try zone("Europe/London")
+        welt.uhr.zone = try testzone("Europe/London")
         XCTAssertEqual(try welt.tu { $0.kehreZurueck() }.first?["uhr.zonen.0.zone"], .text("Europe/London"))
         XCTAssertEqual(try welt.protokoll.zeitzonen.staende.count, 3)
         XCTAssertEqual(try welt.tu { $0.melde(.mitternacht) }.map(\.anlass), ["mitternacht"])

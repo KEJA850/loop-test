@@ -18,7 +18,7 @@ final class HandlungTests: XCTestCase {
     }
 
     private func lage(_ jetzt: String? = nil, _ ort: String = "Europe/Zurich") throws -> Lage {
-        var lage = Lage(jetzt: try zeit(jetzt ?? self.jetzt), zone: try zone(ort))
+        var lage = Lage(jetzt: try zeit(jetzt ?? self.jetzt), zone: try testzone(ort))
         lage.umwelt.zucker = .frisch(Messwert(zeit: lage.jetzt, art: .zahl(122)), pfeil: "→", wort: "stabil")
         lage.umwelt.sensorVerbunden = true
         return lage
@@ -26,7 +26,7 @@ final class HandlungTests: XCTestCase {
 
     private func protokoll() throws -> Protokoll {
         let ab = try zeit(beginn)
-        let zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: zone("Europe/Zurich"), jetzt: ab.datum))
+        let zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Europe/Zurich"), jetzt: ab.datum))
         var p = Protokoll.leer(jetzt: ab, zeitzonen: zeitzonen)
         p.stand = 7
         p.einrichtung = nil
@@ -686,7 +686,7 @@ final class HandlungTests: XCTestCase {
         XCTAssertEqual(try merker(uhr(60, beantwortet: "2027-02-04T13:00:00.000+01:00", "hinweis"), ersterHinweis, spaeter)?.nachgefragt, true, "zum zweiten Mal vom Hinweis, bei demselben Abstand")
         // Es zaehlt der Abstand bei der Antwort. Sprang das iPhone dazwischen, steht der Hinweis danach wieder da.
         var reise = p
-        reise.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: zone("Europe/London"), jetzt: zeit(jetzt).datum))
+        reise.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: testzone("Europe/London"), jetzt: zeit(jetzt).datum))
         let london = try lage("2027-02-03T11:41:33.412+00:00", "Europe/London")
         let danach = try neu("pumpenuhr_setzen", uhr(60, beantwortet: jetzt, "hinweis"), reise, london)
         XCTAssertEqual(danach.merker.uhrAntwort?.iphoneAbstand, 60)

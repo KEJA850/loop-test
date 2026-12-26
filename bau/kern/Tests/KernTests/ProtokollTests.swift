@@ -301,7 +301,7 @@ final class ProtokollTests: XCTestCase {
 
     func testLeeresProtokoll() throws {
         let jetzt = try zeit("2027-02-03T12:00:00.000+01:00")
-        let zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: zone("Europe/Zurich"), jetzt: jetzt.datum))
+        let zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Europe/Zurich"), jetzt: jetzt.datum))
         let p = Protokoll.leer(jetzt: jetzt, zeitzonen: zeitzonen)
         XCTAssertEqual(p.stand, 1)
         XCTAssertEqual(p.einrichtung?.schritt, 1)

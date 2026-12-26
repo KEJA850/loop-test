@@ -75,7 +75,7 @@ final class FolgenTests: XCTestCase {
     private func stelleEin(_ welt: Spielwelt, _ u: JSONWert) throws {
         let umgebung = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(u.festerText.utf8)) as? [String: Any])
         welt.uhr.jetzt = try zeit(XCTUnwrap(u.stelle("jetzt")?.alsText)).datum
-        welt.uhr.zone = try zone(XCTUnwrap(u.stelle("zone")?.alsText))
+        welt.uhr.zone = try testzone(XCTUnwrap(u.stelle("zone")?.alsText))
         welt.huelle.umwelt = try BeispieleDerBrueckeTests.umwelt(umgebung)
     }
 

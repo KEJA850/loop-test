@@ -8,14 +8,14 @@ final class ZeitpunktTests: XCTestCase {
 
     func testBeispielAusDemBauplan() throws {
         let datum = try moment(2027, 3, 28, 12, 5, 37, tausendstel: 412)
-        let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: zone("Europe/Zurich")))
+        let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: testzone("Europe/Zurich")))
         XCTAssertEqual(punkt.text, "2027-03-28T14:05:37.412+02:00")
         XCTAssertEqual(try zeit("2027-03-28T14:05:37.412+02:00"), punkt)
     }
 
     func testWeltzeitStehtNieAlsZDa() throws {
         let datum = try moment(2027, 1, 5, 7, 8, 9, tausendstel: 1)
-        let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: zone("Etc/UTC")))
+        let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: testzone("Etc/UTC")))
         XCTAssertEqual(punkt.text, "2027-01-05T07:08:09.001+00:00")
         XCTAssertNil(Zeitpunkt(text: "2027-01-05T07:08:09.001Z"))
     }
@@ -92,7 +92,7 @@ final class ZeitpunktTests: XCTestCase {
     }
 
     func testUnmoeglicheDatenGebenNil() throws {
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         for sekunden in [Double.nan, .infinity, -.infinity, 1e300, -1e300, 1e18, 4_102_444_800 + 1, -7_200] {
             XCTAssertNil(Zeitpunkt(datum: Date(timeIntervalSince1970: sekunden), zone: zurich), "\(sekunden)")
         }
@@ -111,7 +111,7 @@ final class ZeitpunktTests: XCTestCase {
 
     func testJedesTausendstelBleibtStehen() throws {
         let start = try moment(2027, 8, 14, 9, 59, 59)
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         for tausendstel in 0..<1000 {
             let datum = start.addingTimeInterval(Double(tausendstel) / 1000)
             let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: zurich))
@@ -123,7 +123,7 @@ final class ZeitpunktTests: XCTestCase {
 
     func testBruchteileWerdenAbgeschnittenUndNieAufgerundet() throws {
         // Sonst rutscht ein Sensorwert von 12:04:59,9996 ueber die vollen 5 Minuten, und Loop und PC rechnen verschieden.
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let voll = try moment(2027, 2, 3, 11, 5, 0)
         let knappDavor = try XCTUnwrap(Zeitpunkt(datum: voll.addingTimeInterval(-0.0004), zone: zurich))
         XCTAssertEqual(knappDavor.text, "2027-02-03T12:04:59.999+01:00")
@@ -159,7 +159,7 @@ final class ZeitpunktTests: XCTestCase {
     // MARK: Mitternacht
 
     func testMitternachtTrenntDieTage() throws {
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let mitternacht = try moment(2027, 2, 3, 23, 0)
         let davor = try XCTUnwrap(Zeitpunkt(datum: mitternacht.addingTimeInterval(-0.001), zone: zurich))
         let genau = try XCTUnwrap(Zeitpunkt(datum: mitternacht, zone: zurich))
@@ -173,7 +173,7 @@ final class ZeitpunktTests: XCTestCase {
     // MARK: Zeitumstellung in Zuerich
 
     func testUmstellungImMaerz() throws {
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let umstellung = try moment(2027, 3, 28, 1, 0)
         let davor = try XCTUnwrap(Zeitpunkt(datum: umstellung.addingTimeInterval(-0.001), zone: zurich))
         let danach = try XCTUnwrap(Zeitpunkt(datum: umstellung, zone: zurich))
@@ -183,7 +183,7 @@ final class ZeitpunktTests: XCTestCase {
     }
 
     func testUmstellungImOktober() throws {
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let umstellung = try moment(2027, 10, 31, 1, 0)
         let davor = try XCTUnwrap(Zeitpunkt(datum: umstellung.addingTimeInterval(-0.001), zone: zurich))
         let danach = try XCTUnwrap(Zeitpunkt(datum: umstellung, zone: zurich))
@@ -195,7 +195,7 @@ final class ZeitpunktTests: XCTestCase {
 
     func testEintragVonGesternNachDerUmstellung() throws {
         // Bauplan T10: Am 28.03.2027 um 08:00 die Dosis von gestern 22:30 nachtragen.
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let jetzt = try XCTUnwrap(Zeitpunkt(datum: moment(2027, 3, 28, 6, 0), zone: zurich))
         XCTAssertEqual(jetzt.text, "2027-03-28T08:00:00.000+02:00")
         let gestern = try XCTUnwrap(jetzt.tag.verschoben(umTage: -1))
@@ -209,7 +209,7 @@ final class ZeitpunktTests: XCTestCase {
     }
 
     func testDieFehlendeStundeImMaerz() throws {
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let tag = try XCTUnwrap(Tag(text: "2027-03-28"))
         let halbDrei = try XCTUnwrap(Uhrzeit(stunde: 2, minute: 30))
         XCTAssertEqual(
@@ -234,7 +234,7 @@ final class ZeitpunktTests: XCTestCase {
     }
 
     func testDieDoppelteStundeImOktober() throws {
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let tag = try XCTUnwrap(Tag(text: "2027-10-31"))
         let halbDrei = try XCTUnwrap(Uhrzeit(stunde: 2, minute: 30))
         XCTAssertEqual(
@@ -260,7 +260,7 @@ final class ZeitpunktTests: XCTestCase {
         // Jeder Moment, als Uhrzeit angesehen und wieder gesucht, muss sich selbst finden.
         var fehler = 0
         for name in ["Europe/Zurich", "America/St_Johns", "Australia/Lord_Howe", "Asia/Kolkata", "Pacific/Chatham"] {
-            let ort = try zone(name)
+            let ort = try testzone(name)
             for (monat, tag) in [(3, 13), (3, 14), (3, 27), (3, 28), (4, 3), (4, 4), (9, 25), (9, 26), (10, 2), (10, 3), (10, 30), (10, 31), (11, 6), (11, 7)] {
                 let start = try moment(2027, monat, tag, 0, 0, 7, tausendstel: 45)
                 for schritt in 0..<144 {
@@ -285,12 +285,12 @@ final class ZeitpunktTests: XCTestCase {
     func testSucheAmRandGibtNil() throws {
         let tag = try XCTUnwrap(Tag(text: "2099-12-31"))
         let spaet = try XCTUnwrap(Uhrzeit(stunde: 23, minute: 59))
-        XCTAssertNotNil(Zeitpunkt.suche(tag: tag, uhrzeit: spaet, zone: try zone("Europe/Zurich")))
+        XCTAssertNotNil(Zeitpunkt.suche(tag: tag, uhrzeit: spaet, zone: try testzone("Europe/Zurich")))
     }
 
     func testEinGanzerTagDenEsNichtGibt() throws {
         // Samoa hat den 30.12.2011 ausgelassen: 24 Stunden Sprung.
-        let apia = try zone("Pacific/Apia")
+        let apia = try testzone("Pacific/Apia")
         let tag = try XCTUnwrap(Tag(text: "2011-12-30"))
         let mittag = try XCTUnwrap(Uhrzeit(stunde: 12, minute: 0))
         XCTAssertEqual(
@@ -313,9 +313,9 @@ final class ZeitpunktTests: XCTestCase {
             ("Pacific/Kiritimati", "2027-02-11T10:00:01.005+14:00"),
             ("Pacific/Pago_Pago", "2027-02-10T09:00:01.005-11:00"),
         ]
-        let daheim = try XCTUnwrap(Zeitpunkt(datum: datum, zone: zone("Europe/Zurich")))
+        let daheim = try XCTUnwrap(Zeitpunkt(datum: datum, zone: testzone("Europe/Zurich")))
         for (name, text) in erwartet {
-            let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: zone(name)))
+            let punkt = try XCTUnwrap(Zeitpunkt(datum: datum, zone: testzone(name)))
             XCTAssertEqual(punkt.text, text)
             XCTAssertEqual(try zeit(text), punkt)
             XCTAssertEqual(daheim.dauer(bis: punkt), Dauer.null, "derselbe Moment")
@@ -364,7 +364,7 @@ final class ZeitpunktTests: XCTestCase {
 
     func testVerschiebenUeberDieUmstellung() throws {
         // Verzoegerter Bolus am 27.03. um 23:30 ueber 4 Stunden: Er endet um 04:30 Sommerzeit.
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         let beginn = try zeit("2027-03-27T23:30:00.000+01:00")
         let ende = try XCTUnwrap(beginn.verschoben(um: .stunden(4), zone: zurich))
         XCTAssertEqual(ende.text, "2027-03-28T04:30:00.000+02:00")
@@ -390,7 +390,7 @@ final class ZeitpunktTests: XCTestCase {
 
     func testRiesigeDauerStuerztNichtAb() throws {
         let punkt = try zeit("2027-02-10T12:00:00.000+01:00")
-        let zurich = try zone("Europe/Zurich")
+        let zurich = try testzone("Europe/Zurich")
         for dauer in [Dauer.stunden(.max), .stunden(.min), .tage(.max), .tausendstel(.min), .sekunden(.max), .minuten(.min)] {
             XCTAssertNil(punkt.verschoben(um: dauer, zone: zurich))
         }
@@ -406,7 +406,7 @@ final class ZeitpunktTests: XCTestCase {
             "Europe/Zurich", "Asia/Kolkata", "America/St_Johns", "Pacific/Marquesas",
             "Asia/Kathmandu", "America/Los_Angeles", "Pacific/Kiritimati", "Etc/UTC",
         ]
-        let orte = try namen.map { try zone($0) }
+        let orte = try namen.map { try testzone($0) }
         var fehler: [String] = []
         for _ in 0..<Laenge.anzahl(100_000, kurz: 3_000) {
             // 2026 bis 2030, auf das Tausendstel genau
@@ -437,7 +437,7 @@ final class ZeitpunktTests: XCTestCase {
     func testGleichWieApplesEigeneFunktion() throws {
         // T10 nennt ISO8601DateFormatter. Unsere Schreibweise muss dieselbe sein.
         var wuerfel = Wuerfel(7)
-        let orte = try ["Europe/Zurich", "Asia/Kolkata", "America/St_Johns"].map { try zone($0) }
+        let orte = try ["Europe/Zurich", "Asia/Kolkata", "America/St_Johns"].map { try testzone($0) }
         for _ in 0..<Laenge.anzahl(3_000, kurz: 100) {
             let sekunden = wuerfel.zahl(1_767_225_600...1_924_991_999)
             let tausendstel = wuerfel.zahl(0...999)

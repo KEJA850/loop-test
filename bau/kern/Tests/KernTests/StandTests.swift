@@ -9,7 +9,7 @@ final class StandTests: XCTestCase {
     }
 
     private func bau(_ aendere: (inout Umwelt) throws -> Void = { _ in }, wirkung: Wirkung? = nil, jetzt: String = "12:41:33.412") throws -> Standbau {
-        var lage = Lage(jetzt: try zeitUm(jetzt), zone: try zone("Europe/Zurich"))
+        var lage = Lage(jetzt: try zeitUm(jetzt), zone: try testzone("Europe/Zurich"))
         try aendere(&lage.umwelt)
         return Standbau(lage: lage, eigenes: .abWerk(aussen: true), gesendet: .nie, sendestand: nil, wirkung: wirkung)
     }
@@ -97,7 +97,7 @@ final class StandTests: XCTestCase {
     }
 
     func testKurve() throws {
-        let zeiten = try (0..<120).map { try XCTUnwrap(zeitUm("06:00:00.000").verschoben(um: .minuten($0), zone: zone("Europe/Zurich"))) }
+        let zeiten = try (0..<120).map { try XCTUnwrap(zeitUm("06:00:00.000").verschoben(um: .minuten($0), zone: testzone("Europe/Zurich"))) }
         var arten: [Messwert.Art] = Array(repeating: .zahl(122), count: 120)
         arten.replaceSubrange(116..<120, with: [.tief, .hoch, .zahl(20), .zahl(500)])
         let kurve = zip(zeiten, arten).map { Messwert(zeit: $0, art: $1) }
@@ -191,7 +191,7 @@ final class StandTests: XCTestCase {
     func testEintragFuerDieSeite() throws {
         var p = try protokoll()
         func zeile(_ nummer: Int, _ rechnungen: Set<UUID> = []) throws -> JSONWert? {
-            var lage = Lage(jetzt: try zeitUm("12:41:33.412"), zone: try zone("Europe/Zurich"))
+            var lage = Lage(jetzt: try zeitUm("12:41:33.412"), zone: try testzone("Europe/Zurich"))
             lage.umwelt.rechnungen = rechnungen
             return try stand(Standbau(lage: lage, eigenes: .abWerk(aussen: true), gesendet: .nie, sendestand: nil, wirkung: nil), p)["protokoll.eintraege.\(nummer)"]
         }
@@ -266,7 +266,7 @@ final class StandTests: XCTestCase {
 
     func testZonenMitUmstellung() throws {
         func zeilen(_ ort: String, _ von: String, _ bis: String) throws -> [String] {
-            let zeile = try XCTUnwrap(Zonenzeile(zone(ort), von: zeit(von).datum, bis: zeit(bis).datum))
+            let zeile = try XCTUnwrap(Zonenzeile(testzone(ort), von: zeit(von).datum, bis: zeit(bis).datum))
             XCTAssertEqual(zeile.zone, ort)
             return zeile.abstaende.map { "\($0.ab.text) \($0.abstand)" }
         }
@@ -287,7 +287,7 @@ final class StandTests: XCTestCase {
     }
 
     func testZoneAusserhalbDerZeit() throws {
-        XCTAssertNil(Zonenzeile(try zone("Europe/Zurich"), von: Date(timeIntervalSince1970: -90_000), bis: Date(timeIntervalSince1970: 10)))
+        XCTAssertNil(Zonenzeile(try testzone("Europe/Zurich"), von: Date(timeIntervalSince1970: -90_000), bis: Date(timeIntervalSince1970: 10)))
     }
 
     func testVorgabenDerUmwelt() throws {
@@ -316,17 +316,17 @@ final class StandTests: XCTestCase {
     func testReihenfolgeUndFensterDerZonen() throws {
         var p = try protokoll()
         for (ort, um) in [("Asia/Kolkata", "2027-02-01T12:00:00.000+01:00"), ("Europe/London", "2027-02-02T12:00:00.000+01:00"), ("Asia/Kolkata", "2027-02-03T10:00:00.000+01:00")] {
-            p.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: zone(ort), jetzt: zeit(um).datum))
+            p.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: testzone(ort), jetzt: zeit(um).datum))
         }
-        let lage = Lage(jetzt: try zeitUm("12:41:33.412"), zone: try zone("Europe/Zurich"))
+        let lage = Lage(jetzt: try zeitUm("12:41:33.412"), zone: try testzone("Europe/Zurich"))
         let zonen = Zonenzeile.liste(lage, p)
         XCTAssertEqual(zonen.map(\.zone), ["Europe/Zurich", "Asia/Kolkata", "Europe/London"], "die jetzige zuerst, dann die juengste, jede einmal")
         XCTAssertEqual(zonen.first?.abstaende.first?.ab.text, "2027-01-29T09:10:22.500+01:00", "ab Testbeginn minus 24 Stunden")
         XCTAssertEqual(Zonenzeile.liste(lage, nil).first?.abstaende.first?.ab.text, "2027-02-02T12:41:33.412+01:00")
         // Morgen stellt die Uhr um: Das steht schon da.
-        let abend = Lage(jetzt: try zeit("2027-03-27T03:00:00.000+01:00"), zone: try zone("Europe/Zurich"))
+        let abend = Lage(jetzt: try zeit("2027-03-27T03:00:00.000+01:00"), zone: try testzone("Europe/Zurich"))
         XCTAssertEqual(Zonenzeile.liste(abend, nil).first?.abstaende.map(\.abstand), [60, 120])
-        let frueher = Lage(jetzt: try zeit("2027-03-27T01:59:59.999+01:00"), zone: try zone("Europe/Zurich"))
+        let frueher = Lage(jetzt: try zeit("2027-03-27T01:59:59.999+01:00"), zone: try testzone("Europe/Zurich"))
         XCTAssertEqual(Zonenzeile.liste(frueher, nil).first?.abstaende.map(\.abstand), [60])
     }
 

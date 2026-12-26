@@ -8,7 +8,7 @@ final class EingabeTests: XCTestCase {
     private let kaputt = Data("kaputt".utf8)
 
     private func uhr() throws -> Spieluhr {
-        Spieluhr(try moment(2027, 2, 3, 11, 0), try zone("Europe/Zurich"))
+        Spieluhr(try moment(2027, 2, 3, 11, 0), try testzone("Europe/Zurich"))
     }
 
     private func buchhalter(_ platte: MerkPlatte, _ uhr: Spieluhr, _ kasten: Zettelkasten = Zettelkasten()) -> Buchhalter {

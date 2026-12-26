@@ -122,7 +122,7 @@ final class BeispieleDerBrueckeTests: XCTestCase {
                 for umstellung in umstellungen {
                     let ab = try zeit(XCTUnwrap(umstellung.first as? String))
                     let minuten = try XCTUnwrap(umstellung.last as? Int)
-                    XCTAssertEqual(try zone(ort).secondsFromGMT(for: ab.datum), minuten * 60, "\(name) \(ort)")
+                    XCTAssertEqual(try testzone(ort).secondsFromGMT(for: ab.datum), minuten * 60, "\(name) \(ort)")
                 }
             }
             let buch = Buchhalter(platte: platte, uhr: uhr.uhr, melde: { _ in })
@@ -146,7 +146,7 @@ final class BeispieleDerBrueckeTests: XCTestCase {
     static func aufbau(_ alles: [String: Any]) throws -> (MerkPlatte, Spieluhr) {
         let umgebung = try XCTUnwrap(alles["umgebung"] as? [String: Any])
         let jetzt = try zeit(XCTUnwrap(umgebung["jetzt"] as? String))
-        let uhr = Spieluhr(jetzt.datum, try zone(XCTUnwrap(umgebung["zone"] as? String)))
+        let uhr = Spieluhr(jetzt.datum, try testzone(XCTUnwrap(umgebung["zone"] as? String)))
         let platte = MerkPlatte(["protokoll.json": try JSONSerialization.data(withJSONObject: XCTUnwrap(alles["protokoll"]))])
         if umgebung["start_scheitert"] as? Int ?? 0 > 0 {
             // Vier Staende lesen, die Hauptdatei ansehen, und beim Schreiben scheitert es.
@@ -257,7 +257,7 @@ final class BeispieleDerBrueckeTests: XCTestCase {
         umwelt.fassung = "Testfassung 1"
         umwelt.laeuftAb = Tag(text: "2027-04-28")
         umwelt.zuckerwerte = 1390
-        let ort = try zone(XCTUnwrap(umgebung["zone"] as? String))
+        let ort = try testzone(XCTUnwrap(umgebung["zone"] as? String))
         umwelt.kurve = (0..<72).compactMap { stelle in
             Zeitpunkt(datum: jetzt.datum - Double(72 - stelle) * 300, zone: ort).map { Messwert(zeit: $0, art: .zahl(122)) }
         }

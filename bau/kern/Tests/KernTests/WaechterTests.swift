@@ -7,7 +7,7 @@ import XCTest
 final class WaechterTests: XCTestCase {
 
     private func lage() throws -> Lage {
-        Lage(jetzt: try zeit("2027-02-03T12:00:00.000+01:00"), zone: try zone("Europe/Zurich"))
+        Lage(jetzt: try zeit("2027-02-03T12:00:00.000+01:00"), zone: try testzone("Europe/Zurich"))
     }
 
     private func alt() throws -> Protokoll {
@@ -244,8 +244,8 @@ final class WaechterTests: XCTestCase {
         // die Zeit der Notiz samt altem Abstand.
         let alt = try alt()
         let jetzt = try zeit("2027-02-03T16:30:00.000+05:30")
-        var lage = Lage(jetzt: jetzt, zone: try zone("Asia/Kolkata"))
-        lage.zeitzonen = try XCTUnwrap(alt.zeitzonen.ergaenzt(zone: zone("Asia/Kolkata"), jetzt: moment(2027, 2, 3, 10, 30)))
+        var lage = Lage(jetzt: jetzt, zone: try testzone("Asia/Kolkata"))
+        lage.zeitzonen = try XCTUnwrap(alt.zeitzonen.ergaenzt(zone: testzone("Asia/Kolkata"), jetzt: moment(2027, 2, 3, 10, 30)))
         var neu = alt
         neu.umstaende.append(Beispiel.umstand(11, beginn: try XCTUnwrap(alt.notizen.first?.zeit), eingabe: jetzt))
         XCTAssertNil(Waechter.verstoss(alt: alt, neu: neu, lage: lage))
@@ -304,10 +304,10 @@ final class WaechterTests: XCTestCase {
         try pruefe("Einrichtung geht weiter", erlaubt: true, vorher: vorDemTest) { $0.einrichtung?.schritt = 2 }
         try pruefe("anderer Testbeginn", erlaubt: false) { $0.testBeginn = jetzt }
         try pruefe("neue Zeitzone", erlaubt: true) {
-            $0.zeitzonen = try XCTUnwrap($0.zeitzonen.ergaenzt(zone: zone("Asia/Kolkata"), jetzt: jetzt.datum))
+            $0.zeitzonen = try XCTUnwrap($0.zeitzonen.ergaenzt(zone: testzone("Asia/Kolkata"), jetzt: jetzt.datum))
         }
         try pruefe("alte Zeitzone ersetzt", erlaubt: false) {
-            $0.zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: zone("Asia/Kolkata"), jetzt: jetzt.datum))
+            $0.zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Asia/Kolkata"), jetzt: jetzt.datum))
         }
         try pruefe("Merker und Rest sind frei", erlaubt: true) {
             $0.merker.aenderungFehlt = jetzt

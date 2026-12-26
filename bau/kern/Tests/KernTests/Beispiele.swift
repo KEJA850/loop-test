@@ -63,7 +63,7 @@ enum Beispiel {
 
     /// Ein Protokoll nach der Einrichtung, in jeder Liste steht etwas.
     static func protokoll(jetzt: Zeitpunkt) throws -> Protokoll {
-        let zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: zone("Europe/Zurich"), jetzt: jetzt.datum))
+        let zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Europe/Zurich"), jetzt: jetzt.datum))
         var p = Protokoll.leer(jetzt: jetzt, zeitzonen: zeitzonen)
         p.stand = 7
         p.testBeginn = jetzt

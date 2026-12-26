@@ -36,7 +36,7 @@ enum Laenge {
     }
 }
 
-func zone(_ name: String, file: StaticString = #filePath, line: UInt = #line) throws -> TimeZone {
+func testzone(_ name: String, file: StaticString = #filePath, line: UInt = #line) throws -> TimeZone {
     try XCTUnwrap(TimeZone(identifier: name), "Zeitzone \(name) fehlt", file: file, line: line)
 }
 

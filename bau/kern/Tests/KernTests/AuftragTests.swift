@@ -82,7 +82,7 @@ final class AuftragTests: XCTestCase {
     private let uhr = "2027-02-03T12:00:00.000+01:00"
 
     private func lage() throws -> Lage {
-        Lage(jetzt: try zeit(uhr), zone: try zone("Europe/Zurich"))
+        Lage(jetzt: try zeit(uhr), zone: try testzone("Europe/Zurich"))
     }
 
     private func alt() throws -> Protokoll {
@@ -351,7 +351,7 @@ final class AuftragTests: XCTestCase {
 
     func testDosisVonGesternNachDerUmstellung() throws {
         // 28.03.2027, 08:00 Sommerzeit, Dosis von gestern 22:30 Winterzeit.
-        let lage = Lage(jetzt: try zeit("2027-03-28T08:00:00.000+02:00"), zone: try zone("Europe/Zurich"))
+        let lage = Lage(jetzt: try zeit("2027-03-28T08:00:00.000+02:00"), zone: try testzone("Europe/Zurich"))
         let gestern = try zeit("2027-03-27T22:30:00.000+01:00")
         XCTAssertEqual(try lage.geprueft(gestern, feld: "zeit", nichtVor: lage.aeltesterEintrag), gestern)
         let falsch = try zeit("2027-03-27T22:30:00.000+02:00")
@@ -362,9 +362,9 @@ final class AuftragTests: XCTestCase {
         // Um 12:21 in Zuerich getippt, nach der Landung in Indien „Ja“: 12:21 +01:00 bleibt stehen (bruecke.md 2.1).
         var p = try alt()
         let landung = try moment(2027, 2, 3, 19, 0)
-        p.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: zone("Asia/Kolkata"), jetzt: landung))
-        let jetzt = try XCTUnwrap(Zeitpunkt(datum: landung.addingTimeInterval(600), zone: zone("Asia/Kolkata")))
-        let lage = Lage(jetzt: jetzt, zone: try zone("Asia/Kolkata"))
+        p.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: testzone("Asia/Kolkata"), jetzt: landung))
+        let jetzt = try XCTUnwrap(Zeitpunkt(datum: landung.addingTimeInterval(600), zone: testzone("Asia/Kolkata")))
+        let lage = Lage(jetzt: jetzt, zone: try testzone("Asia/Kolkata"))
         func buche(_ zeit: String) throws -> Buchung {
             Buchung.buche(try Auftrag(daten: dosis(11, zeit: zeit, jetzt: jetzt.text), handlungen: .fuerTests), in: p, lage: lage)
         }
@@ -388,9 +388,9 @@ final class AuftragTests: XCTestCase {
         // Zuerich, Indien, Neufundland, wieder Zuerich. In Indien wurde eine Zeit von vor dem Flug nachgetragen.
         var zonen = Zeitzonenliste()
         for (name, monat, tag) in [("Europe/Zurich", 3, 1), ("Asia/Kolkata", 3, 10), ("America/St_Johns", 3, 20), ("Europe/Zurich", 4, 1)] {
-            zonen = try XCTUnwrap(zonen.ergaenzt(zone: zone(name), jetzt: moment(2027, monat, tag, 0, 0)))
+            zonen = try XCTUnwrap(zonen.ergaenzt(zone: testzone(name), jetzt: moment(2027, monat, tag, 0, 0)))
         }
-        var lage = Lage(jetzt: try zeit("2027-04-02T12:00:00.000+02:00"), zone: try zone("Europe/Zurich"))
+        var lage = Lage(jetzt: try zeit("2027-04-02T12:00:00.000+02:00"), zone: try testzone("Europe/Zurich"))
         lage.zeitzonen = zonen
         for text in [
             "2027-03-05T12:00:00.000+01:00", "2027-03-05T12:00:00.000+05:30", "2027-03-05T12:00:00.000-03:30",
@@ -410,7 +410,7 @@ final class AuftragTests: XCTestCase {
         func liste(_ namen: [(String, Int)]) throws -> Zeitzonenliste {
             var liste = Zeitzonenliste()
             for (name, tag) in namen {
-                liste = try XCTUnwrap(liste.ergaenzt(zone: zone(name), jetzt: moment(2027, 3, tag, 0, 0)))
+                liste = try XCTUnwrap(liste.ergaenzt(zone: testzone(name), jetzt: moment(2027, 3, tag, 0, 0)))
             }
             return liste
         }
@@ -426,7 +426,7 @@ final class AuftragTests: XCTestCase {
             ("Asia/Kolkata", [("Europe/Zurich", 1), ("Africa/Lagos", 29), ("Asia/Kolkata", 30)], winter),
             ("Asia/Kolkata", [("Africa/Lagos", 1), ("Europe/Zurich", 29), ("Asia/Kolkata", 30)], sommer),
         ] {
-            var lage = Lage(jetzt: try XCTUnwrap(Zeitpunkt(datum: moment(2027, 3, 30, 0, 0), zone: zone(jetzige))), zone: try zone(jetzige))
+            var lage = Lage(jetzt: try XCTUnwrap(Zeitpunkt(datum: moment(2027, 3, 30, 0, 0), zone: testzone(jetzige))), zone: try testzone(jetzige))
             lage.zeitzonen = try liste(namen)
             XCTAssertEqual(lage.abgeleitet(von: von, plus: .stunden(2))?.text, erwartet, "\(jetzige) \(namen)")
         }
@@ -434,9 +434,9 @@ final class AuftragTests: XCTestCase {
 
     func testAbgeleiteteZeitBleibtInIhrerZone() throws {
         // Dosis in Zuerich, Essen 30 Minuten spaeter. Berichtigt wird in Indien: Das Essen bleibt in Zuercher Zeit.
-        var lage = Lage(jetzt: try zeit("2027-03-28T14:00:00.000+05:30"), zone: try zone("Asia/Kolkata"))
-        var zonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: zone("Europe/Zurich"), jetzt: moment(2027, 3, 1, 0, 0)))
-        zonen = try XCTUnwrap(zonen.ergaenzt(zone: zone("Asia/Kolkata"), jetzt: moment(2027, 3, 28, 7, 0)))
+        var lage = Lage(jetzt: try zeit("2027-03-28T14:00:00.000+05:30"), zone: try testzone("Asia/Kolkata"))
+        var zonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Europe/Zurich"), jetzt: moment(2027, 3, 1, 0, 0)))
+        zonen = try XCTUnwrap(zonen.ergaenzt(zone: testzone("Asia/Kolkata"), jetzt: moment(2027, 3, 28, 7, 0)))
         lage.zeitzonen = zonen
         func pruefe(_ von: String, _ dauer: Dauer, _ erwartet: String, line: UInt = #line) throws {
             XCTAssertEqual(lage.abgeleitet(von: try zeit(von), plus: dauer)?.text, erwartet, line: line)
@@ -447,8 +447,8 @@ final class AuftragTests: XCTestCase {
         try pruefe("2027-03-28T01:30:00.000+01:00", .stunden(2), "2027-03-28T04:30:00.000+02:00")
         try pruefe("2027-03-28T13:00:00.000+05:30", .stunden(2), "2027-03-28T15:00:00.000+05:30")
         // Passen beide, gilt die jetzige. In Lagos gibt es keine Sommerzeit.
-        lage = Lage(jetzt: try zeit("2027-03-28T09:30:00.000+01:00"), zone: try zone("Africa/Lagos"))
-        lage.zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: zone("Europe/Zurich"), jetzt: moment(2027, 3, 1, 0, 0)))
+        lage = Lage(jetzt: try zeit("2027-03-28T09:30:00.000+01:00"), zone: try testzone("Africa/Lagos"))
+        lage.zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Europe/Zurich"), jetzt: moment(2027, 3, 1, 0, 0)))
         try pruefe("2027-03-28T01:30:00.000+01:00", .stunden(2), "2027-03-28T03:30:00.000+01:00")
         // Passt keine der beiden Zonen, bleibt der Abstand stehen.
         try pruefe("2027-03-27T12:00:00.000-03:30", .minuten(30), "2027-03-27T12:30:00.000-03:30")

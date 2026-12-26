@@ -62,7 +62,7 @@ final class Zettelkasten: @unchecked Sendable {
 final class BuchhalterTests: XCTestCase {
 
     private func spieluhr() throws -> Spieluhr {
-        Spieluhr(try moment(2027, 2, 3, 11, 0), try zone("Europe/Zurich"))
+        Spieluhr(try moment(2027, 2, 3, 11, 0), try testzone("Europe/Zurich"))
     }
 
     private func buchhalter(_ platte: MerkPlatte, _ uhr: Spieluhr, _ kasten: Zettelkasten = Zettelkasten()) -> Buchhalter {
@@ -229,7 +229,7 @@ final class BuchhalterTests: XCTestCase {
         let schreibend = platte.schreibende
         _ = buchhalter(platte, uhr)
         XCTAssertEqual(platte.schreibende, schreibend)
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         _ = buchhalter(platte, uhr)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 2)
     }
@@ -487,7 +487,7 @@ final class BuchhalterTests: XCTestCase {
         }
         XCTAssertEqual(try protokoll(gesperrter().nimm(Data("Unsinn".utf8)).zustand).stand, 2)
         XCTAssertTrue(gesperrter().nimm(dosis(11, nummer: 2, basis: 2, uhr: uhr)).antwort.ok)
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         gesperrter().pruefeZeitzone()
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 2)
     }
@@ -502,13 +502,13 @@ final class BuchhalterTests: XCTestCase {
         buch.pruefeZeitzone()
         XCTAssertEqual(platte.schreibende, schreibend, "gleiche Zone, nichts zu schreiben")
         uhr.jetzt += 3600
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         buch.pruefeZeitzone()
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.map(\.zone), ["Europe/Zurich", "Asia/Kolkata"])
         XCTAssertEqual(try aufDerPlatte(platte).stand, 3)
         XCTAssertEqual(try aufDerPlatte(platte).geschrieben.text, uhr.text)
         // Scheitert das Schreiben, kommt sie mit der naechsten Buchung, und zwar mit der richtigen Zeit.
-        uhr.zone = try zone("America/St_Johns")
+        uhr.zone = try testzone("America/St_Johns")
         platte.stoere(bei: 2, mit: .scheitertVorher)
         let gewechselt = uhr.text
         buch.pruefeZeitzone()
@@ -518,7 +518,7 @@ final class BuchhalterTests: XCTestCase {
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.last?.ab.text, gewechselt)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 3)
         // Auch ein App-Start sieht nach.
-        uhr.zone = try zone("Europe/Zurich")
+        uhr.zone = try testzone("Europe/Zurich")
         let danach = buchhalter(platte, uhr)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 4)
         XCTAssertEqual(try protokoll(danach.zustand), try aufDerPlatte(platte))
@@ -529,14 +529,14 @@ final class BuchhalterTests: XCTestCase {
         let uhr = try spieluhr()
         let buch = try eingerichtet(platte, uhr)
         // Kurz in einer anderen Zone, gespeichert ist es nicht. Dann wieder daheim, und spaeter noch einmal hin.
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         platte.stoere(bei: 2, mit: .scheitertVorher)
         buch.pruefeZeitzone()
         uhr.jetzt += 600
-        uhr.zone = try zone("Europe/Zurich")
+        uhr.zone = try testzone("Europe/Zurich")
         buch.pruefeZeitzone()
         uhr.jetzt += 600
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         buch.pruefeZeitzone()
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 2)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.last?.ab.text, uhr.text, "der zweite Wechsel, nicht der erste")
@@ -546,7 +546,7 @@ final class BuchhalterTests: XCTestCase {
         let platte = MerkPlatte()
         let uhr = try spieluhr()
         let buch = try eingerichtet(platte, uhr)
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         XCTAssertTrue(buch.nimm(dosis(11, nummer: 2, basis: 2, uhr: uhr)).antwort.ok)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 2)
         XCTAssertEqual(try aufDerPlatte(platte).eintraege.first?.jetzt.zeit.text, "2027-02-03T16:30:00.000+05:30")
@@ -556,7 +556,7 @@ final class BuchhalterTests: XCTestCase {
         let platte = MerkPlatte()
         let uhr = try spieluhr()
         let buch = try eingerichtet(platte, uhr)
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         let gewechselt = uhr.text
         let abgelehnt = buch.nimm(dosis(11, nummer: 2, basis: 9, uhr: uhr))
         XCTAssertFalse(abgelehnt.antwort.ok)
@@ -566,7 +566,7 @@ final class BuchhalterTests: XCTestCase {
         XCTAssertTrue(buch.nimm(dosis(11, nummer: 2, basis: 3, uhr: uhr)).antwort.ok)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.last?.ab.text, gewechselt)
         // Auch wenn das Speichern scheitert, bleibt die Zeit gemerkt.
-        uhr.zone = try zone("Europe/Zurich")
+        uhr.zone = try testzone("Europe/Zurich")
         let zurueck = uhr.text
         platte.stoere(bei: 2, mit: .scheitertVorher)
         XCTAssertEqual(buch.nimm(dosis(21, nummer: 21, basis: 4, uhr: uhr)).antwort.grund, .speichern)
@@ -575,7 +575,7 @@ final class BuchhalterTests: XCTestCase {
         XCTAssertTrue(buch.nimm(dosis(21, nummer: 21, basis: 5, uhr: uhr)).antwort.ok)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.last?.ab.text, zurueck)
         // Ebenso, wenn es nichts zu buchen gibt.
-        uhr.zone = try zone("America/St_Johns")
+        uhr.zone = try testzone("America/St_Johns")
         let nichts = buch.nimm(auftragstext("hinweis_weg", nummer: 9, jetzt: uhr.text, basis: 6, inhalt: #"{"hinweis":"aenderung_fehlt"}"#))
         XCTAssertTrue(nichts.antwort.ok)
         XCTAssertFalse(nichts.antwort.geschrieben)
@@ -583,7 +583,7 @@ final class BuchhalterTests: XCTestCase {
         // Bei „schon gebucht“ schreibt er die Zeitzone gleich danach fuer sich (bruecke.md 2.3).
         let auftrag = dosis(12, nummer: 3, basis: 7, uhr: uhr)
         XCTAssertTrue(buch.nimm(auftrag).antwort.geschrieben)
-        uhr.zone = try zone("Europe/Zurich")
+        uhr.zone = try testzone("Europe/Zurich")
         let schon = buch.nimm(auftrag)
         XCTAssertTrue(schon.antwort.schonGebucht)
         XCTAssertFalse(schon.antwort.geschrieben)
@@ -596,14 +596,14 @@ final class BuchhalterTests: XCTestCase {
         let uhr = try spieluhr()
         let buch = try eingerichtet(platte, uhr)
         _ = buch.nimm(dosis(11, nummer: 2, basis: 2, uhr: uhr))
-        uhr.zone = try zone("Asia/Kolkata")
+        uhr.zone = try testzone("Asia/Kolkata")
         var umwelt = Umwelt()
         umwelt.rechnungen = [Beispiel.kennung(11)]
         buch.pruefeZeitzone(umwelt: umwelt)
         XCTAssertEqual(try aufDerPlatte(platte).zeitzonen.staende.count, 2)
         XCTAssertEqual(try aufDerPlatte(platte).eintraege.first?.jetzt.vergleich, .rechnet, "Loop rechnet ja noch")
         // Rechnet niemand mehr, schreibt er es beim naechsten Mal gleich mit.
-        uhr.zone = try zone("Europe/Zurich")
+        uhr.zone = try testzone("Europe/Zurich")
         buch.pruefeZeitzone()
         XCTAssertEqual(try aufDerPlatte(platte).eintraege.first?.jetzt.vergleich, .keiner)
     }
@@ -744,7 +744,7 @@ final class BuchhalterTests: XCTestCase {
     func testTausendZufaelligeFolgen() throws {
         let faeden = 4
         let anzahl = Laenge.anzahl(1000, kurz: 40)
-        let orte = try ["Europe/Zurich", "Asia/Kolkata", "America/St_Johns"].map { try zone($0) }
+        let orte = try ["Europe/Zurich", "Asia/Kolkata", "America/St_Johns"].map { try testzone($0) }
         let beginn = try moment(2027, 2, 3, 11, 0)
         let sammlung = Sammlung()
         DispatchQueue.concurrentPerform(iterations: faeden) { faden in
