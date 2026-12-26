@@ -202,6 +202,27 @@ await gruppe('Hülle mit echter Seite', {
     const z = await a.zeige();
     p('45 und 4 stehen noch da', /45 g/.test(z.text) && /4 IE/.test(z.text), z);
   },
+  // Die echte Seite fragt nach 15 Sekunden mit demselben `laden` nach. Das darf die Zeit nicht verlängern (Entscheidung 27)
+  'Kern schweigt nach laden, Notseite': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    await a.dosis();
+    await warte(500);
+    // Nichts überholt eine verzögerte Antwort. Ab hier kommt vom Kern also gar nichts mehr an
+    await a.sage('verzoegert', { zahl: 3600 });
+    await a.seite.js('holeStand("alt")');
+    await warte(300);
+    await a.sage('wirfweg');
+    const beginn = Date.now();
+    await a.bis('neue Seite', () => a.seiten === 2);
+    await a.bis('Notseite', () => a.notseite, 50);
+    const dauer = Date.now() - beginn;
+    p('nach rund 30 Sekunden', dauer > 28000 && dauer < 35000, dauer);
+    p('ohne noch eine Webansicht zu bauen', a.seiten === 2, a.seiten);
+    await a.neustart();
+    await a.steht(20);
+    const z = await a.zeige();
+    p('45 und 4 stehen noch da', /45 g/.test(z.text) && /4 IE/.test(z.text), z);
+  },
   'Zeichnen scheitert dreimal, Notseite': async ({ p, oeffne }) => {
     const a = await oeffne();
     await a.sage('zeichnenScheitert', { zahl: 3 });

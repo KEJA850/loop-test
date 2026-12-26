@@ -95,6 +95,17 @@ struct DrehbuchTests {
         #expect(drehbuch.messungen == [#"{"name":"Heute"}"#, #"{"name":"Heute"}"#])
     }
 
+    /// Die Stoerung beginnt erst, wenn die Seite steht, und genau einmal.
+    @Test func stoertErstWennDieSeiteSteht() {
+        let buehne = Spielbuehne(stehtNach: 5, frage: false)
+        let drehbuch = spiele("stoere:250;text:x", buehne, 4)
+        #expect(buehne.getan.isEmpty)
+        buehne.uhr.vor(3)
+        #expect(buehne.getan == ["stoere"])
+        #expect(drehbuch.stand == "fertig")
+        #expect(Drehbuch.angaben("stoere:250") == #"{"art":"stoere","w":"250"}"#)
+    }
+
     @Test func gibtAufUndSagtWoran() {
         #expect(spiele("text:Gespeichert", Spielbuehne(stehtNach: 0)).stand == "gescheitert: text:Gespeichert (noch nicht)")
         #expect(spiele("text:x", Spielbuehne(stehtNach: 9999)).stand == "gescheitert: text:x (keine Seite)")

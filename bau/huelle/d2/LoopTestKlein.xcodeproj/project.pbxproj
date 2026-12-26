@@ -73,6 +73,10 @@
 			isa = PBXBuildFile;
 			fileRef = 47C44AD4BB46AF669AF929BB;
 		};
+		4EDCD3032D4C237038182AE5 = {
+			isa = PBXBuildFile;
+			fileRef = 1162F3F1E58C779C15EBF50A;
+		};
 		5046586CE04E34263033710F = {
 			isa = PBXBuildFile;
 			fileRef = 886755D2B7D229885DF792EE;
@@ -176,6 +180,13 @@
 			lastKnownFileType = sourcecode.swift;
 			name = Erfundenes.swift;
 			path = ../Mitlauf/Test/Erfundenes.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		1162F3F1E58C779C15EBF50A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Stoerer.swift;
+			path = Gespielt/Stoerer.swift;
 			sourceTree = SOURCE_ROOT;
 		};
 		1FC62B663BF8DFE2AFD953D9 = {
@@ -533,6 +544,7 @@
 				8F1050A6A63B5D00078FA8C3,
 				7BD3AE154C7940076A173CD3,
 				8A59CC7B8159877233C79667,
+				1162F3F1E58C779C15EBF50A,
 			);
 			name = App;
 			sourceTree = "<group>";
@@ -673,6 +685,7 @@
 				618013847C9FA3F2D2A5CCE1,
 				269B24CDBC942F9898E874B0,
 				3042F5C96D82B878A2BF6BC4,
+				4EDCD3032D4C237038182AE5,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

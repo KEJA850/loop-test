@@ -97,6 +97,7 @@ final class Programm {
     let loop: GespielterLoop
     let welt: GespielteWelt
     let huelle: Apphuelle
+    private let stoerer: Stoerer
 
     init(_ ordner: URL, _ inhalt: String) {
         let platte = EchtePlatte(ordner: ordner)
@@ -118,6 +119,7 @@ final class Programm {
             ordner: ordner, teilordner: teilordner, platte: platte, uhr: .iPhone, loop: loop,
             welt: welt, dateibau: dateien, iphone: fenster,
             huellenuhr: Echtuhr(), seite: { _ in nil })
+        stoerer = Stoerer(huelle) { welt.gib(.zahl($0), pfeil: "→") }
         huelle.lauf.flaeche = fenster
         welt.beiZucker = { [weak huelle] in huelle?.meldeZucker() }
         welt.beiEreignis = { [weak huelle] in huelle?.melde($0) }
@@ -147,6 +149,7 @@ final class Programm {
             fenster.rueckmeldung?(.init(ziel: b["ziel"] as? String, fertig: b["fertig"] as? Bool ?? true, fehler: false, menueNochDa: false))
         case "foto": fenster.foto?(.bild(Data([0xFF, 0xD8, 0xFF, 0xD9])))
         case "zucker": welt.gib(.zahl(zahl), pfeil: b["pfeil"] as? String)
+        case "stoere": stoerer.beginne()
         case "tief": welt.gib(.tief, pfeil: nil)
         case "altere": welt.altere(um: Double(zahl))
         #if PRUEFBAU

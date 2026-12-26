@@ -132,6 +132,16 @@ switch (schritt.art) {
     window.d2Steht = [schritt.titel, schritt.inhalt];
     return schritt.art === "steht" ? "" : vermesse(schritt.w);
   }
+  // Ab jetzt springt alle paar Millisekunden die Minute um, vor und wieder zurück. Jedes Mal ändert sich „Jetzt, 08:53“ im Blatt
+  case "stoere": {
+    if (!bereit()) return "noch nicht";
+    if (window.d2Stoerung) return "";
+    const echt = Date.now.bind(Date);
+    let vor = 0;
+    Date.now = () => echt() + vor;
+    window.d2Stoerung = setInterval(() => { vor = 60000 - vor; stelleUhr(); zeichneBald(); }, +schritt.w);
+    return "";
+  }
   case "marke": {
     const nein = steht(...window.d2Steht ?? []);
     if (!nein) setzeMarke(+schritt.w);

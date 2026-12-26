@@ -119,6 +119,7 @@ FEHLER = [
     ("Drehbuch verlangt den Titel nicht", DR, "felder[\"titel\"] = teile.count > 1 ? teile[1] : nil", "felder[\"titel\"] = nil"),
     ("jedes Nachfragen verlaengert die Zeit fuer den Kern", L, "if ladenummer == nummer, zustand == .wartetAufAntwort || zustand == .wartetAufBild {", "if ladenummer == nummer, zustand == .wartetAufBild {"),
     ("Nachfragen verlaengert die Zeit bis zum Bild", L, "if ladenummer == nummer, zustand == .wartetAufAntwort || zustand == .wartetAufBild {", "if ladenummer == nummer, zustand == .wartetAufAntwort {"),
+    ("Stoerung beginnt nie", DR, "                    self.buehne?.tue(\"stoere\")\n", ""),
     ("Messung geht verloren", DR, "                self.messungen.append(antwort)\n", ""),
     ("Drehbuch wartet nicht auf die neue Seite", DR, "buehne.gebauteSeiten >= verlangt ?? 0", "true"),
     ("Wahl beim Start wirkt immer wieder", E, "            zettel.setze(0, name)\n            return zahl", "            return zahl"),

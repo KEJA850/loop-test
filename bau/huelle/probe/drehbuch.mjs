@@ -62,6 +62,7 @@ async function schritt(a, s) {
   if (s.startsWith('marke:')) { await a.schritt('marke', null, s.slice(6)); await a.bis('Marke auf dem Foto', async () => await liesMarke(a) === +s.slice(6)); return; }
   if (s.startsWith('warte:')) return warte(Math.min(+s.slice(6), 1.5) * 1000);
   if (s === 'ende') return;      // das prüft d2.mjs
+  if (s.startsWith('stoere:')) { await a.schritt('stoere', null, s.slice(7)); await a.sage('stoere'); return; }
   if (s === 'stumm') { await a.sage('stumm'); await a.sage('hinten'); await warte(300); await a.sage('vorne'); return; }
   if (s.startsWith('seite:')) { await a.bis(s, async () => a.seiten >= +s.slice(6)); return a.steht(); }
   if (s.startsWith('ohne:')) { const x = await a.schritt('ohne', null, s.slice(5)); if (x) throw Error(x); return; }

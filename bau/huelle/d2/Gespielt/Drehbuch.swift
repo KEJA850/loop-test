@@ -10,7 +10,7 @@ protocol Drehbuchbuehne: AnyObject {
     var gebauteSeiten: Int { get }
     /// Fuehrt Drehbuch.js mit diesen Angaben in der Seite aus. `nil`: keine Seite.
     func frage(_ angaben: String, _ fertig: @escaping @MainActor (String?) -> Void)
-    /// `ende`, `wegwerfen`, `stumm`
+    /// `ende`, `wegwerfen`, `stumm`, `stoere`
     func tue(_ befehl: String)
 }
 
@@ -25,6 +25,7 @@ protocol Drehbuchbuehne: AnyObject {
 /// - `steht:Titel|Text`: warten, bis dieser Bildschirm vorne ist. Hat er einen Reiter, muss auch der stimmen. Der Text darf fehlen
 /// - `messen:Name|Titel|Text`: dasselbe, danach: Passt alles hin, ist alles erreichbar? Das Ergebnis steht in `messungen`
 /// - `marke:1`: Steht er noch da, kommt eine Marke an den Rand. Auf dem naechsten Foto muss sie zu sehen sein
+/// - `stoere:250`: ab jetzt alle 250 Millisekunden ein Minutenwechsel, dazu neuer Zucker und verspaetete Antworten (Stoerer.swift)
 /// - `warte:Sekunden`, `ende`, `wegwerfen`, `stumm`
 ///
 /// Gewartet wird nie nach Gefuehl. Ob eine Frage dasteht, sagt die Seite selbst, und die Zeit bis sie steht, zaehlt fuer sich:
@@ -110,6 +111,9 @@ final class Drehbuch {
                 self.messungen.append(antwort)
                 self.istGetan()
             } else if antwort == "" {
+                if schritt.hasPrefix("stoere:") {
+                    self.buehne?.tue("stoere")
+                }
                 self.istGetan()
             } else {
                 self.warte(auf: antwort ?? "keine Antwort", &self.gewartet, Self.geduld)
@@ -136,6 +140,8 @@ final class Drehbuch {
             felder = ["art": "text", "w": text]
         } else if let text = angabe(schritt, "ohne:") {
             felder = ["art": "ohne", "w": text]
+        } else if let zahl = angabe(schritt, "stoere:") {
+            felder = ["art": "stoere", "w": zahl]
         } else if let zahl = angabe(schritt, "marke:") {
             felder = ["art": "marke", "w": zahl]
         } else if let was = angabe(schritt, "messen:") ?? angabe(schritt, "steht:").map({ "|" + $0 }) {

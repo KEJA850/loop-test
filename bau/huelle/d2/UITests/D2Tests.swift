@@ -188,6 +188,35 @@ final class D2Tests: Simulatorfall {
         bild("willkommen", marke: 1)
     }
 
+    /// Schnelle Paare und Dreier mit echten Tipps, dabei springt staendig die Minute um, neuer Zucker kommt, und Antworten
+    /// kommen zu spaet. Jede Zahl muss stimmen. In Lauf 51922349852 wurde aus 55 eine 5: Der erste Tipp malte die Tasten neu,
+    /// waehrend der zweite Finger schon auflag.
+    ///
+    /// XCTest tippt nur dieselbe Taste so schnell. Verschiedene Ziffern mit zwei Daumen prueft `probe/tipps.mjs` in Chrome.
+    func test17SchnelleZiffern() throws {
+        starte(neu: "4", drehbuch: "eintragen;stoere:250")
+        try bisFertig()
+        let feld = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Kohlenhydrate")).firstMatch
+        XCTAssertTrue(feld.waitForExistence(timeout: 20))
+        var falsch: [String] = []
+        for nummer in 0..<30 {
+            let ziffer = "\(nummer % 9 + 1)", anzahl = nummer.isMultiple(of: 2) ? 2 : 3
+            // Noch einmal auf das Feld: Die naechste Ziffer beginnt eine neue Zahl.
+            feld.tap()
+            app.webViews.buttons[ziffer].firstMatch.tap(withNumberOfTaps: anzahl, numberOfTouches: 1)
+            let soll = String(repeating: ziffer, count: anzahl), ende = Date().addingTimeInterval(5)
+            var ist = ""
+            repeat {
+                ist = feld.label.filter(\.isNumber)
+            } while ist != soll && Date() < ende
+            if ist != soll {
+                falsch.append("\(ist.isEmpty ? "nichts" : ist) statt \(soll)")
+            }
+        }
+        print("D2-TIPPS 30 Zahlen, \(falsch.count) falsch\(falsch.isEmpty ? "" : ": " + falsch.joined(separator: ", "))")
+        XCTAssertEqual(falsch, [])
+    }
+
     /// Mit echten Tipps statt dem Drehbuch. Steht hinten, weil es an WebKits Bedienungshilfen haengt.
     func test14EchteTipps() throws {
         starte(neu: "4")

@@ -33,10 +33,12 @@ final class Simulatorbuehne: Drehbuchbuehne {
     private let aufbau: Aufbau
     private weak var ansicht: Webansicht?
     private let programm: String
+    private let stoerer: Stoerer
 
     init(_ aufbau: Aufbau, _ ansicht: Webansicht) {
         self.aufbau = aufbau
         self.ansicht = ansicht
+        stoerer = Stoerer(aufbau.huelle) { [geraet = aufbau.geraet] in geraet.pruefsensor?.gib(.zahl($0), pfeil: "→") }
         programm = Bundle.main.url(forResource: "Drehbuch", withExtension: "js").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
     }
 
@@ -62,6 +64,7 @@ final class Simulatorbuehne: Drehbuchbuehne {
         case "ende": huelle.pruefschalter.platte.beendeBei(aufbau.vorgaben.ende, nach: aufbau.vorgaben.endeDavor)
         case "wegwerfen": huelle.lauf.wirfSeiteWeg()
         case "stumm": huelle.pruefschalter.stummNachRueckkehr = true
+        case "stoere": stoerer.beginne()
         default: break
         }
     }

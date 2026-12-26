@@ -38,6 +38,7 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
     open var firstMatch: XCUIElement { self }
     open func tap() {}
     open func doubleTap() {}
+    open func tap(withNumberOfTaps numberOfTaps: Int, numberOfTouches: Int) {}
     open func waitForExistence(timeout: TimeInterval) -> Bool { false }
     open func descendants(matching type: ElementType) -> XCUIElementQuery { XCUIElementQuery() }
     open var buttons: XCUIElementQuery { XCUIElementQuery() }

@@ -101,7 +101,7 @@ jobs:
           {
             echo '```'
             grep -h "^D2-WIEDERHOLT" *-nochmal.txt || true
-            grep -hE "^D2-(MESSUNG|ZEITEN)" test*.log | sort -u || true
+            grep -hE "^D2-(TIPPS|MESSUNG|ZEITEN)" test*.log | sort -u || true
             grep -h "^D2-SCHRIFT" geraet.log schrift-*.log || true
             grep -hE "Test Case.*(passed|failed)" test*.log schrift-*.log || true
             echo '```'
