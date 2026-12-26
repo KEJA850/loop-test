@@ -14,6 +14,7 @@ ZIEL = Path("/root/huelle-absicht")
 L, H, T, Q, F, N, U, A, P, E, D, G, W = (n + ".swift" for n in (
     "Seitenlauf", "Hintergrundzeit", "Teilablauf", "Seitenquelle", "Fotoablage", "Notseitenlauf", "Huellenuhr", "Apphuelle", "Pruefschalter", "Pruefseite",
     "TestDatei", "Tagesdateien", "Appangaben"))
+S, DR = "Startzeiten.swift", "../../d2/Gespielt/Drehbuch.swift"
 
 FEHLER = [
     # Name, Datei, alt, neu
@@ -105,6 +106,14 @@ FEHLER = [
     ("altes Foto bleibt liegen", A, "            fotos.loesche(kennung)\n", "            _ = kennung\n"),
     ("Wunsch ueberholt die Antwort", P, "let faellig = max(wartende.last?.faellig ?? jetzt, jetzt + (istAntwort ? verzoegerung : 0))\n        guard faellig > jetzt || !wartende.isEmpty else", "let faellig = jetzt + (istAntwort ? verzoegerung : 0)\n        guard faellig > jetzt else"),
     ("auch die Eingabe laesst sich nicht sichern", P, "        guard name == Self.entwurf else {\n            try platte.schreibe(inhalt, in: name)\n            return\n        }\n", ""),
+    ("zweites Nachfragen zaehlt als Start von WebKit", S, "if um[schritt] == nil {", "if true {"),
+    ("neue Seite erbt die alten Zeiten", L, "            messung.start = Startzeiten()\n", ""),
+    ("jede Seite nennt den App-Start", L, "messung.gebauteSeiten == 1 ? uhr.prozessbeginn : nil", "uhr.prozessbeginn"),
+    ("Startzeiten fehlen im Startprotokoll", L, "            melde(messung.startzeile)\n", ""),
+    ("weggeworfene Seite verfaelscht die Zeiten", L, "        if nummer == seite {\n            messung.start.merke", "        if true {\n            messung.start.merke"),
+    ("Drehbuch zaehlt das Laden als Warten", DR, "&aufDieSeiteGewartet, Self.geduldMitDerSeite", "&gewartet, Self.geduld"),
+    ("Messung geht verloren", DR, "                self.messungen.append(antwort)\n", ""),
+    ("Drehbuch wartet nicht auf die neue Seite", DR, "buehne.gebauteSeiten >= verlangt ?? 0", "true"),
     ("Wahl beim Start wirkt immer wieder", E, "            zettel.setze(0, name)\n            return zahl", "            return zahl"),
 ]
 

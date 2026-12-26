@@ -48,6 +48,7 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
     open var firstMatch: XCUIElement { XCUIElement() }
     open subscript(key: String) -> XCUIElement { XCUIElement() }
     open func matching(identifier: String) -> XCUIElementQuery { self }
+    open func matching(_ predicate: NSPredicate) -> XCUIElementQuery { self }
     open func containing(_ predicate: NSPredicate) -> XCUIElementQuery { self }
     open var buttons: XCUIElementQuery { self }
     open var staticTexts: XCUIElementQuery { self }

@@ -48,8 +48,9 @@ final class GespielterLoop: Loopanschluss, @unchecked Sendable {
     }
 
     func gleicheAb(_ soll: Loopsoll, fertig: @escaping @Sendable (Wirkung?) -> Void) {
-        let insulin = soll.dosen.reduce(0) { $0 + $1.menge } / 4
-        let essen = Double(soll.essen.reduce(0) { $0 + $1.gramm }) / 4
+        // Krumm wie bei Loop. Gerundet wird im Kern.
+        let insulin = soll.dosen.reduce(0) { $0 + $1.menge } / 4.13
+        let essen = Double(soll.essen.reduce(0) { $0 + $1.gramm }) / 4.13
         schlange.asyncAfter(deadline: .now() + gleicht) {
             fertig(
                 Wirkung(

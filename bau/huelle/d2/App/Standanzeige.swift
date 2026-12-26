@@ -27,18 +27,60 @@ final class Aufpasser {
     }
 }
 
+/// Das Drehbuch spielt in der echten Webansicht.
+@MainActor
+final class Simulatorbuehne: Drehbuchbuehne {
+    private let aufbau: Aufbau
+    private weak var ansicht: Webansicht?
+    private let programm: String
+
+    init(_ aufbau: Aufbau, _ ansicht: Webansicht) {
+        self.aufbau = aufbau
+        self.ansicht = ansicht
+        programm = Bundle.main.url(forResource: "Drehbuch", withExtension: "js").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
+
+    var zustand: Seitenlauf.Zustand {
+        aufbau.huelle.lauf.zustand
+    }
+
+    var gebauteSeiten: Int {
+        aufbau.huelle.lauf.messung.gebauteSeiten
+    }
+
+    func frage(_ angaben: String, _ fertig: @escaping @MainActor (String?) -> Void) {
+        guard let ansicht else {
+            fertig(nil)
+            return
+        }
+        ansicht.frageSeite(programm, ["was": angaben], fertig)
+    }
+
+    func tue(_ befehl: String) {
+        let huelle = aufbau.huelle
+        switch befehl {
+        case "ende": huelle.pruefschalter.platte.beendeBei(aufbau.vorgaben.ende, nach: aufbau.vorgaben.endeDavor)
+        case "wegwerfen": huelle.lauf.wirfSeiteWeg()
+        case "stumm": huelle.pruefschalter.stummNachRueckkehr = true
+        default: break
+        }
+    }
+}
+
 /// Ein Schild, das nur der Test liest: was gespeichert ist, wie weit das Drehbuch ist und wie lange alles dauerte.
 @MainActor
 final class Standanzeige {
     private let schild = UILabel()
     private let aufbau: Aufbau
     private weak var ansicht: Webansicht?
+    private let buehne: Simulatorbuehne
     private let drehbuch: Drehbuch
 
     init(_ fenster: UIWindow, _ aufbau: Aufbau, _ ansicht: Webansicht) {
         self.aufbau = aufbau
         self.ansicht = ansicht
-        drehbuch = Drehbuch(aufbau.vorgaben.drehbuch, ansicht, aufbau)
+        buehne = Simulatorbuehne(aufbau, ansicht)
+        drehbuch = Drehbuch(aufbau.vorgaben.drehbuch, buehne, Echtuhr())
         schild.accessibilityIdentifier = "d2-stand"
         schild.isAccessibilityElement = true
         // Zu sehen ist es nicht, der Test muss es trotzdem finden.
@@ -64,7 +106,7 @@ final class Standanzeige {
             "verstoesse": aufbau.aufpasser.verstoesse + aufbau.loop.vorDerDosis.count, "rechnungen": aufbau.loop.rechnungen,
             "stand_byte": lauf.messung.groessterStand, "bis_laden": lauf.messung.bisLaden ?? -1,
             "darueber": ansicht?.presentedViewController.map { "\(type(of: $0))" } ?? "",
-            "bis_bild": lauf.messung.bisBild ?? -1, "laengstes_bild": lauf.messung.laengstesBild,
+            "startzeile": lauf.messung.startzeile, "messungen": drehbuch.messungen, "bis_bild": lauf.messung.bisBild ?? -1, "laengstes_bild": lauf.messung.laengstesBild,
         ]
         if case .bereit(let protokoll) = aufbau.huelle.kern.zustand {
             let gebucht = protokoll.eintraege.filter { $0.jetzt.geloescht == nil }

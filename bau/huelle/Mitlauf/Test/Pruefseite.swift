@@ -84,7 +84,15 @@ final class Pruefseite {
                     titel: "Start bis zum ersten Bild", stand: { "\(sekunden(lauf.messung.bisBild)), Seite nach \(sekunden(lauf.messung.bisLaden))" }, tu: {}),
                 Pruefzeile(titel: "Ein Bild", stand: { "\(sekunden(lauf.messung.letztesBild)), längstes \(sekunden(lauf.messung.laengstesBild))" }, tu: {}),
                 Pruefzeile(titel: "Eine Nachricht", stand: { "\((lauf.messung.letzterStand + 500) / 1000) kB" }, tu: {}),
-            ])
+            ] + einzeln)
+    }
+
+    /// Was iOS braucht und was wir. Dieselben Zahlen stehen im Startprotokoll.
+    private var einzeln: [Pruefzeile] {
+        let messung = huelle.lauf.messung
+        return messung.start.dauern(beginn: messung.gebauteSeiten == 1 ? huelle.prozessbeginn : nil).map { schritt, sekunden in
+            Pruefzeile(titel: "… davon " + schritt.name, stand: { Startzeiten.text(sekunden) + " s" }, tu: {})
+        }
     }
 
     // MARK: Punkte 5, 10, 11, 12

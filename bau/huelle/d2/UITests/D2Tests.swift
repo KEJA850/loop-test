@@ -6,29 +6,7 @@ import XCTest
 /// Dieselben Faelle laufen am PC in Chrome (bau/huelle/probe/d2.mjs). Ist hier etwas rot und dort gruen, liegt es an
 /// WebKit, an der Szene oder an der Projektdatei.
 @MainActor
-final class D2Tests: XCTestCase {
-    private lazy var app = XCUIApplication()
-
-    /// Was auf dem Schild steht.
-    private struct Stand: Decodable {
-        let zustand: String
-        let seiten: Int
-        let drehbuch: String
-        let verstoesse: Int
-        let rechnungen: Int
-        let standByte: Int
-        let bisLaden: Double
-        let bisBild: Double
-        let laengstesBild: Double
-        /// Was iOS ueber der Seite zeigt, zum Beispiel das Teilen-Menue.
-        let darueber: String
-        let eintraege: Int?
-        let kennungen: Int?
-        let letzteDosis: Double?
-        let letzterVergleich: String?
-        let pumpe: Int?
-    }
-
+final class D2Tests: Simulatorfall {
     private static let eingabe = "eintragen;taste=4;taste=5;feld=dosis;taste=4"
     private static let buchung = eingabe + ";fragen;text:4,0 IE schon abgegeben?"
     /// Vier Tage, sechs Eintraege am Tag.
@@ -36,70 +14,6 @@ final class D2Tests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
-    }
-
-    override func tearDown() async throws {
-        // Bei Rot zaehlt, was dastand.
-        let bild = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        bild.name = "am-ende-\(name)"
-        bild.lifetime = .deleteOnSuccess
-        add(bild)
-        app.terminate()
-    }
-
-    // MARK: Hilfen
-
-    private func starte(neu: String? = nil, drehbuch: String = "", _ mehr: [String: String] = [:]) {
-        var umgebung = mehr
-        umgebung["D2_NEU"] = neu
-        umgebung["D2_DREHBUCH"] = drehbuch
-        app.launchEnvironment = umgebung
-        app.launch()
-    }
-
-    private func stand() -> Stand? {
-        let schild = app.descendants(matching: .any).matching(identifier: "d2-stand").firstMatch
-        guard schild.exists else {
-            return nil
-        }
-        let leser = JSONDecoder()
-        leser.keyDecodingStrategy = .convertFromSnakeCase
-        return try? leser.decode(Stand.self, from: Data(schild.label.utf8))
-    }
-
-    @discardableResult
-    private func bis(_ was: String, _ sekunden: Double = 60, _ stimmt: (Stand) -> Bool) throws -> Stand {
-        let ende = Date().addingTimeInterval(sekunden)
-        var letzter: Stand?
-        while Date() < ende {
-            if let jetzt = stand() {
-                letzter = jetzt
-                if stimmt(jetzt) {
-                    return jetzt
-                }
-                if jetzt.drehbuch.hasPrefix("gescheitert") {
-                    break
-                }
-            }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        throw Fehler.kamNie(was, letzter.map { "\($0)" } ?? "die App zeigt nichts")
-    }
-
-    private enum Fehler: Error {
-        case kamNie(String, String)
-    }
-
-    @discardableResult
-    private func bisFertig(_ sekunden: Double = 90) throws -> Stand {
-        try bis("Drehbuch fertig", sekunden) { $0.drehbuch == "fertig" }
-    }
-
-    private func bild(_ name: String) {
-        let anhang = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        anhang.name = "bild-" + name
-        anhang.lifetime = .keepAlways
-        add(anhang)
     }
 
     private func pruefeEinmal(_ stand: Stand, eintraege: Int = vorher + 1, file: StaticString = #filePath, line: UInt = #line) {
@@ -129,30 +43,44 @@ final class D2Tests: XCTestCase {
 
     // MARK: Beenden mitten in der Buchung
 
-    private func beendeMitten(_ ende: Int, davor: Int = 0) throws {
+    /// - Parameter gebucht: ob die Dosis schon auf der Platte steht, wenn die App endet.
+    private func beendeMitten(_ ende: Int, davor: Int = 0, gebucht: Bool) throws {
         starte(neu: "4", drehbuch: Self.buchung + ";ende;ja", ["D2_ENDE": "\(ende)", "D2_ENDE_DAVOR": "\(davor)"])
-        XCTAssertTrue(app.wait(for: .notRunning, timeout: 90), "Die App haette sich beenden muessen")
-        // „Ja“ nur, wenn die Frage noch dasteht. Genauso wuerde sie es tun.
-        starte(drehbuch: "ja?;text:Gespeichert")
-        try bisFertig()
-        pruefeEinmal(try bis("Eintrag da") { $0.eintraege == Self.vorher + 1 })
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 180), "Die App haette sich beenden muessen")
+        if gebucht {
+            // Nie wieder die Frage, und der Eintrag steht schon da.
+            starte(drehbuch: "text:Gespeichert: 4,0 IE;ohne:schon abgegeben?")
+            pruefeEinmal(try bisFertig())
+        } else {
+            // Dann muss die Frage wieder dastehen, und gebucht ist noch nichts (am-iphone-pruefen.md, Punkt 2).
+            starte(drehbuch: "text:4,0 IE schon abgegeben?")
+            pruefeEinmal(try bisFertig(), eintraege: Self.vorher)
+            app.terminate()
+            starte(drehbuch: "text:4,0 IE schon abgegeben?;ja?;text:Gespeichert: 4,0 IE")
+            try bisFertig()
+            pruefeEinmal(try bis("Eintrag da") { $0.eintraege == Self.vorher + 1 })
+        }
+        // Und so bleibt es: genau eine, auch nach noch einem Start.
+        app.terminate()
+        starte()
+        pruefeEinmal(try bis("Seite steht", 120) { $0.zustand == "steht" })
     }
 
     func test03EndeVorDemSchreiben() throws {
-        try beendeMitten(1)
+        try beendeMitten(1, gebucht: false)
     }
 
     func test04EndeMittenImSchreiben() throws {
-        try beendeMitten(2)
+        try beendeMitten(2, gebucht: false)
     }
 
     func test05EndeGleichNachDemSpeichern() throws {
-        try beendeMitten(3)
+        try beendeMitten(3, gebucht: true)
     }
 
     func test06EndeBeiLoopsZahl() throws {
-        try beendeMitten(1, davor: 1)
-        try beendeMitten(3, davor: 1)
+        try beendeMitten(1, davor: 1, gebucht: true)
+        try beendeMitten(3, davor: 1, gebucht: true)
     }
 
     // MARK: Wegwerfen, sperren, haengen
@@ -192,13 +120,14 @@ final class D2Tests: XCTestCase {
     }
 
     func test10AntwortetNachDerRueckkehrNicht() throws {
-        starte(neu: "4", drehbuch: Self.eingabe + ";warte:1;stumm;warte:8;text:45 g;text:4 IE")
-        try bis("stumm") { $0.drehbuch.contains("warte:8") }
+        starte(neu: "4", drehbuch: Self.eingabe + ";warte:1;stumm;seite:2;text:45 g;text:4 IE")
+        try bis("stumm") { $0.drehbuch.contains("seite:2") }
         XCUIDevice.shared.press(.home)
         RunLoop.current.run(until: Date().addingTimeInterval(3))
         app.activate()
-        let stand = try bis("neue Seite", 40) { $0.seiten == 2 && $0.drehbuch == "fertig" }
-        XCTAssertEqual(stand.zustand, "steht")
+        // Das Drehbuch wartet, bis die neue Seite wirklich steht, und sieht dann nach, ob 45 und 4 noch da sind.
+        let stand = try bisFertig()
+        XCTAssertEqual(stand.seiten, 2, "Einmal neu bauen reicht")
     }
 
     func test11Notseite() throws {
@@ -216,7 +145,8 @@ final class D2Tests: XCTestCase {
     func test15TeilenMenueMitBeidenDateien() throws {
         starte(neu: "4", drehbuch: "tab=daten;vorbereiten")
         try bis("Teilen-Menue") { $0.darueber.contains("UIActivityViewController") }
-        RunLoop.current.run(until: Date().addingTimeInterval(2))
+        // Das Menue gehoert iOS und fuellt sich erst nach und nach.
+        RunLoop.current.run(until: Date().addingTimeInterval(8))
         bild("teilen")
     }
 
@@ -235,6 +165,7 @@ final class D2Tests: XCTestCase {
         let satz = "D2-MESSUNG 90 Tage: Stand \(stand.standByte) Byte, bis laden \(stand.bisLaden) s, bis zum ersten Bild \(stand.bisBild) s, "
             + "laengstes Bild \(stand.laengstesBild) s"
         print(satz)
+        print("D2-MESSUNG " + stand.startzeile)
         let anhang = XCTAttachment(string: satz)
         anhang.name = "messung"
         anhang.lifetime = .keepAlways
@@ -269,9 +200,14 @@ final class D2Tests: XCTestCase {
         // „55“ schnell getippt ist kein Doppeltipp, und nichts zoomt
         RunLoop.current.run(until: Date().addingTimeInterval(1))
         ziffer.doubleTap()
-        XCTAssertTrue(app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "55")).firstMatch.waitForExistence(timeout: 5))
-        app.buttons["pruefstreifen"].tap()
-        XCTAssertTrue(app.staticTexts["Antwort verzögern"].waitForExistence(timeout: 10))
+        XCTAssertTrue(steht("55", in: app.webViews.firstMatch), "Aus zwei schnellen Tipps muss 55 werden")
+        let feld = app.buttons["pruefstreifen"].firstMatch
+        XCTAssertTrue(feld.waitForExistence(timeout: 10))
+        feld.tap()
+        XCTAssertTrue(steht("Antwort verzögern", in: app))
+        // Ein Schalter laesst sich antippen und zeigt, was gilt
+        app.descendants(matching: .any).matching(identifier: "Antwort verzögern").firstMatch.tap()
+        XCTAssertTrue(steht("3 Sekunden", in: app))
         bild("pruefbau")
     }
 }

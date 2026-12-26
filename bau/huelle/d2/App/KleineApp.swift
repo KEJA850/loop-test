@@ -33,6 +33,7 @@ final class Fenster: UIResponder, UIWindowSceneDelegate {
         }
         let fenster = UIWindow(windowScene: szene)
         let ansicht = Webansicht(huelle: aufbau.huelle, iphone: aufbau.geraet)
+        ansicht.ohneStreifen = aufbau.vorgaben.ohneStreifen
         fenster.rootViewController = ansicht
         fenster.makeKeyAndVisible()
         window = fenster
@@ -49,6 +50,7 @@ struct Vorgaben {
     let zeichnenScheitert: Int
     let stumm: Bool
     let drehbuch: String
+    let ohneStreifen: Bool
 
     init(_ umgebung: [String: String]) {
         func zahl(_ name: String) -> Int {
@@ -60,6 +62,7 @@ struct Vorgaben {
         zeichnenScheitert = zahl("D2_ZEICHNEN_SCHEITERT")
         stumm = umgebung["D2_STUMM"] == "1"
         drehbuch = umgebung["D2_DREHBUCH"] ?? ""
+        ohneStreifen = umgebung["D2_OHNE_STREIFEN"] == "1"
     }
 }
 

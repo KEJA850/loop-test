@@ -26,6 +26,7 @@ Der Swift-Teil von „Loop Test“ zwischen Seite, Kern und iOS. Vertrag: `bau/b
 | `TestDatei` | sammelt für „Daten an Kevin senden“ alles ein, lässt den Kern die zwei Dateien schreiben und legt sie ab (T26) | Foundation |
 | `Tagesdateien` | Loops Durchgänge, je Tag eine Datei unter `durchgaenge/` (T10) | Foundation |
 | `Appangaben` | Fassung, Baunummer, iPhone und iOS für die Datendatei | Foundation |
+| `Startzeiten` | wie lange jeder Schritt bis zum ersten Bild dauert, für Startprotokoll und „Prüfbau“ | Foundation |
 | `Notseitenlauf` | was auf der Notseite steht und was ihre Knöpfe tun | Foundation |
 | `Apphuelle` | verbindet alles mit dem Kern. Hier stehen auch die Protokolle für die anderen Teile | Foundation |
 | `Webansicht`, `Notseite`, `Geraet`, `Bildrechner` | dünne Schicht: WebKit, UIKit, Fotos | iOS |
@@ -45,6 +46,8 @@ Der Swift-Teil von „Loop Test“ zwischen Seite, Kern und iOS. Vertrag: `bau/b
 | `python d2/projekt_machen.py --nur-sehen` | passt die Projektdatei noch zu den Dateien? |
 
 ## Lauf D2 am Mac
+Zwei Testklassen: `D2Tests` (Buchen, Beenden, Sperren, Hängen) und `SchriftTests` (passt alles aufs kleinste iPhone, auch in der größten Schrift). Der Ablauf startet sie nacheinander auf zwei Geräten. Am PC spielt `node probe/drehbuch.mjs Schrift` dieselben Bildschirme in Chrome, mit `SCHRIFTART=Verdana` davor als Gegenprobe.
+
 `xcodebuild -project d2/LoopTestKlein.xcodeproj -scheme LoopTestKlein -destination 'platform=iOS Simulator,name=iPhone 17' test`. Es braucht kein weiteres Programm. Kommt eine Swift-Datei dazu, zuerst `python3 d2/projekt_machen.py`, sonst bricht der Ablauf gleich am Anfang ab.
 
 Im öffentlichen Projekt läuft es als „3. Kleine App ohne Loop“ (`3-kleine-app.yml`), die Vorlage dafür ist `d2/github/lauf-d2.yml`. **Hülle und Kern gehören immer zusammen hinauf:** Ändert der Kern etwas in `Anschluss.swift`, übersetzt die eine ohne den anderen nicht.

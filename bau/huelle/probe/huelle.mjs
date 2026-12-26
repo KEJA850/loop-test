@@ -21,7 +21,8 @@ export const inUbuntu = (...a) => execFileSync('wsl.exe', wsl(...a), { env: umge
 const VORAB = `window.webkit = { messageHandlers: { kern: { postMessage: t => zurHuelle(t) } } };
 window.fehler = []; addEventListener("error", e => fehler.push(String(e.error?.stack || e.message))); addEventListener("unhandledrejection", e => fehler.push(String(e.reason?.stack || e.reason)));`;
 
-export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {}) {
+// flaeche: Breite und Höhe. schrift: so groß wie am iPhone eingestellt, 17 ist normal. schriftart: statt der Schrift dieses Rechners
+export async function oeffne({ inhalt = '4', chrome, ordner, starte = true, flaeche = [393, 852], schrift, schriftart } = {}) {
   ordner ??= inUbuntu('mktemp', '-d', '/tmp/huelle-XXXXXX').trim();
   const app = { ordner, chrome, seiten: 0, ereignisse: [], her: [], fehler: [], tot: false, seite: null, haengt: false, notseite: false };
   let prozess, offeneFragen = [];
@@ -55,8 +56,9 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {
     await send('Runtime.enable'); await send('Page.enable'); await send('Runtime.addBinding', { name: 'zurHuelle' });
     await send('Page.bringToFront');
     await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-    await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 1, mobile: false });
+    await send('Emulation.setDeviceMetricsOverride', { width: flaeche[0], height: flaeche[1], deviceScaleFactor: 1, mobile: false });
     await send('Page.addScriptToEvaluateOnNewDocument', { source: VORAB });
+    if (schrift || schriftart) await send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver((_, o) => { const h = document.documentElement; if (!h) return; o.disconnect(); h.style.fontSize = "${schrift ?? 17}px"; const s = h.appendChild(document.createElement("style")); s.textContent = ${JSON.stringify(schriftart ? `.telefon{--schrift:${schriftart} !important}` : '')}; }).observe(document, { childList: true })` });
     if (!app.laedtNicht) await send('Page.navigate', { url: chrome.seite });
   };
   const wirfWeg = async () => {

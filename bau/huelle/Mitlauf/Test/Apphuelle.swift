@@ -48,6 +48,7 @@ final class Apphuelle {
     private let teilablauf: Teilablauf
     #if PRUEFBAU
     let pruefschalter: Pruefschalter
+    let prozessbeginn: Double?
     #endif
 
     /// - Parameters:
@@ -74,6 +75,7 @@ final class Apphuelle {
         #if PRUEFBAU
         let pruefschalter = Pruefschalter(uhr: huellenuhr)
         self.pruefschalter = pruefschalter
+        prozessbeginn = huellenuhr.prozessbeginn
         platte = Stoerplatte(platte, pruefschalter.platte)
         let dateibau: any Dateibau = Stoerbau(dateibau, pruefschalter)
         empfang.suche = pruefschalter.suche

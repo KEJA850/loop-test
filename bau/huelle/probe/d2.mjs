@@ -9,8 +9,8 @@ const neue = (a, davor) => a.protokoll().eintraege.length - davor;
 /** Drückt „Ja“, falls die Frage noch dasteht. So wie sie es täte. */
 const macheFertig = async a => {
   await a.steht(20);
-  await warte(600);
-  if ((await a.zeige()).frage) await a.k('ja');
+  const x = await a.schritt('ja?');
+  if (x) throw Error(x);
   await a.sieht('Gespeichert');
 };
 
@@ -31,6 +31,11 @@ await gruppe('Hülle mit echter Seite', {
     const erste = a.her.filter(n => n.protokoll?.eintraege.some(e => e.id === id));
     p('zuerst ohne Zahl', erste[0].protokoll.eintraege.find(e => e.id === id).vergleich === 'rechnet' && erste[0].protokoll.eintraege.find(e => e.id === id).loop === null);
     p('dann mit', erste.at(-1).protokoll.eintraege.find(e => e.id === id).loop?.ie === 4.9, erste.at(-1).protokoll.eintraege.find(e => e.id === id));
+    // Gerundet wird im Kern (Vertrag 4.1), der gespielte Loop liefert krumme Zahlen wie der echte
+    await a.k('fertig');
+    await a.bis('Wirkt noch', () => a.her.at(-1).wirkt);
+    await warte(300);
+    p('„Wirkt noch“ wie in der Vorlage, 0,1 IE und ganze Gramm', /Wirkt noch -?\d+,\d IE, \d+ g /.test(await a.text()), (await a.text()).match(/Wirkt noch.{0,30}/)?.[0]);
     await a.bis('keine Zeit mehr gehalten', async () => (await a.wie()).haelt === 0);
   },
   ...Object.fromEntries([['vor dem Schreiben', 1, 0], ['mitten im Schreiben', 2, 0], ['gleich nach dem Speichern', 3, 0], ['bei Loops Zahl, davor', 1, 1], ['bei Loops Zahl, danach', 3, 1]].map(([wann, zahl, davor]) =>

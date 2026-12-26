@@ -23,7 +23,7 @@ jobs:
   d2:
     name: Kleine App im Simulator
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Select Xcode version
         run: "sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer"
@@ -32,7 +32,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Projektdatei passt zu den Dateien
-        run: python3 "$D2/projekt_machen.py" --nur-sehen
+        run: |
+          python3 "$D2/projekt_machen.py" --nur-sehen
+          python3 "$D2/kleinstes_iphone.py" --probe
       - name: Entscheidungen der Hülle, ohne Simulator
         run: PRUEFBAU=1 swift test --package-path "$D2/.."
       - name: Simulator suchen
@@ -62,14 +64,49 @@ jobs:
         if: (success() || failure()) && steps.bau.outcome == 'success'
         run: |
           set -o pipefail
-          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner -resultBundlePath ergebnis.xcresult test-without-building 2>&1 | tee test.log | grep -E "error:|Test Case|D2-MESSUNG|TEST|Executed"
+          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner -resultBundlePath ergebnis.xcresult -only-testing:LoopTestKleinUITests/D2Tests test-without-building 2>&1 | tee test.log | grep -E "error:|Test Case|D2-MESSUNG|D2-ZEITEN|TEST|Executed"
+      # Zweiter Teil: passt alles auf das kleinste iPhone? Zuerst normale Schrift, dann die groesste aus den Bedienungshilfen
+      - name: Kleinstes iPhone anlegen
+        id: klein
+        if: (success() || failure()) && steps.bau.outcome == 'success'
+        run: |
+          xcrun simctl shutdown "$GERAET" || true
+          klein=$(python3 "$D2/kleinstes_iphone.py" 2> geraet.log) || { cat geraet.log; exit 1; }
+          cat geraet.log
+          echo "KLEIN=$klein" >> "$GITHUB_ENV"
+          xcrun simctl boot "$klein"
+          xcrun simctl bootstatus "$klein"
+      - name: Kleinstes iPhone, normale Schrift
+        if: (success() || failure()) && steps.klein.outcome == 'success'
+        env:
+          # xcodebuild reicht alles nach TEST_RUNNER_ an die Tests weiter
+          TEST_RUNNER_D2_SCHRIFT: 17
+        run: |
+          set -o pipefail
+          xcrun simctl ui "$KLEIN" content_size large
+          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$KLEIN" -derivedDataPath bauordner -resultBundlePath schrift-17.xcresult -only-testing:LoopTestKleinUITests/SchriftTests test-without-building 2>&1 | tee schrift-17.log | grep -E "error:|Test Case|D2-SCHRIFT|TEST|Executed"
+      - name: Kleinstes iPhone, größte Schrift
+        if: (success() || failure()) && steps.klein.outcome == 'success'
+        env:
+          TEST_RUNNER_D2_SCHRIFT: 53
+        run: |
+          set -o pipefail
+          xcrun simctl ui "$KLEIN" content_size accessibility-extra-extra-extra-large
+          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$KLEIN" -derivedDataPath bauordner -resultBundlePath schrift-53.xcresult -only-testing:LoopTestKleinUITests/SchriftTests test-without-building 2>&1 | tee schrift-53.log | grep -E "error:|Test Case|D2-SCHRIFT|TEST|Executed"
       - name: Bilder und Zahlen herausholen
         if: always()
         run: |
-          mkdir -p bilder
-          xcrun xcresulttool export attachments --path ergebnis.xcresult --output-path bilder || echo "Bilder stecken noch in ergebnis.xcresult"
-          grep -h "D2-MESSUNG" test.log | sort -u >> "$GITHUB_STEP_SUMMARY" || true
-          grep -hE "Test Case.*(passed|failed)" test.log >> "$GITHUB_STEP_SUMMARY" || true
+          for teil in ergebnis schrift-17 schrift-53; do
+            mkdir -p "bilder/$teil"
+            xcrun xcresulttool export attachments --path "$teil.xcresult" --output-path "bilder/$teil" || echo "Bilder stecken noch in $teil.xcresult"
+          done
+          {
+            echo '```'
+            grep -hE "^D2-(MESSUNG|ZEITEN)" test.log | sort -u || true
+            grep -h "^D2-SCHRIFT" geraet.log schrift-17.log schrift-53.log || true
+            grep -hE "Test Case.*(passed|failed)" test.log schrift-17.log schrift-53.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Bilder und Protokoll aufheben
         if: always()
         uses: actions/upload-artifact@v6
@@ -80,4 +117,9 @@ jobs:
             bilder
             bau.log
             test.log
+            geraet.log
+            schrift-17.log
+            schrift-53.log
             ergebnis.xcresult
+            schrift-17.xcresult
+            schrift-53.xcresult

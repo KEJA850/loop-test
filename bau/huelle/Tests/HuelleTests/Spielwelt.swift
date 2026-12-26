@@ -6,6 +6,7 @@ import Kern
 @MainActor
 final class SpielUhr: Huellenuhr {
     var sekunden = 1000.0
+    var prozessbeginn: Double? = 999.5
     var wanduhr: Date { Date(timeIntervalSince1970: 1_801_654_893 + sekunden + verstellt) }
     /// Jemand stellt die Uhr am iPhone um. `sekunden` merkt davon nichts.
     var verstellt = 0.0

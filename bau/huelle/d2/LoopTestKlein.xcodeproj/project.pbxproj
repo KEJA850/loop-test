@@ -69,6 +69,10 @@
 			isa = PBXBuildFile;
 			fileRef = B2DD41EEC5ABB48AFF7B7A25;
 		};
+		4DDDD9DF263DB03EFC3366A7 = {
+			isa = PBXBuildFile;
+			fileRef = 47C44AD4BB46AF669AF929BB;
+		};
 		5046586CE04E34263033710F = {
 			isa = PBXBuildFile;
 			fileRef = 886755D2B7D229885DF792EE;
@@ -81,6 +85,14 @@
 			isa = PBXBuildFile;
 			fileRef = 62E42D39890E4D7B40814526;
 		};
+		601E9AFCFC705E3D4584A431 = {
+			isa = PBXBuildFile;
+			fileRef = B808CF1D85B048A4AA5EACA2;
+		};
+		618013847C9FA3F2D2A5CCE1 = {
+			isa = PBXBuildFile;
+			fileRef = 8F1050A6A63B5D00078FA8C3;
+		};
 		6708AB42AF72683866DC5AA1 = {
 			isa = PBXBuildFile;
 			fileRef = 95B2C7459D6081456B914B41;
@@ -92,6 +104,10 @@
 		6D3155FE99C42447A7A0E42A = {
 			isa = PBXBuildFile;
 			fileRef = 02749667A9A035B9038F7717;
+		};
+		74A3D893BC5FD6DC2DF8F881 = {
+			isa = PBXBuildFile;
+			fileRef = E9ED2C71FF7D217C9417789E;
 		};
 		82DAA735EA5064CD767C5937 = {
 			isa = PBXBuildFile;
@@ -108,10 +124,6 @@
 		C35E1744C28AF3363517FFCE = {
 			isa = PBXBuildFile;
 			fileRef = 263CC032086B24C194616E85;
-		};
-		CEC51505FEBFED1EAD3AB8B8 = {
-			isa = PBXBuildFile;
-			fileRef = B1A46A2C49F2114CB05FBF9E;
 		};
 		D3B8B6212DF4338C65C4D6DD = {
 			isa = PBXBuildFile;
@@ -207,6 +219,13 @@
 			path = ../Mitlauf/Test/Bildrechner.swift;
 			sourceTree = SOURCE_ROOT;
 		};
+		47C44AD4BB46AF669AF929BB = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = SchriftTests.swift;
+			path = UITests/SchriftTests.swift;
+			sourceTree = SOURCE_ROOT;
+		};
 		4DEBE7EB07DD2410A8F73504 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -298,6 +317,13 @@
 			path = Gespielt/GespielterLoop.swift;
 			sourceTree = SOURCE_ROOT;
 		};
+		8F1050A6A63B5D00078FA8C3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Drehbuch.swift;
+			path = Gespielt/Drehbuch.swift;
+			sourceTree = SOURCE_ROOT;
+		};
 		95B2C7459D6081456B914B41 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -312,18 +338,18 @@
 			path = ../Mitlauf/Test/Notseitenlauf.swift;
 			sourceTree = SOURCE_ROOT;
 		};
-		B1A46A2C49F2114CB05FBF9E = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			name = Drehbuch.swift;
-			path = App/Drehbuch.swift;
-			sourceTree = SOURCE_ROOT;
-		};
 		B2DD41EEC5ABB48AFF7B7A25 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			name = Nachrichtenkopf.swift;
 			path = ../Mitlauf/Test/Nachrichtenkopf.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		B808CF1D85B048A4AA5EACA2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Simulatorfall.swift;
+			path = UITests/Simulatorfall.swift;
 			sourceTree = SOURCE_ROOT;
 		};
 		B9443F8D571E253DDFE96DE6 = {
@@ -359,6 +385,13 @@
 			lastKnownFileType = sourcecode.swift;
 			name = Appangaben.swift;
 			path = ../Mitlauf/Test/Appangaben.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		E9ED2C71FF7D217C9417789E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Startzeiten.swift;
+			path = ../Mitlauf/Test/Startzeiten.swift;
 			sourceTree = SOURCE_ROOT;
 		};
 		F2634FEEF57446819D66FBB9 = {
@@ -428,6 +461,7 @@
 				F33B26C7AAEC91FA4C6C54A8,
 				828D031EDEBBA12BBF881B92,
 				57F7B9F7B057DF9359A2CDCF,
+				E9ED2C71FF7D217C9417789E,
 				886755D2B7D229885DF792EE,
 				B9443F8D571E253DDFE96DE6,
 				52853DB8F14E711A9AD34FED,
@@ -440,6 +474,8 @@
 			isa = PBXGroup;
 			children = (
 				02594EF2C198EDB01AC3D3A5,
+				47C44AD4BB46AF669AF929BB,
+				B808CF1D85B048A4AA5EACA2,
 			);
 			name = UITests;
 			sourceTree = "<group>";
@@ -467,10 +503,10 @@
 		A973FC1359DB21FD3A24C437 = {
 			isa = PBXGroup;
 			children = (
-				B1A46A2C49F2114CB05FBF9E,
 				5B02F16573CA112D65250C5F,
 				38D6795CB281F3A4DD19F4C0,
 				70384394114D0BAD2CBE5CB3,
+				8F1050A6A63B5D00078FA8C3,
 				7BD3AE154C7940076A173CD3,
 				8A59CC7B8159877233C79667,
 			);
@@ -574,6 +610,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				391685729A9B05EB107FC849,
+				4DDDD9DF263DB03EFC3366A7,
+				601E9AFCFC705E3D4584A431,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -598,14 +636,15 @@
 				398FE1833A69D0C10C7FD2F1,
 				33A558BB248930E5D1741551,
 				39A2585CEE918F93BBE70654,
+				74A3D893BC5FD6DC2DF8F881,
 				5046586CE04E34263033710F,
 				AACB660EE5E0FA953E8F03D5,
 				D3B8B6212DF4338C65C4D6DD,
 				695ED4DE484F5B375DE8669E,
-				CEC51505FEBFED1EAD3AB8B8,
 				1E725BE39A46954DAFD7366E,
 				277F84EFD177A143E3322FC4,
 				091A41A601130F986F4CDC46,
+				618013847C9FA3F2D2A5CCE1,
 				269B24CDBC942F9898E874B0,
 				3042F5C96D82B878A2BF6BC4,
 			);
