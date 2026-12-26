@@ -98,7 +98,16 @@ class Vorbild(m.Kern):
     def stand(self, anlass, antwort=None, ereignis=None):
         """Legt der Kern beim Laden die Eingabe weg, schreibt er dabei. Das Modell nennt in dieser Antwort noch die alte Standnummer."""
         n = super().stand(anlass, antwort, ereignis)
-        return n if self.unlesbar else {**n, "stand": self.p["stand"]}
+        if self.unlesbar:
+            return n
+        n = {**n, "stand": self.p["stand"]}
+        if not self.p["einrichtung"]:
+            # Entscheidung 39: „Bitte Daten senden“ rechnet der Kern selbst, drei Tage nach dem letzten Senden, vorher drei Tage nach Testbeginn. Im Modell kommt es noch von außen
+            seit = (self._gesendet()["zuletzt"] or {}).get("um") or self.p["test_beginn"]
+            gilt = {l for l in n["lagen"] if l != "senden"} | ({"senden"} if self.u.jetzt - m.ms(seit) >= 3 * 24 * 60 * MIN else set())
+            n["lagen"] = [l for l in [*self.LAGEN, "lernt"] if l in gilt]
+            n["hinweis"] = next((l for l in self.LAGEN if l in gilt), None)
+        return n
 
     def _sicherung(self):
         s = super()._sicherung()

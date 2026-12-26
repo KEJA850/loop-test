@@ -50,8 +50,10 @@ struct NeuSeitdem: Equatable, Sendable {
 
 /// Was in der Datei an Kevin stuende, ohne Sensorwerte und Durchgaenge, dazu die Notizen.
 ///
-/// Daran sieht der Kern, ob sich seit dem Senden etwas geaendert hat. Bis die Datendatei gebaut ist (Teil 3),
-/// sind es die Felder des Protokolls ohne alles, was nie hineinkommt (bruecke.md 2.6).
+/// Daran sieht der Kern, ob sich seit dem Senden etwas geaendert hat. Es sind die Felder des Protokolls ohne alles, was
+/// nie in die Datei kommt (bruecke.md 2.6), auch bei der Pumpe: In der Datei steht dort das ausgerechnete Ende. Loest eine
+/// neue Umstellung die alte ab, zaehlten sonst zwei Eintraege als neu, obwohl sie nur einen gemacht hat.
+/// `datendatei.py` prueft: Ist das hier gleich, ist auch die Datei gleich. Es geht also nie eine Aenderung verloren.
 struct Sendestand: Equatable, Sendable {
     let inhalt: [String: JSONWert]
     let abdruck: String

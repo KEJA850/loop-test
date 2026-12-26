@@ -89,6 +89,15 @@ final class KernAblaufTests: XCTestCase {
         XCTAssertEqual(welt.loop.verlauf, ["werte", "abgleich", "abgleich"])
     }
 
+    func testAuchEinAuftragHoltDenStartNach() throws {
+        let welt = try Spielwelt(lage: "normal")
+        welt.platte.gesperrt = ["protokoll.json"]
+        welt.neuerKern()
+        welt.platte.gesperrt = []
+        try tu(welt, "besonderer_tag", #"{"datum":"2027-02-02","besonders":true}"#)
+        XCTAssertEqual(welt.loop.verlauf.prefix(2), ["werte", "abgleich"])
+    }
+
     func testJederAnlassHoltDenStartNach() throws {
         let anlaesse: [(String, (Kern) -> Void)] = [
             ("rueckkehr", { $0.kehreZurueck() }), ("minute", { $0.neueMinute() }), ("zucker", { $0.melde(.zucker) }), ("mitternacht", { $0.melde(.mitternacht) }),
@@ -166,6 +175,11 @@ final class KernAblaufTests: XCTestCase {
         XCTAssertNotEqual(danach.first?["wirkt"], .null, "der Abgleich ist schon versucht")
         let gespeichert = try XCTUnwrap(eintrag(welt, id).loop)
         XCTAssertEqual(gespeichert.ieGenau, 3.4137)
+        // Alles, womit Loop gerechnet hat. Ohne die Messzeit rechnet der PC anders nach als Loop.
+        XCTAssertEqual(gespeichert.zuckerZeit, gespeichert.berechnet)
+        XCTAssertEqual(gespeichert.zucker, 122)
+        XCTAssertEqual(gespeichert.insulinAktiv, 1.3)
+        XCTAssertEqual(gespeichert.essenAktiv, 18)
         XCTAssertNil(gespeichert.nullGrund)
         XCTAssertTrue(try XCTUnwrap(welt.loop.abgleiche.last).dosen.contains { $0.kennung.contains(id.uuidString) })
         XCTAssertEqual(welt.loop.verlauf, ["werte", "abgleich", "rechnung 1", "abgleich"])
@@ -191,11 +205,12 @@ final class KernAblaufTests: XCTestCase {
     func testKeineZahlMitGrund() throws {
         let welt = try Spielwelt(lage: "normal")
         let (id, _) = try mahlzeit(welt)
-        welt.loop.antworte(.keine(grund: .alt, fehler: String(repeating: "x", count: 300)))
+        welt.loop.antworte(.keine(grund: .alt, fehler: "a" + String(repeating: "x", count: 300)))
         welt.ruhe()
         XCTAssertEqual(try eintrag(welt, id).vergleich, .keiner)
         XCTAssertEqual(try eintrag(welt, id).ohneVergleich, .alt)
         XCTAssertEqual(try eintrag(welt, id).loopFehler?.count, 200)
+        XCTAssertEqual(try eintrag(welt, id).loopFehler?.first, "a", "der Anfang sagt am meisten")
         // Mit einer kaputten Zahl waere das ganze Protokoll nicht mehr zu schreiben.
         for kaputt in [Double.nan, .infinity, -1, 31] {
             let welt = try Spielwelt(lage: "normal")
@@ -729,7 +744,7 @@ final class KernAblaufTests: XCTestCase {
             post = try laden(welt) { $0["teile"] = .liste([haupt, teil("pumpe", neueKennung(), schonDa)]) }
             XCTAssertEqual(post["sicherung.inhalt"], .null)
             XCTAssertEqual(post["sicherung.erledigt"], .liste([]))
-            XCTAssertEqual(post["hinweis"], .null)
+            XCTAssertEqual(post["hinweis"], .text("senden"), "kein Satz ueber etwas Verlorenes")
         }
         // Ein neues Lieblingsessen steht nicht im Protokoll, zaehlt aber genauso.
         let essen = neueKennung()
@@ -768,7 +783,7 @@ final class KernAblaufTests: XCTestCase {
             let welt = try Spielwelt(lage: "normal")
             let post = try laden(welt) { $0["bezug"] = ziel }
             XCTAssertEqual(post["sicherung.inhalt"] == .null, erwartet != "offen", "\(ziel.festerText)")
-            XCTAssertEqual(post["hinweis"], erwartet == "satz" ? .text("aenderung_fehlt") : .null, "\(ziel.festerText)")
+            XCTAssertEqual(post["hinweis"], .text(erwartet == "satz" ? "aenderung_fehlt" : "senden"), "\(ziel.festerText)")
             XCTAssertEqual(welt.platte.dateien["sicherung.json"] == nil, erwartet == "satz", "\(ziel.festerText)")
         }
         // Geloescht oder vorzeitig beendet heisst: Die Aenderung daran war schon gespeichert.
@@ -785,7 +800,7 @@ final class KernAblaufTests: XCTestCase {
                 $0["blatt"] = .text("zeit")
             }
             XCTAssertEqual(post["sicherung.inhalt"], .null, name)
-            XCTAssertEqual(post["hinweis"], .null, name)
+            XCTAssertEqual(post["hinweis"], .text("senden"), name)
         }
         // Sah sie die beendete Umstellung nur an, steht sie nach dem Neuladen wieder da (Entscheidung 29).
         // Nur in der Uhrzeitwahl heisst das Ende: Es war schon gespeichert.
@@ -797,7 +812,7 @@ final class KernAblaufTests: XCTestCase {
                 eingabe["blatt"] = .text(blatt)
             }
             XCTAssertEqual(post["sicherung.inhalt"] != .null, offen, blatt)
-            XCTAssertEqual(post["hinweis"], .null, blatt)
+            XCTAssertEqual(post["hinweis"], .text("senden"), blatt)
         }
         // Geloescht ist geloescht, egal welches Blatt.
         try tu(beendet, "pumpe_loeschen", #"{"id":"\#(pumpe)"}"#)
@@ -942,7 +957,8 @@ final class KernAblaufTests: XCTestCase {
         // Danach geht alles weiter, auch die Reihe.
         welt.platte.beiSchritt = nil
         welt.platte.gesperrt = []
-        XCTAssertEqual(try welt.tu { $0.neueMinute() }.last?["zustand"], .text("bereit"))
+        // Jeder Auftrag reicht dafuer, auch einer, der nichts bucht.
+        XCTAssertEqual(try tu(welt, "stand_holen", #"{"warum":"alt"}"#).last?["zustand"], .text("bereit"))
         XCTAssertEqual(welt.loop.wartendeAbgleiche, 1)
         XCTAssertEqual(try welt.protokoll.tage.map(\.datum.text), ["2027-02-02"], "geschrieben war es doch")
     }
@@ -1001,6 +1017,11 @@ final class KernAblaufTests: XCTestCase {
         try tu(welt, "aussehen_setzen", #"{"modus":"dunkel"}"#)
         try tu(welt, "aussehen_setzen", #"{"aussen":false}"#)
         XCTAssertEqual(kasten.alles, ["zitrone auto true", "zitrone dunkel true", "zitrone dunkel false"])
+        // Noch einmal dasselbe schreibt nichts, und einen frueheren Stand hebt niemand auf.
+        let schreibend = welt.platte.schreibende
+        try tu(welt, "aussehen_setzen", #"{"aussen":false}"#)
+        XCTAssertEqual(welt.platte.schreibende, schreibend)
+        XCTAssertEqual(welt.platte.dateien.keys.filter { $0.hasPrefix("eigenes") }, ["eigenes.json"])
         welt.neuerKern()
         welt.ruhe()
         XCTAssertEqual(welt.kern.aussehen?.aussen, false)
@@ -1012,6 +1033,27 @@ final class KernAblaufTests: XCTestCase {
         welt.platte.gesperrt = []
         try welt.tu { $0.neueMinute() }
         XCTAssertEqual(welt.kern.aussehen?.aussen, false)
+    }
+
+    func testJedesAussehenLaesstSichWaehlen() throws {
+        let welt = try Spielwelt(lage: "normal")
+        for design in ["zitrone", "tagebuch", "kontrast", "klar"] {
+            XCTAssertEqual(try tu(welt, "aussehen_setzen", #"{"design":"\#(design)"}"#).last?["eigenes.aussehen.design"], .text(design))
+        }
+        for modus in ["hell", "dunkel", "auto"] {
+            XCTAssertEqual(try tu(welt, "aussehen_setzen", #"{"modus":"\#(modus)"}"#).last?["eigenes.aussehen.modus"], .text(modus))
+        }
+    }
+
+    /// Sonst bekommt „sichern“ keine Antwort. Geht es nicht, muss die Seite es wissen.
+    func testSichernOhneProtokollWirdAbgelehnt() throws {
+        let welt = try Spielwelt(lage: "normal")
+        welt.platte.gesperrt = ["protokoll.json"]
+        welt.neuerKern()
+        _ = try welt.huelle.hole()
+        let post = try welt.schicke(auftragOhneProtokoll(welt, "sichern", #"{"folge":900,"inhalt":null}"#))
+        XCTAssertEqual(post.first?["antwort.grund"], .text("falsche_phase"))
+        XCTAssertNil(welt.platte.dateien["sicherung.json"])
     }
 
     func testEigenesNichtGespeichert() throws {

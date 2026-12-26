@@ -249,6 +249,7 @@ final class HandlungTests: XCTestCase {
         try pruefe(.passtNicht, "beim_oeffnen", name, aendern(#"{"dosis":5}"#, staende: 1), p)
         try pruefe(.passtNicht, "neu.gegen_unterzucker", name, aendern(#"{"gegen_unterzucker":true}"#), p)
         try pruefe(.passtNicht, "neu.gramm", name, aendern(#"{"art":"korrektur","gramm":30}"#), p)
+        try pruefe(.passtNicht, "neu.gramm", name, aendern(#"{"art":"korrektur","tempo":"normal","gramm":30}"#), p)
         try pruefe(.passtNicht, "neu.tempo", name, aendern(#"{"art":"korrektur","tempo":"normal"}"#), p)
         try pruefe(.passtNicht, "neu.essen_abstand", name, aendern(#"{"art":"nur_essen","essen_abstand":5}"#), p)
         try pruefe(.passtNicht, "neu.dosis", name, aendern(#"{"art":"nur_essen","dosis":5}"#), p)
@@ -376,6 +377,7 @@ final class HandlungTests: XCTestCase {
         XCTAssertEqual(try danach(um("12:00:00.000"), 6, lage(um("12:00:05.000")))?.abgebrochen?.text, um("12:00:05.000"), "nie in der Zukunft")
         try pruefe(.grenze, "menge", name, abbrechen(um("11:00:00.000"), 6.05), p)
         try pruefe(.grenze, "menge", name, abbrechen(um("12:00:00.000"), 6.05), p)
+        try pruefe(.reihenfolge, "abgebrochen", name, abbrechen(um("12:01:00.000"), 6.05), p)
         try pruefe(.passtNicht, "beim_oeffnen", name, abbrechen(um("11:00:00.000"), 4, staende: 1), p)
         try pruefe(.passtNicht, "id", name, abbrechen(um("11:00:00.000"), 4), try mitVergleich())
         try pruefe(.zukunft, "abgebrochen", name, abbrechen(um("12:43:00.000"), 6), p)
@@ -477,6 +479,10 @@ final class HandlungTests: XCTestCase {
         let pause = try XCTUnwrap(neu("pumpe_anlegen", anlegen(2, "pausiert", um("11:00:00.000")), p).pumpe.last)
         XCTAssertNil(pause.ende)
         XCTAssertNil(pause.geplant)
+        // Zwei in derselben Minute: Es zaehlen die Sekunden der neueren, sonst loeste die dritte sie nicht ab.
+        var zwei = try neu("pumpe_anlegen", anlegen(3, "pausiert", um("11:00:10.000")), try protokoll())
+        zwei = try neu("pumpe_anlegen", anlegen(4, "weniger", um("11:00:40.000"), dauer: 1, prozent: 50), zwei)
+        XCTAssertEqual(try neu("pumpe_anlegen", anlegen(5, "pausiert", um("11:00:00.000")), zwei).pumpe.last?.beginn.text, um("11:00:40.000"))
         try pruefe(.feld, "rate", "pumpe_anlegen", anlegen(2, "mehr", um("11:00:00.000"), dauer: 1), p)
         try pruefe(.feld, "rate", "pumpe_anlegen", anlegen(2, "mehr", um("11:00:00.000"), dauer: 1, rate: 1, prozent: 10), p)
         try pruefe(.zuAlt, "beginn", "pumpe_anlegen", anlegen(2, "pausiert", "2027-02-02T00:41:33.411+01:00"), try protokoll())
@@ -737,6 +743,10 @@ final class HandlungTests: XCTestCase {
         XCTAssertFalse(try neu(gestern, abstand: 74))
         XCTAssertFalse(try neu(gestern, abstand: 46))
         XCTAssertFalse(try neu("2027-02-02T12:41:33.413+01:00", abstand: 75))
+        // Es zaehlt, wie die Pumpe jetzt geht, nicht wie am Anfang.
+        p.pumpenuhr.append(Pumpenuhrstand(abstand: 60, ab: p.geschrieben, eingabe: p.geschrieben, nur: false))
+        XCTAssertFalse(try neu(gestern, abstand: 75))
+        p.pumpenuhr.removeLast()
         XCTAssertFalse(try neu(gestern, abstand: 75, vomHinweis: false))
         XCTAssertFalse(try neu(gestern, abstand: 75, nachgefragt: true))
         p.merker.uhrAntwort = nil

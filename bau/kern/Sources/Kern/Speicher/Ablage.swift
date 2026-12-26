@@ -235,21 +235,15 @@ public struct Ablage<Inhalt: Speicherbar>: Sendable {
 
     // MARK: Schreiben
 
-    /// Gibt der Hauptdatei einen neuen Namen, auch wenn sie lesbar ist. Danach gibt es keine. `false`: ging nicht.
-    public mutating func legeBeiseite(jetzt: Zeitpunkt) -> Bool {
-        guard case .bereit(let bekannt) = zustand else {
-            return false
-        }
-        guard bekannt != nil else {
-            return true
+    /// Gibt der Hauptdatei einen neuen Namen, auch wenn sie lesbar ist. Danach gibt es keine. Geht es nicht, bleibt sie, wo sie ist.
+    public mutating func legeBeiseite(jetzt: Zeitpunkt) {
+        guard case .bereit(.some) = zustand else {
+            return
         }
         do throws(Plattenfehler) {
             _ = try legeBeiseite(0, jetzt: jetzt)
-        } catch {
-            return false
-        }
-        zustand = .bereit(nil)
-        return true
+            zustand = .bereit(nil)
+        } catch {}
     }
 
     /// Schreibt den neuen Stand in einem Zug. Nur bei `gespeichert` darf „Notiert“ dastehen.

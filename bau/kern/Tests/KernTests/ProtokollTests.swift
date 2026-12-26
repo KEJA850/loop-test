@@ -173,7 +173,7 @@ final class ProtokollTests: XCTestCase {
             ("Notiz wie Eintrag", { $0.notizen = [Beispiel.notiz(1, zeit: jetzt, eingabe: jetzt)] }),
             ("Tag doppelt", { $0.tage += $0.tage }),
             ("Auftrag doppelt", {
-                let auftrag = GebuchterAuftrag(nummer: Beispiel.kennung(9), abdruck: "0", auftrag: "x", id: nil, um: jetzt)
+                let auftrag = GebuchterAuftrag(nummer: Beispiel.kennung(9), abdruck: "0000000000000000", auftrag: "besonderer_tag", id: nil, um: jetzt)
                 $0.gebucht = [auftrag, auftrag]
             }),
         ]

@@ -50,6 +50,17 @@ final class EchtePlatteTests: XCTestCase {
         XCTAssertEqual(platte.lies("c"), .inhalt(Data("neu".utf8)))
     }
 
+    func testEntfernen() throws {
+        let platte = EchtePlatte(ordner: ordner)
+        try platte.legeOrdnerAn()
+        try platte.schreibe(Data("x".utf8), in: "a.json")
+        try platte.entferne("a.json")
+        XCTAssertEqual(platte.lies("a.json"), .fehlt)
+        XCTAssertNoThrow(try platte.entferne("a.json"), "schon weg ist auch weg")
+        try FileManager.default.createDirectory(at: ordner.appendingPathComponent("unterordner"), withIntermediateDirectories: true)
+        XCTAssertThrowsError(try platte.entferne("unterordner"))
+    }
+
     func testGrosseDateiKommtGanzAn() throws {
         let platte = try platte()
         var wuerfel = Wuerfel(3)

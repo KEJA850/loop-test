@@ -42,8 +42,27 @@ final class WeckerTests: XCTestCase {
         reihe.stelleAn(.rechnung(Beispiel.kennung(2)))
         XCTAssertEqual(reihe.beginne(jetzt: .minuten(0)), .rechnung(Beispiel.kennung(1), nummer: 1))
         XCTAssertEqual(reihe.naechsteFrist, .tausendstel(10_000), "die erste rechnet, die zweite wartet bis 30 Sekunden")
+        // Wer wartet, darf das 30 Sekunden lang.
+        XCTAssertEqual(reihe.abgelaufene(jetzt: .tausendstel(10_000)).map(\.nummer), [])
+        XCTAssertEqual(reihe.abgelaufene(jetzt: .tausendstel(10_001)).map(\.nummer), [1])
+        XCTAssertEqual(reihe.abgelaufene(jetzt: .tausendstel(30_000)).map(\.nummer), [1])
+        XCTAssertEqual(reihe.abgelaufene(jetzt: .tausendstel(30_001)).map(\.nummer), [1, 2])
         reihe.rechnungVorbei(Beispiel.kennung(1), jetzt: .tausendstel(2_000))
         XCTAssertEqual(reihe.naechsteFrist, .tausendstel(7_000), "die Zahl wartet 5 Sekunden auf den Abgleich")
+    }
+
+    /// Ist die Rechnung vorbei, gehoert die Dosis in Loops Speicher. Was davor gelesen wurde, gilt nicht mehr.
+    func testNachDerRechnungBrauchtEsEinenAbgleich() {
+        var reihe = Rechenreihe()
+        reihe.stelleAn(.abgleich)
+        guard case .abgleich(let lauf)? = reihe.beginne(jetzt: .null) else {
+            return XCTFail("nichts begonnen")
+        }
+        _ = reihe.abgleichFertig(lauf: lauf, gelungen: true)
+        XCTAssertTrue(reihe.istAbgeglichen)
+        reihe.merke(Beispiel.kennung(1), jetzt: .null)
+        reihe.rechnungVorbei(Beispiel.kennung(1), jetzt: .null)
+        XCTAssertFalse(reihe.istAbgeglichen)
     }
 
     /// Nach Loops Antwort laeuft keine Rechnung mehr. Kommt dieselbe Antwort noch einmal, gehoert sie nicht zum naechsten Abgleich.

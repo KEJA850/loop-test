@@ -386,7 +386,7 @@ public final class Buchhalter: @unchecked Sendable {
         guard speichere(neu, lage) else {
             return
         }
-        _ = sicherungen.legeBeiseite(jetzt: lage.jetzt)
+        sicherungen.legeBeiseite(jetzt: lage.jetzt)
     }
 
     /// Haette die Datei gegolten? Laesst sich nicht einmal ihre Folge lesen, zaehlt sie als die juengere.

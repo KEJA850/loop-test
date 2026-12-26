@@ -59,6 +59,10 @@ final class StandTests: XCTestCase {
             .felder(["art": .text(art), "wert": wert, "zeit": um])
         }
         XCTAssertEqual(try feld(.alt(letzter: messwert(.zahl(100)))), erwartet("alt", letzter: letzter("wert", .zahl(100))))
+        // Die Raender des Messbereichs sind noch gemessen, daneben steht keine Zahl.
+        for (zahl, art) in [(40, "wert"), (400, "wert"), (39, "tief"), (401, "hoch")] {
+            XCTAssertEqual(try feld(.alt(letzter: messwert(.zahl(zahl)))), erwartet("alt", letzter: letzter(art, art == "wert" ? .zahl(Double(zahl)) : .null)))
+        }
         XCTAssertEqual(try feld(.alt(letzter: messwert(.tief))), erwartet("alt", letzter: letzter("tief", .null)))
         XCTAssertEqual(try feld(.alt(letzter: messwert(.hoch))), erwartet("alt", letzter: letzter("hoch", .null)))
         XCTAssertEqual(try feld(.waermt(letzter: messwert(.zahl(100)))), erwartet("waermt", letzter: letzter("wert", .zahl(100))))
@@ -116,9 +120,11 @@ final class StandTests: XCTestCase {
 
     func testLagenUndHinweis() throws {
         let alle = Huellenlage.allCases
-        XCTAssertEqual(try stand(bau())["lagen"], .liste([]))
-        XCTAssertEqual(try stand(bau())["hinweis"], .null)
         var p = try protokoll()
+        // Nach drei Tagen ohne Senden stuende noch etwas anderes da, siehe unten.
+        p.testBeginn = try zeit("2027-02-01T12:41:33.412+01:00")
+        XCTAssertEqual(try stand(bau(), p)["lagen"], .liste([]))
+        XCTAssertEqual(try stand(bau(), p)["hinweis"], .null)
         p.merker.aenderungFehlt = try zeitUm("12:00:00.000")
         p.merker.uhrAntwort?.iphoneAbstand = 0
         p.testBeginn = try zeit("2027-02-02T12:41:33.413+01:00")
@@ -127,14 +133,15 @@ final class StandTests: XCTestCase {
             $0.uhrFalsch = true
         }, p)
         XCTAssertEqual(post["lagen"]?.alsListe.compactMap(\.alsText), [
-            "bluetooth_aus", "bluetooth_verboten", "uhr_falsch", "aenderung_fehlt", "uhr_neu", "laeuft_bald_ab", "zucker_steigt", "senden",
+            "bluetooth_aus", "bluetooth_verboten", "uhr_falsch", "aenderung_fehlt", "uhr_neu", "laeuft_bald_ab", "zucker_steigt",
             "update", "mitteilungen_aus", "lernt",
         ])
         XCTAssertEqual(post["hinweis"], .text("bluetooth_aus"))
         p.testBeginn = try zeit("2027-02-02T12:41:33.412+01:00")
         p.merker.uhrAntwort?.iphoneAbstand = 60
         XCTAssertEqual(try stand(bau(), p)["lagen"], .liste([.text("aenderung_fehlt")]), "genau 24 Stunden: Loop hat gelernt")
-        XCTAssertEqual(try stand(bau { $0.lagen = [.mitteilungenAus, .update] })["hinweis"], .text("update"))
+        p.merker.aenderungFehlt = nil
+        XCTAssertEqual(try stand(bau { $0.lagen = [.mitteilungenAus, .update] }, p)["hinweis"], .text("update"))
         XCTAssertEqual(try stand(bau { $0.uhrFalsch = true })["hinweis"], .text("uhr_falsch"))
     }
 
@@ -155,6 +162,9 @@ final class StandTests: XCTestCase {
         XCTAssertEqual(try lagen("2027-01-31T12:41:33.413+01:00", p), .liste([]))
         p.testBeginn = try zeit("2026-12-01T12:00:00.000+01:00")
         XCTAssertEqual(try lagen("2027-02-03T12:00:00.000+01:00", p), .liste([]), "nach dem Senden ist es weg")
+        // Was eine Antwort braucht, steht darueber, was stehen bleibt, darunter.
+        let alle = try stand(bau { $0.lagen = [.mitteilungenAus, .update, .zuckerSteigt] }, p)
+        XCTAssertEqual(alle["lagen"], .liste(["zucker_steigt", "senden", "update", "mitteilungen_aus"].map(JSONWert.text)))
         // Was die Huelle dazu sagt, zaehlt nicht mehr.
         p.testBeginn = try zeit("2027-02-01T12:00:00.000+01:00")
         XCTAssertEqual(try stand(bau { $0.lagen = [.senden] }, p)["lagen"], .liste([]))
@@ -326,6 +336,13 @@ final class StandTests: XCTestCase {
         XCTAssertFalse(umwelt.uhrFalsch)
         XCTAssertEqual(umwelt.zucker, .alt(letzter: nil))
         XCTAssertEqual(umwelt.zuckerwerte, 0)
+    }
+
+    func testWieLangeWirkungGilt() {
+        let jetzt = Date(timeIntervalSince1970: 1_800_000_000)
+        for (sekunden, frisch) in [(-60.0, true), (-60.001, false), (120, true), (120.001, false), (0, true)] {
+            XCTAssertEqual(Spielloop.wirkung(um: jetzt - sekunden).istFrisch(jetzt), frisch, "\(sekunden)")
+        }
     }
 
     func testLaufzeitLaeuftGleichmaessig() {

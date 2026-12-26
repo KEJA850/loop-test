@@ -30,7 +30,7 @@ import sys
 import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-BAU = "/root/kern-bau/absichtlich"
+BAU = os.environ.get("ABSICHTLICH_BAU", "/root/kern-bau/absichtlich")
 STAND = "/root/kern-bau/absichtlich-offen.json"
 MITSCHRIFT = "/root/kern-bau/absichtlich-mitschrift.jsonl"
 ARBEITER = 4
@@ -39,7 +39,8 @@ ZEITGRENZE = 45      # für die Tests, die zu einer Datei gehören. Für alle zu
 # Diese Tests kommen zuerst, dann ist nach Sekunden klar, ob es einer merkt. Bleiben sie grün, laufen alle.
 ZUERST = [
     ("Regeln/Loopsoll", "LoopsollTests"), ("Regeln/Tagesplan", "LoopsollTests"), ("Regeln/Umstellungen", "LoopsollTests,HandlungTests"), ("Regeln/", "HandlungTests"),
-    ("Kern/Rechenreihe", "KernAblaufTests"), ("Kern/Zonen", "StandTests"), ("Kern/Nachricht", "StandTests"), ("Kern/Standbau", "StandTests"), ("Kern/Gesendet", "StandTests"), ("Kern/", "KernAblaufTests"),
+    ("Kern/Rechenreihe", "WeckerTests,KernAblaufTests"), ("Kern/Zonen", "StandTests"), ("Kern/Nachricht", "StandTests"), ("Kern/Standbau", "StandTests"), ("Kern/Gesendet", "StandTests"), ("Kern/", "KernAblaufTests"),
+    ("Daten/", "DatendateiTests"), ("Grundlage/Zeit/", "ZeitpunktTests,TagTests,ZeitzonenlisteTests"), ("Grundlage/", "EchtePlatteTests,ZeilendateiTests"),
     ("Vertrag/", "VertragTests,FormatTests"), ("Zeit/", "ZeitpunktTests,TagTests,ZeitzonenlisteTests"), ("Speicher/", "AblageTests,FormatTests,EchtePlatteTests,ZeilendateiTests"),
     ("Auftraege/Waechter", "WaechterTests"), ("Auftraege/Buchhalter", "EingabeTests"), ("Auftraege/OffeneEingabe", "KernAblaufTests"), ("Auftraege/", "AuftragTests,HandlungTests"), ("Protokoll/", "ProtokollTests"),
 ]
@@ -128,6 +129,21 @@ GLEICH = [
     ("Zonen.swift", "timeIntervalSince1970 * 1000)", "zahl", "Nur wo die Suche beginnt. Ein paar Tage weiter gibt es dieselbe eine Umstellung."),
     ("EintragAuftraege.swift", "als: stand.dosis ?? 0)", "zahl", "Ohne Dosis gibt es nur „Nur Essen“, und dort kommt die Zeile nicht dran."),
     ("Vertrag.swift", "werte.sorted(by: { $0.key < $1.key })", "vergleich", "Zwei Felder heißen nie gleich."),
+    ("Kern.swift", "if let sendestand, sendestand.stand == p.stand", "zeile", "Nur gemerkt, damit es schneller geht."),
+    ("Kern/Kern.swift", "=return gesendet", "zeile", "Nur gemerkt, damit es schneller geht."),
+    ("Ablage.swift", "gelesene = Array((gelesene + [daten])", None, "Nur gemerkt, was schon geprüft ist, damit es schneller geht."),
+    ("Rechenreihe.swift", "letzterLauf = 0", None, "Es muss nur jedes Mal eine andere Nummer sein."),
+    ("EintragAuftraege.swift", "alt.essenAbstand ?? 0", "zahl", "Eine Mahlzeit hat immer eine Zeit fürs Essen, das prüft schon der Vertrag."),
+    ("Buchhalter.swift", 'eingabe.teile.first(where: { $0.teil == "haupt" })', ".last", "Jeden Teil gibt es in einem Blatt höchstens einmal."),
+    ("Vertrag.swift", "alle.first { $0.grund == .grenze }", ".last", "Dieselbe Stelle und derselbe Grund sind gleich, egal welcher davon."),
+    ("WennDa.swift", "try OderNull(wrappedValue: wrappedValue ?? nil)", "zeile", "Swift verlangt die Funktion, ruft aber immer die genauere darunter auf."),
+    ("Protokoll.swift", "guard !zeitzonen.staende.isEmpty", "zeile", "Eine leere Liste lässt schon der Vertrag nicht durch."),
+    ("Datendatei.swift", "$0.offset) < (", "vergleich", "Zwei Plätze in der Liste sind nie gleich."),
+    ("Notizendatei.swift", "$0.offset) > (", "vergleich", "Zwei Plätze in der Liste sind nie gleich."),
+    ("Durchgangszeile.swift", "mitNullen(tag.jahr, stellen: 4)", "stellen: 3", "Ein Jahr hat hier immer vier Stellen."),
+    ("EintragAuftraege.swift", "als: dosis ?? 0)", "zahl", "Ohne Dosis gibt es nur „Nur Essen“, und dort lässt der Vertrag nichts Verzögertes zu."),
+    ("Umschlag.swift", "format == Inhalt.format ? daten : nil", None, "Nur welcher Text verglichen wird. Mit beiden kommt dasselbe heraus, mit dem gelesenen schneller."),
+    ("Rechenreihe.swift", "rechnungen.map { ($0.key, $0.value.nummer) }", "vergleich", "Das liest nur anschluss.py. Die Reihenfolge ist dort egal."),
     ("Kern.swift", "schloss.lock()", "zeile", "Schützt vor gleichzeitigem Zugriff. Das lässt sich nicht verlässlich herbeiführen."),
     ("Kern.swift", "schloss.unlock()", "zeile", "Schützt vor gleichzeitigem Zugriff. Das lässt sich nicht verlässlich herbeiführen."),
     ("Tagesplan.swift", "zeile.zahlen.first", ".last", "Nur Pläne mit einer Zahl je Zeile kommen hierher."),
@@ -326,6 +342,12 @@ def vorbereiten():
     if os.path.isdir(beispiele):
         shutil.rmtree(os.path.join(BAU, "beispiele"), ignore_errors=True)
         shutil.copytree(beispiele, os.path.join(BAU, "beispiele"))
+    # Hier liegt alles in einem Modul, auch die Grundlage
+    for d in os.listdir(os.path.join(grund, "Tests", "KernTests")):
+        pfad = os.path.join(grund, "Tests", "KernTests", d)
+        if d.endswith(".swift"):
+            inhalt = open(pfad, encoding="utf-8").read()
+            open(pfad, "w", encoding="utf-8").write(inhalt.replace("@testable import Grundlage\n", ""))
     anzahl = hauptdatei(grund)
     code, text = kern_bauen(grund)
     if code:
@@ -478,6 +500,8 @@ def main():
     a.add_argument("--minuten", type=float, default=0)
     a.add_argument("--zusammen", action="store_true")
     a.add_argument("--entschuldigt", action="store_true")
+    a.add_argument("--liste", default="", help="Ausgaben früherer Läufe: nur, was dort einmal unbemerkt blieb")
+    a.add_argument("--seit", default="", help="Kopie eines früheren Stands: nur Zeilen, die es dort noch nicht gab")
     a = a.parse_args()
     if a.entschuldigt:
         return entschuldigte()
@@ -496,6 +520,16 @@ def main():
                 quelle = open(os.path.join(w, d), encoding="utf-8").read()
                 alle += list(fehler_in(name, quelle)) + list(mehrzeilige_guards(name, quelle))
     alle = [f for f in alle if f["alt"] != f["neu"]][::a.stichprobe]
+    if a.liste:
+        einmal = {(os.path.basename(d), alt, neu) for pfad in a.liste.split(",") for d, alt, neu in re.findall(r"UNBEMERKT (\S+?):\d+ \[\w+\]\n {6}(.*)\n {6}(.*)", open(pfad, encoding="utf-8").read())}
+        alle = [f for f in alle if (os.path.basename(f["datei"]), f["alt"].strip(), f["neu"].strip()) in einmal]
+    if a.seit:
+        frueher = {}
+        for w, _, ds in os.walk(a.seit):
+            for d in ds:
+                if d.endswith(".swift"):
+                    frueher[d] = {z.strip().replace("public ", "") for z in open(os.path.join(w, d), encoding="utf-8")}
+        alle = [f for f in alle if f["alt"].strip().replace("public ", "") not in frueher.get(os.path.basename(f["datei"]), set())]
     nr, von = (int(x) for x in a.teil.split("/"))
     alle = alle[nr - 1::von]
     fertig = bekannte()
