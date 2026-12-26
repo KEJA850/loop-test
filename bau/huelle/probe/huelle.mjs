@@ -122,14 +122,14 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true, flae
   app.beimStart = async was => { await app.sage('beimStart', was); await app.wie(); };
 
   // ---------- Tippen ----------
-  app.schritt = async (art, tu, w, sekunden = 15) => {
-    const was = JSON.stringify({ art, tu, w });
+  app.schritt = async (art, tu, w, sekunden = 15, mehr = {}) => {
+    const was = JSON.stringify({ art, tu, w, ...mehr });
     let a = 'keine Seite';
     for (const bis = Date.now() + sekunden * 1000; Date.now() < bis; await warte(60)) {
       const s = app.seite;
       if (!s || !await s.js('typeof S === "object" && !!S && typeof vomKern === "function"').catch(() => false)) continue;
       a = await s.js(`(function (was) { ${DREHBUCH} })(${JSON.stringify(was)})`).catch(e => String(e));
-      if (a !== 'noch nicht') return a;
+      if (!a.startsWith('noch nicht')) return a;
     }
     throw Error(`Ging nicht: ${art} ${tu ?? ''} ${w ?? ''} (${a}) | ${await app.zeige().then(z => `Blatt ${z.blatt}, Frage ${z.frage}`).catch(() => 'keine Seite')}`);
   };

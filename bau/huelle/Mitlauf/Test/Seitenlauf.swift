@@ -341,8 +341,9 @@ final class Seitenlauf {
         if messung.bisLaden == nil {
             messung.bisLaden = uhr.sekunden - messung.gebaut
         }
-        if ladenummer == nummer, zustand == .wartetAufBild {
-            // Sie passte nicht, oder sie ging verloren. Die Zeit bis zum Bild laeuft weiter.
+        if ladenummer == nummer, zustand == .wartetAufAntwort || zustand == .wartetAufBild {
+            // Dieselbe Seite fragt nach: alle 15 Sekunden, bis eine Antwort kommt (Entscheidung 27), oder weil die nicht passte.
+            // Die Zeit laeuft weiter. Sonst kaeme bei einem stummen Kern nie die Notseite.
             return
         }
         ladenummer = nummer

@@ -1,5 +1,5 @@
 // Ein Schritt in der Seite wie von Hand, für Lauf D2 und für probe/. Angaben: was (JSON), siehe Gespielt/Drehbuch.swift
-// Gibt zurück: "" (getan), "noch nicht" (später noch einmal) oder ein JSON (Zustand, Messung)
+// Gibt zurück: "" (getan), "noch nicht …" (später noch einmal) oder ein JSON (Zustand, Messung)
 const schritt = JSON.parse(was);
 const T = document.getElementById("telefon");
 const text = () => T.innerText.replace(/\s+/g, " ").trim();
@@ -88,10 +88,29 @@ const vermesse = name => {
     if (g) { T.style.cssText = vorher; if (neueGroesse()) neuVermessen(); }
     return { breite: wo[0], hoehe: wo[1], geraet: !g, anzahl: m.length, maengel: m.slice(0, 8) };
   });
-  return JSON.stringify({ name, schrift: parseFloat(getComputedStyle(document.documentElement).fontSize), messungen });
+  return JSON.stringify({ name, titel: vorne().titel, schrift: parseFloat(getComputedStyle(document.documentElement).fontSize), messungen });
 };
 // Was sich noch bewegt, ist noch nicht da, wo es hingehört
 const bewegtSich = () => T.getAnimations({ subtree: true }).some(a => a.playState === "running" && a.effect.getComputedTiming().endTime !== Infinity);
+// Welcher Bildschirm ist vorne: Rückfrage, Blatt oder einer der vier mit Reiter
+const glatt = t => (t ?? "").replace(/\u00ad/g, "").replace(/\s+/g, " ").trim();
+const vorne = () => {
+  const oben = T.querySelector(".frage") ?? T.querySelector(".blatt"), reiter = T.querySelector('.tabs [aria-current="page"]');
+  return { titel: glatt((oben ?? T).querySelector("h3")?.textContent), reiter: oben ? null : glatt(reiter?.textContent), inhalt: glatt((oben ?? T).innerText) };
+};
+// Steht wirklich dieser Bildschirm da, fertig? "" heißt ja. Ohne Titel gilt es nie
+const steht = (titel, inhalt) => {
+  const v = vorne();
+  if (!bereit() || bewegtSich()) return "noch nicht fertig";
+  if (!titel || v.titel !== titel || v.reiter !== null && v.reiter !== titel) return `noch nicht, vorne steht „${v.titel}“${v.reiter === null ? "" : `, Reiter „${v.reiter}“`}`;
+  return inhalt && !v.inhalt.includes(inhalt) ? `noch nicht, es fehlt „${inhalt}“` : "";
+};
+// Ein kleiner Streifen am linken Rand mit einer Zahl: blau, vier Felder (pink 1, grün 0), blau. Ist er auf dem Foto, ist es so neu wie die Seite (UITests/Marke.swift)
+const setzeMarke = zahl => {
+  const farben = ["#00f", ...[8, 4, 2, 1].map(b => zahl & b ? "#f0f" : "#0f0"), "#00f"];
+  const marke = document.getElementById("d2-marke") ?? document.body.appendChild(Object.assign(document.createElement("i"), { id: "d2-marke" }));
+  marke.style.cssText = `position:fixed;left:0;top:40%;width:4px;height:24px;z-index:2147483647;pointer-events:none;background:linear-gradient(${farben.map((f, i) => `${f} ${i * 4}px ${i * 4 + 4}px`).join()})`;
+};
 switch (schritt.art) {
   case "tippe": return tippe(schritt.tu, schritt.w);
   // Steht eine Frage da? Das weiß nur die Seite, geraten wird es nie
@@ -106,7 +125,18 @@ switch (schritt.art) {
   }
   case "text": return text().includes(schritt.w) ? "" : "noch nicht";
   case "ohne": return bereit() && !text().includes(schritt.w) ? "" : "noch nicht";
-  case "messen": return !bereit() || bewegtSich() ? "noch nicht" : vermesse(schritt.w);
+  // Erst nachsehen, dann messen. Was hier zuletzt stand, muss auch beim Foto noch dastehen
+  case "steht": case "messen": {
+    const nein = steht(schritt.titel, schritt.inhalt);
+    if (nein) return nein;
+    window.d2Steht = [schritt.titel, schritt.inhalt];
+    return schritt.art === "steht" ? "" : vermesse(schritt.w);
+  }
+  case "marke": {
+    const nein = steht(...window.d2Steht ?? []);
+    if (!nein) setzeMarke(+schritt.w);
+    return nein;
+  }
   case "zeige": return JSON.stringify({ text: text().slice(0, 1500), blatt: S.blatt, frage: S.frage?.titel ?? null, hoehe: innerHeight, gerollt: scrollY });
   default: return "unbekannt: " + schritt.art;
 }

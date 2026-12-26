@@ -23,6 +23,8 @@ let package = Package(
         .target(name: "Gespielt", dependencies: ["Huelle", "Kern"], path: "d2/Gespielt", swiftSettings: schalter),
         // Die echte Huelle mit dem echten Kern hinter einer Seite in Chrome, siehe probe/LIESMICH.md.
         .executableTarget(name: "huellenprobe", dependencies: ["Huelle", "Gespielt", "Kern"], path: "probe/Sources", swiftSettings: schalter),
-        .testTarget(name: "HuelleTests", dependencies: ["Huelle", "Gespielt", "Kern"], path: "Tests/HuelleTests", swiftSettings: schalter),
+        // Das Lesen der Marke auf den Fotos aus dem Simulator.
+        .target(name: "Marke", path: "d2/UITests", exclude: ["Bildrand.swift", "D2Tests.swift", "SchriftTests.swift", "Simulatorfall.swift"], sources: ["Marke.swift"], swiftSettings: schalter),
+        .testTarget(name: "HuelleTests", dependencies: ["Huelle", "Gespielt", "Kern", "Marke"], path: "Tests/HuelleTests", swiftSettings: schalter),
     ]
 )

@@ -22,7 +22,9 @@ protocol Drehbuchbuehne: AnyObject {
 /// - `schreibe:feld=…`
 /// - `ja?`: tippt „Ja“, falls eine Frage dasteht
 /// - `seite:2`: warten, bis die zweite Seite steht
-/// - `messen:Name`: Passt alles hin, ist alles erreichbar? Das Ergebnis steht in `messungen`
+/// - `steht:Titel|Text`: warten, bis dieser Bildschirm vorne ist. Hat er einen Reiter, muss auch der stimmen. Der Text darf fehlen
+/// - `messen:Name|Titel|Text`: dasselbe, danach: Passt alles hin, ist alles erreichbar? Das Ergebnis steht in `messungen`
+/// - `marke:1`: Steht er noch da, kommt eine Marke an den Rand. Auf dem naechsten Foto muss sie zu sehen sein
 /// - `warte:Sekunden`, `ende`, `wegwerfen`, `stumm`
 ///
 /// Gewartet wird nie nach Gefuehl. Ob eine Frage dasteht, sagt die Seite selbst, und die Zeit bis sie steht, zaehlt fuer sich:
@@ -134,8 +136,13 @@ final class Drehbuch {
             felder = ["art": "text", "w": text]
         } else if let text = angabe(schritt, "ohne:") {
             felder = ["art": "ohne", "w": text]
-        } else if let name = angabe(schritt, "messen:") {
-            felder = ["art": "messen", "w": name]
+        } else if let zahl = angabe(schritt, "marke:") {
+            felder = ["art": "marke", "w": zahl]
+        } else if let was = angabe(schritt, "messen:") ?? angabe(schritt, "steht:").map({ "|" + $0 }) {
+            let teile = was.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            felder = ["art": schritt.hasPrefix("messen:") ? "messen" : "steht", "w": teile[0]]
+            felder["titel"] = teile.count > 1 ? teile[1] : nil
+            felder["inhalt"] = teile.count > 2 ? teile[2] : nil
         } else if schritt == "ja?" {
             felder = ["art": "ja?"]
         } else {

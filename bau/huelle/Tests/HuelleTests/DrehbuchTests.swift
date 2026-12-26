@@ -1,5 +1,6 @@
 import Foundation
 @testable import Gespielt
+@testable import Marke
 import Testing
 @testable import Huelle
 
@@ -107,7 +108,44 @@ struct DrehbuchTests {
         #expect(Drehbuch.angaben("fragen") == #"{"art":"tippe","tu":"fragen"}"#)
         #expect(Drehbuch.angaben("schreibe:notiztext=a=b") == #"{"art":"schreibe","tu":"notiztext","w":"a=b"}"#)
         #expect(Drehbuch.angaben("ohne:schon da?") == #"{"art":"ohne","w":"schon da?"}"#)
-        #expect(Drehbuch.angaben("messen:Deine Werte") == #"{"art":"messen","w":"Deine Werte"}"#)
+        #expect(Drehbuch.angaben("messen:Leer|Eintragen") == #"{"art":"messen","titel":"Eintragen","w":"Leer"}"#)
+        #expect(Drehbuch.angaben("messen:A|Vergleich|Loops Vorschlag") == #"{"art":"messen","inhalt":"Loops Vorschlag","titel":"Vergleich","w":"A"}"#)
+        #expect(Drehbuch.angaben("steht:Heute") == #"{"art":"steht","titel":"Heute","w":""}"#)
+        #expect(Drehbuch.angaben("steht:Vergleich|4,0 IE") == #"{"art":"steht","inhalt":"4,0 IE","titel":"Vergleich","w":""}"#)
+        #expect(Drehbuch.angaben("marke:3") == #"{"art":"marke","w":"3"}"#)
+    }
+}
+
+struct MarkeTests {
+    private static let grau: Marke.Farbe = (237, 241, 244)
+    private static let blau: Marke.Farbe = (0, 0, 255), eins: Marke.Farbe = (255, 0, 255), null: Marke.Farbe = (0, 255, 0)
+
+    private func rand(_ felder: [Marke.Farbe], davor: Int = 200) -> [Marke.Farbe] {
+        Array(repeating: Self.grau, count: davor) + felder.flatMap { Array(repeating: $0, count: 4) } + Array(repeating: Self.grau, count: 300)
+    }
+
+    @Test func liestJedeZahl() {
+        for zahl in 0..<16 {
+            let felder = [Self.blau] + [8, 4, 2, 1].map { zahl & $0 == 0 ? Self.null : Self.eins } + [Self.blau]
+            #expect(Marke.lies(rand(felder)) == zahl)
+            #expect(Marke.lies(rand(felder, davor: 0)) == zahl)
+        }
+    }
+
+    /// So kommen die Farben an, wenn das Foto den groesseren Farbraum des iPhones hat.
+    @Test func liestAuchDieFarbenDesIphones() {
+        let blau: Marke.Farbe = (0, 0, 245), eins: Marke.Farbe = (234, 51, 247), null: Marke.Farbe = (117, 251, 76)
+        #expect(Marke.lies(rand([blau, null, eins, null, eins, blau])) == 5)
+    }
+
+    @Test func ohneGanzeMarkeKeineZahl() {
+        #expect(Marke.lies([]) == nil)
+        #expect(Marke.lies(rand([])) == nil)
+        #expect(Marke.lies(rand([Self.blau, Self.eins, Self.eins])) == nil)
+        #expect(Marke.lies(rand([Self.blau, Self.eins, Self.grau, Self.null, Self.eins, Self.blau])) == nil)
+        #expect(Marke.lies(rand([Self.blau, Self.eins, Self.null, Self.eins, Self.null])) == nil, "das Ende fehlt")
+        // Ein blauer Knopf bis an den Rand
+        #expect(Marke.lies(rand(Array(repeating: (28, 93, 192), count: 14))) == nil)
     }
 }
 

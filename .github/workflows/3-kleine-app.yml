@@ -35,6 +35,7 @@ jobs:
         run: |
           python3 "$D2/projekt_machen.py" --nur-sehen
           python3 "$D2/kleinstes_iphone.py" --probe
+          python3 "$D2/nochmal.py" --probe
       - name: Entscheidungen der Hülle, ohne Simulator
         run: PRUEFBAU=1 swift test --package-path "$D2/.."
       - name: Simulator suchen
@@ -62,9 +63,7 @@ jobs:
           xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner build-for-testing 2>&1 | tee bau.log | grep -E "error:|warning:|BUILD|TEST BUILD" || { tail -80 bau.log; exit 1; }
       - name: Tests im Simulator
         if: (success() || failure()) && steps.bau.outcome == 'success'
-        run: |
-          set -o pipefail
-          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner -resultBundlePath ergebnis.xcresult -only-testing:LoopTestKleinUITests/D2Tests test-without-building 2>&1 | tee test.log | grep -E "error:|Test Case|D2-MESSUNG|D2-ZEITEN|TEST|Executed"
+        run: bash "$D2/teste.sh" test "$GERAET" D2Tests
       # Zweiter Teil: passt alles auf das kleinste iPhone? Zuerst normale Schrift, dann die groesste aus den Bedienungshilfen
       - name: Kleinstes iPhone anlegen
         id: klein
@@ -82,29 +81,29 @@ jobs:
           # xcodebuild reicht alles nach TEST_RUNNER_ an die Tests weiter
           TEST_RUNNER_D2_SCHRIFT: 17
         run: |
-          set -o pipefail
           xcrun simctl ui "$KLEIN" content_size large
-          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$KLEIN" -derivedDataPath bauordner -resultBundlePath schrift-17.xcresult -only-testing:LoopTestKleinUITests/SchriftTests test-without-building 2>&1 | tee schrift-17.log | grep -E "error:|Test Case|D2-SCHRIFT|TEST|Executed"
+          bash "$D2/teste.sh" schrift-17 "$KLEIN" SchriftTests
       - name: Kleinstes iPhone, größte Schrift
         if: (success() || failure()) && steps.klein.outcome == 'success'
         env:
           TEST_RUNNER_D2_SCHRIFT: 53
         run: |
-          set -o pipefail
           xcrun simctl ui "$KLEIN" content_size accessibility-extra-extra-extra-large
-          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$KLEIN" -derivedDataPath bauordner -resultBundlePath schrift-53.xcresult -only-testing:LoopTestKleinUITests/SchriftTests test-without-building 2>&1 | tee schrift-53.log | grep -E "error:|Test Case|D2-SCHRIFT|TEST|Executed"
+          bash "$D2/teste.sh" schrift-53 "$KLEIN" SchriftTests
       - name: Bilder und Zahlen herausholen
         if: always()
         run: |
-          for teil in ergebnis schrift-17 schrift-53; do
+          for teil in test schrift-17 schrift-53 test-nochmal schrift-17-nochmal schrift-53-nochmal; do
+            [ -e "$teil.xcresult" ] || continue
             mkdir -p "bilder/$teil"
             xcrun xcresulttool export attachments --path "$teil.xcresult" --output-path "bilder/$teil" || echo "Bilder stecken noch in $teil.xcresult"
           done
           {
             echo '```'
-            grep -hE "^D2-(MESSUNG|ZEITEN)" test.log | sort -u || true
-            grep -h "^D2-SCHRIFT" geraet.log schrift-17.log schrift-53.log || true
-            grep -hE "Test Case.*(passed|failed)" test.log schrift-17.log schrift-53.log || true
+            grep -h "^D2-WIEDERHOLT" *-nochmal.txt || true
+            grep -hE "^D2-(MESSUNG|ZEITEN)" test*.log | sort -u || true
+            grep -h "^D2-SCHRIFT" geraet.log schrift-*.log || true
+            grep -hE "Test Case.*(passed|failed)" test*.log schrift-*.log || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Bilder und Protokoll aufheben
@@ -116,10 +115,9 @@ jobs:
           path: |
             bilder
             bau.log
-            test.log
             geraet.log
-            schrift-17.log
-            schrift-53.log
-            ergebnis.xcresult
-            schrift-17.xcresult
-            schrift-53.xcresult
+            test*.log
+            schrift-*.log
+            *-nochmal.txt
+            test*.xcresult
+            schrift-*.xcresult

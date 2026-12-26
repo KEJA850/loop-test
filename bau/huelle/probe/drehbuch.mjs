@@ -23,7 +23,7 @@ for (const zeile of (swift + tests('SchriftTests.swift')).split('\n')) {
   const text = rechne(m[2]);
   const inhalt = m[1] ?? '4';
   for (const ansicht of text.includes('\\(ansicht)') ? ['heute', 'verlauf', 'daten', 'einstellungen'] : ['']) {
-    const buch = text.replace('\\(ansicht)', ansicht);
+    const buch = text.replace('\\(ansicht)', ansicht).replace('\\(titel)', ansicht.charAt(0).toUpperCase() + ansicht.slice(1));
     faelle[`${test}${ansicht && ' ' + ansicht}: ${buch.length > 70 ? '…' + buch.slice(-70) : buch}`] = async ({ oeffne }) => {
       const a = await oeffne({ inhalt });
       // Ohne „neu“ läuft es nach einer beendeten Buchung weiter. Hier zuerst eine Dosis mit offener Frage
@@ -39,7 +39,7 @@ function spieleBild(neu, buch, schrift) {
     const a = await oeffne({ inhalt: neu ?? 'leer', flaeche: [375, 667], schrift, schriftart: process.env.SCHRIFTART });
     if (davor) { for (const s of davor.split(';')) if (!s.startsWith('messen:')) await schritt(a, s); await warte(600); await a.neustart(); await a.steht(20); }
     a.messungen = [];
-    for (const s of buch.split(';')) await schritt(a, s);
+    for (const s of (buch + ';marke:1').split(';')) await schritt(a, s);
     p('so oft gemessen wie verlangt', a.messungen.length === buch.split('messen:').length - 1, a.messungen.length);
     for (const m of a.messungen) {
       p(`${m.name}: Schrift ${schrift}`, m.schrift === schrift, m.schrift);
@@ -48,8 +48,18 @@ function spieleBild(neu, buch, schrift) {
     }
   };
 }
+// Der linke Rand des Fotos, gelesen wie in d2/UITests/Marke.swift
+async function liesMarke(a) {
+  const h = await a.seite.js('innerHeight'), r = await a.seite.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 4, height: h, scale: 1 } });
+  const punkte = await a.seite.js(`await (async () => { const b = new Image(); b.src = "data:image/png;base64,${r.result.data}"; await b.decode(); const c = document.createElement("canvas"); c.width = 4; c.height = ${h}; const f = c.getContext("2d"); f.drawImage(b, 0, 0); return [...f.getImageData(1, 0, 1, ${h}).data]; })()`);
+  const art = Array.from({ length: h }, (_, i) => { const [r, g, b] = punkte.slice(i * 4, i * 4 + 3); return r > g + 80 && b > g + 80 ? '1' : g > r + 80 && g > b + 80 ? '0' : b > r + 80 && b > g + 80 ? 'b' : ' '; }).join('');
+  const m = art.match(/b{4}((?:0000|1111){4})b{4}/);
+  return m ? parseInt(m[1].replace(/(.)\1{3}/g, '$1'), 2) : null;
+}
 async function schritt(a, s) {
-  if (s.startsWith('messen:')) { a.messungen.push(JSON.parse(await a.schritt('messen', null, s.slice(7)))); return; }
+  if (s.startsWith('messen:')) { const [w, titel, inhalt] = s.slice(7).split('|'); a.messungen.push(JSON.parse(await a.schritt('messen', null, w, 15, { titel, inhalt }))); return; }
+  if (s.startsWith('steht:')) { const [titel, inhalt] = s.slice(6).split('|'); await a.schritt('steht', null, '', 15, { titel, inhalt }); return; }
+  if (s.startsWith('marke:')) { await a.schritt('marke', null, s.slice(6)); await a.bis('Marke auf dem Foto', async () => await liesMarke(a) === +s.slice(6)); return; }
   if (s.startsWith('warte:')) return warte(Math.min(+s.slice(6), 1.5) * 1000);
   if (s === 'ende') return;      // das prüft d2.mjs
   if (s === 'stumm') { await a.sage('stumm'); await a.sage('hinten'); await warte(300); await a.sage('vorne'); return; }
@@ -61,5 +71,28 @@ async function schritt(a, s) {
   const [tu, ...w] = s.split('=');
   await a.k(tu, w.length ? w.join('=') : undefined);
 }
+// Die Messung selbst: Sie misst nie den falschen Bildschirm, auch nicht den Zwischenstand
+const kommtNie = async f => { try { return await f(); } catch (e) { return String(e).match(/noch nicht[^)|]*/)?.[0].trim() ?? String(e); } };
+faelle['Messung nur auf dem richtigen Bildschirm, Schrift'] = async ({ oeffne, p }) => {
+  const a = await oeffne({ flaeche: [375, 667] }), miss = (titel, inhalt) => kommtNie(() => a.schritt('messen', null, 'x', 1, { titel, inhalt }));
+  p('kein Foto mit Marke, bevor etwas dastand', /^noch nicht/.test(await kommtNie(() => a.schritt('marke', null, '1', 1))) && await liesMarke(a) === null);
+  const falsch = await miss('Verlauf');
+  p('auf „Heute“ misst sie „Verlauf“ nicht', falsch === 'noch nicht, vorne steht „Heute“, Reiter „Heute“', falsch);
+  const ohne = await miss();
+  p('ohne Titel misst sie nie', /^noch nicht, vorne/.test(ohne), ohne);
+  p('„Heute“ schon', JSON.parse(await miss('Heute')).titel === 'Heute');
+  await a.seite.js('document.querySelector(".tabs [aria-current]").removeAttribute("aria-current"); document.querySelector(".tabs [data-w=daten]").setAttribute("aria-current", "page")');
+  const schief = await miss('Heute');
+  p('der Reiter muss zum Titel passen', schief === 'noch nicht, vorne steht „Heute“, Reiter „Daten“', schief);
+  await a.k('tab', 'verlauf');
+  const weg = await kommtNie(() => a.schritt('marke', null, '1', 1));
+  p('steht beim Foto etwas anderes da als bei der Messung, gibt es keine Marke', /^noch nicht, vorne steht „Verlauf“/.test(weg) && await liesMarke(a) === null, weg);
+  await a.k('tab', 'heute');
+  await a.dosis(); await a.k('fragen');
+  p('hinter der Rückfrage zählt „Eintragen“ nicht', /^noch nicht, vorne steht „4,0 IE schon abgegeben\?“/.test(await miss('Eintragen')));
+  await a.k('ja');
+  const vergleich = JSON.parse(await a.schritt('messen', null, 'x', 15, { titel: 'Vergleich', inhalt: 'Loops Vorschlag' }));
+  p('der Vergleich erst, wenn Loop gerechnet hat', vergleich.titel === 'Vergleich' && !/Loop rechnet noch/.test(await a.text()));
+};
 console.log(`${Object.keys(faelle).length} Drehbücher aus D2Tests.swift und SchriftTests.swift`);
 await gruppe('Drehbücher', faelle);

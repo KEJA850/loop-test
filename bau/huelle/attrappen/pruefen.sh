@@ -31,4 +31,9 @@ if ls quelle/huelle/d2/App/*.swift >/dev/null 2>&1; then
   pruefe -module-name LoopTestKlein -D TESTFASSUNG -D PRUEFBAU "${sauber[@]}" "${app[@]}" Bildrechner.swift && echo "Kleines Mac-Projekt: uebersetzt"
 fi
 baue XCTest -swift-version 5 quelle/huelle/attrappen/XCTest.swift
-pruefe -module-name LoopTestKleinUITests quelle/huelle/d2/UITests/*.swift && echo "Simulator-Tests: uebersetzt"
+# Auch hier: Apples CoreGraphics gibt es nicht, darum nur die Schreibweise.
+swiftc -frontend -parse quelle/huelle/d2/UITests/Bildrand.swift
+echo 'import XCTest
+@MainActor enum Bildrand { static func lies(_ foto: XCUIScreenshot) -> [Marke.Farbe] { [] } }' > Bildrand.swift
+uitests=(); for d in quelle/huelle/d2/UITests/*.swift; do [ "$(basename "$d")" = Bildrand.swift ] || uitests+=("$d"); done
+pruefe -module-name LoopTestKleinUITests "${uitests[@]}" Bildrand.swift && echo "Simulator-Tests: uebersetzt"

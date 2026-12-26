@@ -95,8 +95,20 @@ class Simulatorfall: XCTestCase {
         wo.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 20)
     }
 
-    func bild(_ name: String) {
-        let anhang = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    /// - Parameter marke: die Zahl aus `marke:` im Drehbuch. Ein voller Rechner malt spaeter, als die Seite umbaut: Im Lauf
+    ///   51912280125 zeigten vier Bilder noch den Bildschirm davor. Fotografiert wird darum, bis die Marke darauf ist.
+    func bild(_ name: String, marke: Int? = nil) {
+        var foto = XCUIScreen.main.screenshot()
+        let ende = Date().addingTimeInterval(60)
+        while let marke, Marke.lies(Bildrand.lies(foto)) != marke {
+            guard Date() < ende else {
+                XCTFail("Das Bild „\(name)“ zeigt auch nach 60 Sekunden nicht, was in der Seite steht")
+                break
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            foto = XCUIScreen.main.screenshot()
+        }
+        let anhang = XCTAttachment(screenshot: foto)
         anhang.name = "bild-" + name
         anhang.lifetime = .keepAlways
         add(anhang)

@@ -105,6 +105,10 @@
 			isa = PBXBuildFile;
 			fileRef = 02749667A9A035B9038F7717;
 		};
+		749BB2C5D7C0F34DCE3FF614 = {
+			isa = PBXBuildFile;
+			fileRef = 92DEDB02CCE3A20EB415427B;
+		};
 		74A3D893BC5FD6DC2DF8F881 = {
 			isa = PBXBuildFile;
 			fileRef = E9ED2C71FF7D217C9417789E;
@@ -128,6 +132,10 @@
 		D3B8B6212DF4338C65C4D6DD = {
 			isa = PBXBuildFile;
 			fileRef = 52853DB8F14E711A9AD34FED;
+		};
+		DA47B70B50126F576F003049 = {
+			isa = PBXBuildFile;
+			fileRef = E514A4E4F70AA7982A4BE977;
 		};
 		DFA38C14219FBAA26A848D77 = {
 			isa = PBXBuildFile;
@@ -324,6 +332,13 @@
 			path = Gespielt/Drehbuch.swift;
 			sourceTree = SOURCE_ROOT;
 		};
+		92DEDB02CCE3A20EB415427B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Bildrand.swift;
+			path = UITests/Bildrand.swift;
+			sourceTree = SOURCE_ROOT;
+		};
 		95B2C7459D6081456B914B41 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -385,6 +400,13 @@
 			lastKnownFileType = sourcecode.swift;
 			name = Appangaben.swift;
 			path = ../Mitlauf/Test/Appangaben.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		E514A4E4F70AA7982A4BE977 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Marke.swift;
+			path = UITests/Marke.swift;
 			sourceTree = SOURCE_ROOT;
 		};
 		E9ED2C71FF7D217C9417789E = {
@@ -473,7 +495,9 @@
 		24A7924CF7FF30BC0E00AA27 = {
 			isa = PBXGroup;
 			children = (
+				92DEDB02CCE3A20EB415427B,
 				02594EF2C198EDB01AC3D3A5,
+				E514A4E4F70AA7982A4BE977,
 				47C44AD4BB46AF669AF929BB,
 				B808CF1D85B048A4AA5EACA2,
 			);
@@ -609,7 +633,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				749BB2C5D7C0F34DCE3FF614,
 				391685729A9B05EB107FC849,
+				DA47B70B50126F576F003049,
 				4DDDD9DF263DB03EFC3366A7,
 				601E9AFCFC705E3D4584A431,
 			);

@@ -14,7 +14,7 @@ ZIEL = Path("/root/huelle-absicht")
 L, H, T, Q, F, N, U, A, P, E, D, G, W = (n + ".swift" for n in (
     "Seitenlauf", "Hintergrundzeit", "Teilablauf", "Seitenquelle", "Fotoablage", "Notseitenlauf", "Huellenuhr", "Apphuelle", "Pruefschalter", "Pruefseite",
     "TestDatei", "Tagesdateien", "Appangaben"))
-S, DR = "Startzeiten.swift", "../../d2/Gespielt/Drehbuch.swift"
+S, DR, MA = "Startzeiten.swift", "../../d2/Gespielt/Drehbuch.swift", "../../d2/UITests/Marke.swift"
 
 FEHLER = [
     # Name, Datei, alt, neu
@@ -114,6 +114,11 @@ FEHLER = [
     ("Drehbuch zaehlt das Laden als Warten", DR, "&aufDieSeiteGewartet, Self.geduldMitDerSeite", "&gewartet, Self.geduld"),
     ("unlesbare Rohdatei fehlt ohne ein Wort", T, "                fehlen.append(\"\\(name): \\(fehler.art == .gesperrt", "                _ = (\"\\(name): \\(fehler.art == .gesperrt"),
     ("unlesbare Rohdatei geht als leere mit", T, "            switch platte.lies(name) {", "            switch platte.lies(name) == .fehlt ? Lesung.fehlt : .inhalt((try? Data(contentsOf: ordner.appendingPathComponent(name))) ?? Data()) {"),
+    ("Foto mit halber Marke zaehlt", MA, "sechs[5] == \"b\", ", ""),
+    ("Marke nur mit den Farben des Rechners", MA, "if gruen > rot + klar, gruen > blau + klar {", "if gruen > 200, rot < 80, blau < 60 {"),
+    ("Drehbuch verlangt den Titel nicht", DR, "felder[\"titel\"] = teile.count > 1 ? teile[1] : nil", "felder[\"titel\"] = nil"),
+    ("jedes Nachfragen verlaengert die Zeit fuer den Kern", L, "if ladenummer == nummer, zustand == .wartetAufAntwort || zustand == .wartetAufBild {", "if ladenummer == nummer, zustand == .wartetAufBild {"),
+    ("Nachfragen verlaengert die Zeit bis zum Bild", L, "if ladenummer == nummer, zustand == .wartetAufAntwort || zustand == .wartetAufBild {", "if ladenummer == nummer, zustand == .wartetAufAntwort {"),
     ("Messung geht verloren", DR, "                self.messungen.append(antwort)\n", ""),
     ("Drehbuch wartet nicht auf die neue Seite", DR, "buehne.gebauteSeiten >= verlangt ?? 0", "true"),
     ("Wahl beim Start wirkt immer wieder", E, "            zettel.setze(0, name)\n            return zahl", "            return zahl"),

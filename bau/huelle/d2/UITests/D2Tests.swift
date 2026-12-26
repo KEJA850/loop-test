@@ -32,13 +32,13 @@ final class D2Tests: Simulatorfall {
     }
 
     func test02DosisBuchen() throws {
-        starte(neu: "4", drehbuch: Self.buchung + ";ja;text:Gespeichert")
+        starte(neu: "4", drehbuch: Self.buchung + ";ja;text:Gespeichert;steht:Vergleich|Loops Vorschlag;marke:1")
         try bisFertig()
         let stand = try bis("Loops Zahl") { $0.letzterVergleich == "da" }
         pruefeEinmal(stand)
         XCTAssertEqual(stand.letzteDosis, 4)
         XCTAssertEqual(stand.rechnungen, 1)
-        bild("vergleich")
+        bild("vergleich", marke: 1)
     }
 
     // MARK: Beenden mitten in der Buchung
@@ -175,17 +175,17 @@ final class D2Tests: Simulatorfall {
     }
 
     func test13BildVonJedemHauptbildschirm() throws {
-        for ansicht in ["heute", "verlauf", "daten", "einstellungen"] {
-            starte(neu: "4", drehbuch: "tab=\(ansicht);warte:1")
+        for (ansicht, titel) in [("heute", "Heute"), ("verlauf", "Verlauf"), ("daten", "Daten"), ("einstellungen", "Einstellungen")] {
+            starte(neu: "4", drehbuch: "tab=\(ansicht);steht:\(titel);marke:1")
             try bisFertig()
-            bild(ansicht)
+            bild(ansicht, marke: 1)
         }
-        starte(neu: "4", drehbuch: Self.eingabe + ";warte:1")
+        starte(neu: "4", drehbuch: Self.eingabe + ";steht:Eintragen;marke:1")
         try bisFertig()
-        bild("eintragen")
-        starte(neu: "leer", drehbuch: "text:Willkommen;warte:1")
+        bild("eintragen", marke: 1)
+        starte(neu: "leer", drehbuch: "steht:Willkommen;marke:1")
         try bisFertig()
-        bild("willkommen")
+        bild("willkommen", marke: 1)
     }
 
     /// Mit echten Tipps statt dem Drehbuch. Steht hinten, weil es an WebKits Bedienungshilfen haengt.

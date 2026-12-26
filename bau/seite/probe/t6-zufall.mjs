@@ -30,7 +30,8 @@ while (gemacht < +schritte && !funde.length) {
     else if (r < .16) {
       // Neu laden: Ist etwas offen, muss derselbe Bildschirm wiederkommen
       // Ausgenommen: eine schon beendete Umstellung nur ansehen. Der Kern hält das für ein gespeichertes „Läuft wieder“ und zeigt „Heute“ (Vertrag 6.3 Nr. 5). Entschieden am 26.12.2026 (Nr. 29): Der Kern aus Swift macht es schon richtig, das Modell noch nicht
-      const offen = await a.js(`!!umschlag(S)&&!SENDET${SWIFT ? '' : '&&!(S.blatt==="eintrag"&&eintrag(S.id)?.endeEingabe!=null)'}`), vorher = await a.js('(()=>{const s=S.meldung;S.meldung="";const t=telefon(S);S.meldung=s;return ohneMerker(t).replace(/data-w="\\d+"/g,"")})()');
+      // Ausgenommen auch: beim ersten Start ließ sich nur der Schritt oder das Insulin nicht speichern. Das steht im Protokoll, nach dem Laden gilt wieder das Gespeicherte (nach.js, AKTION_ZU)
+      const offen = await a.js(`!!umschlag(S)&&!SENDET&&!(S.nochmal&&/^\\{"(schritt|insulin)":[^,]*\\}$/.test(JSON.stringify(umschlag(S)?.frage?.tun?.inhalt??null)))${SWIFT ? '' : '&&!(S.blatt==="eintrag"&&eintrag(S.id)?.endeEingabe!=null)'}`), vorher = await a.js('(()=>{const s=S.meldung;S.meldung="";const t=telefon(S);S.meldung=s;return ohneMerker(t).replace(/data-w="\\d+"/g,"")})()');
       spur.push('NEU'); zaehl('neu geladen');
       await a.lade(); await a.js(wieNeu);
       const nachher = await a.js('(()=>{S.meldung="";return ohneMerker(telefon(S)).replace(/data-w="\\d+"/g,"")})()');

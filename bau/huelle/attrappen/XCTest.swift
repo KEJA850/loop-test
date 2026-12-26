@@ -65,6 +65,7 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
 extension NSPredicate {
     public convenience init(format: String, _ args: any CVarArg...) { self.init(value: true) }
 }
+public func XCTFail(_ m: String = "", file: StaticString = #filePath, line: UInt = #line) {}
 public func XCTAssertTrue(_ e: @autoclosure () throws -> Bool, _ m: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) {}
 public func XCTAssertEqual<T: Equatable>(_ a: @autoclosure () throws -> T, _ b: @autoclosure () throws -> T, _ m: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) {}
 public func XCTAssertLessThan<T: Comparable>(_ a: @autoclosure () throws -> T, _ b: @autoclosure () throws -> T, _ m: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) {}

@@ -237,6 +237,22 @@ final class Spielseite {
             ladenummer = UUID()
         }
         schicke("laden", nummer: ladenummer)
+        warteAufAntwort(ladenummer, 0)
+    }
+
+    /// Bleibt die Antwort aus, geht alle 15 Sekunden dieselbe Nachricht noch einmal hinueber, im Hintergrund zaehlt die Zeit
+    /// nicht (Entscheidung 27, `wartetAufLaden` in der Seite).
+    private func warteAufAntwort(_ diese: UUID, _ sekunden: Int) {
+        welt.uhr.wecke(in: 1) { [weak self] in
+            guard let self, self.welt.seite === self, !self.bereit, self.ladenummer == diese, self.fehler != .haengt else {
+                return
+            }
+            let sichtbar = sekunden + (self.welt.lauf.lage == .hinten ? 0 : 1)
+            if sichtbar >= 15 {
+                self.schicke("laden", nummer: diese)
+            }
+            self.warteAufAntwort(diese, sichtbar % 15)
+        }
     }
 
     func meldeBild(ok: Bool = true, zeichen: Int = 500) {

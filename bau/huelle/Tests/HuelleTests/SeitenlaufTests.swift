@@ -177,9 +177,48 @@ struct SeitenlaufTests {
         w.lauf.starte(.vorne)
         w.uhr.vor(29)
         #expect(w.lauf.zustand == .wartetAufAntwort)
+        #expect(w.kern.auftraege == ["laden", "laden"], "die Seite hat einmal nachgefragt")
         w.uhr.vor(2)
         #expect(w.gebaut.count == 1)      // eine neue bekaeme auch nichts
         #expect(w.lauf.zustand == .notseite)
+    }
+
+    /// Die Zeit im Hintergrund zaehlt nicht, und die Rueckkehr schenkt keine neue, solange der Kern schweigt.
+    @Test func schweigtDerKernAuchNachDerRueckkehr() {
+        let w = Spielwelt()
+        w.kern.antwortetGleich = false
+        w.lauf.starte(.vorne)
+        w.uhr.vor(20.3)
+        w.sperre(60)
+        w.entsperre()
+        w.uhr.vor(9.5)
+        #expect(w.lauf.zustand == .wartetAufAntwort)
+        w.uhr.vor(1)
+        #expect(w.lauf.zustand == .notseite)
+    }
+
+    /// Eine Seite, die schon stand, faengt von vorn an, weil auf ihren Auftrag nichts kam. Auch dann fragt sie alle 15 Sekunden nach.
+    @Test func verstummtDerKernSpaeterKommtDieNotseiteAuch() {
+        let w = Spielwelt().oeffne()
+        w.kern.antwortetGleich = false
+        w.seite?.lade(neu: true)
+        w.uhr.vor(29.5)
+        #expect(w.lauf.zustand == .wartetAufAntwort)
+        w.uhr.vor(1)
+        #expect(w.lauf.zustand == .notseite)
+    }
+
+    /// Antwortet er erst nach dem Nachfragen, steht die Seite trotzdem. Die zweite Antwort auf dasselbe `laden` stoert nicht.
+    @Test func antwortetDerKernSpaetStehtDieSeite() {
+        let w = Spielwelt()
+        w.kern.antwortetGleich = false
+        w.lauf.starte(.vorne)
+        w.uhr.vor(20)
+        w.kern.arbeite()
+        w.uhr.vor(60)
+        #expect(w.lauf.zustand == .steht)
+        #expect(w.gebaut.count == 1)
+        #expect(w.seite?.laufend == w.kern.laufend)
     }
 
     @Test func abgelehntesLadenFuehrtZurNotseite() {
