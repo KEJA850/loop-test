@@ -10,6 +10,9 @@ final class MitschriftTests: XCTestCase {
     private let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("mitschrift-\(UUID().uuidString)", isDirectory: true)
     private let einstellungen = "mitschrift-\(UUID().uuidString)"
     private let meldungen = Merkliste()
+    /// Nie Loops eigene: Die Tests laufen in der echten App. Eine gestellte Meldung weckt dort alles, was mithoert, und eine ohne
+    /// Inhalt beendet sie (SettingsManager.swift:76).
+    private let zentrale = NotificationCenter()
     private let zuerich = TimeZone(identifier: "Europe/Zurich")!
     private lazy var speicher = neuerSpeicher()
 
@@ -35,8 +38,12 @@ final class MitschriftTests: XCTestCase {
     }
 
     /// Wie nach einem App-Start: neues Objekt, dieselben Dateien und Merker.
-    private func mitschrift(_ anders: (any Durchgangsablage)? = nil, aus quelle: (any Durchgangsquelle)? = nil) -> MitschriftDurchgang {
-        MitschriftDurchgang(quelle: quelle ?? speicher, ablage: anders ?? ablage, merker: merker) { [meldungen] in meldungen.merke($0) }
+    private func mitschrift(
+        _ anders: (any Durchgangsablage)? = nil, aus quelle: (any Durchgangsquelle)? = nil, hoert: NotificationCenter? = nil
+    ) -> MitschriftDurchgang {
+        MitschriftDurchgang(quelle: quelle ?? speicher, ablage: anders ?? ablage, merker: merker, zentrale: hoert ?? zentrale) { [meldungen] in
+            meldungen.merke($0)
+        }
     }
 
     private func lege(_ alle: [StoredDosingDecision]) async {
@@ -48,7 +55,7 @@ final class MitschriftTests: XCTestCase {
     }
 
     private func melde(_ art: LoopDataManager.LoopUpdateContext = .loopFinished) {
-        NotificationCenter.default.post(name: .LoopDataUpdated, object: nil, userInfo: [LoopDataManager.LoopUpdateContextKey: art.rawValue])
+        zentrale.post(name: .LoopDataUpdated, object: nil, userInfo: [LoopDataManager.LoopUpdateContextKey: art.rawValue])
     }
 
     /// Ein Durchgang von Loop: zuerst speichern, dann melden (LoopDataManager.swift:898-909).
@@ -181,7 +188,7 @@ final class MitschriftTests: XCTestCase {
         for art in [LoopDataManager.LoopUpdateContext.insulin, .carbs, .glucose, .preferences] {
             melde(art)
         }
-        NotificationCenter.default.post(name: .LoopDataUpdated, object: nil)
+        zentrale.post(name: .LoopDataUpdated, object: nil)
         await fertig(m)
         XCTAssertEqual(zeilen, [])
         melde()
@@ -507,40 +514,99 @@ final class MitschriftTests: XCTestCase {
 
     // MARK: Loop merkt nichts davon
 
-    /// Schreibt so langsam, dass jedes Warten auffiele.
-    private struct LahmeAblage: Durchgangsablage {
-        func zeilen(am tag: Tag) -> [String]? {
-            Thread.sleep(forTimeInterval: 0.3)
-            return []
-        }
-
-        func haengeAn(_ zeilen: [String], am tag: Tag) -> Plattenfehler? {
-            Thread.sleep(forTimeInterval: 0.3)
-            return nil
-        }
-    }
-
-    func testBremstLoopNie() async throws {
-        let jetzt = Date()
-        let w = Probewelt(Protokoll.probe(jetzt: jetzt), aufzeichnung: speicher)
+    /// Loop mit einer Stunde Zucker. Seine Aufzeichnungen liegen wie in der App in derselben Datenbank wie alles andere.
+    private func loop() async throws -> Probewelt {
+        let jetzt = Date(), datenbank = Probewelt.neueDatenbank()
+        speicher = DosingDecisionStore(store: datenbank, expireAfter: 7 * 86_400)
+        let w = Probewelt(Protokoll.probe(jetzt: jetzt), cache: datenbank, aufzeichnung: speicher)
         try await w.gib((0..<60).reversed().map { (jetzt.addingTimeInterval(-60 - Double($0) * 300), 130 + Double($0)) })
         try w.setzeWerte()
         await w.gleicheAb()
-        func hundert() async -> TimeInterval {
-            let beginn = Date()
-            for _ in 0..<100 {
-                await w.durchgang()
-            }
-            return Date().timeIntervalSince(beginn)
+        return w
+    }
+
+    /// Bleibt haengen, bis der Test sie loslaesst.
+    private final class HaengendeAblage: Durchgangsablage, @unchecked Sendable {
+        private let echte: MitschriftAblage
+        private let schranke = DispatchSemaphore(value: 0)
+        let betreten = Merkliste()
+
+        init(_ echte: MitschriftAblage) {
+            self.echte = echte
         }
-        _ = await hundert()
-        let ohne = await hundert()
-        let m = mitschrift(LahmeAblage())
+
+        func zeilen(am tag: Tag) -> [String]? {
+            betreten.merke(tag.text)
+            schranke.wait()
+            schranke.signal()
+            return echte.zeilen(am: tag)
+        }
+
+        func haengeAn(_ zeilen: [String], am tag: Tag) -> Plattenfehler? {
+            echte.haengeAn(zeilen, am: tag)
+        }
+
+        func lassLos() {
+            schranke.signal()
+        }
+    }
+
+    /// Ohne Stoppuhr, damit eine langsame Maschine nichts verfaelscht: Das Schreiben haengt fest. Wartete Loop darauf, kaeme
+    /// sein zweiter Durchgang nie zu Ende.
+    func testBremstLoopNie() async throws {
+        let w = try await loop(), ablage = HaengendeAblage(ablage), m = mitschrift(ablage, hoert: .default)
         m.beginne()
-        let mit = await hundert()
-        // Haengt das Schreiben, waeren es ueber 30 Sekunden mehr
-        XCTAssertLessThan(mit, ohne * 1.5 + 0.5, "ohne \(ohne), mit \(mit)")
-        withExtendedLifetime(m) {}
+        defer { ablage.lassLos() }
+        for nummer in 1...5 {
+            let ende = Merkliste()
+            Task {
+                await w.durchgang()
+                ende.merke("fertig")
+            }
+            let ging = await warte(60) { !ende.alle.isEmpty }
+            guard ging else {
+                XCTFail("Loop wartet bei Durchgang \(nummer) auf das Mitschreiben")
+                return
+            }
+        }
+        let haengt = await warte(60) { !ablage.betreten.alle.isEmpty }
+        XCTAssertTrue(haengt, "das Schreiben hing gar nicht")
+        XCTAssertEqual(zeilen, [])
+        ablage.lassLos()
+        await fertig(m)
+        XCTAssertEqual(zeilen.count, 5, "danach steht alles da")
+    }
+
+    private func warte(_ sekunden: Double, bis fertig: () -> Bool) async -> Bool {
+        let schluss = Date().addingTimeInterval(sekunden)
+        while Date() < schluss {
+            if fertig() {
+                return true
+            }
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        return fertig()
+    }
+
+    /// Alle Speicher von Loop teilen sich einen Zugang zur Datenbank. Holen wir gerade eine ganze Woche nach, der laengste Fall,
+    /// darf Loop daneben kaum laenger rechnen. Abwechselnd gemessen, sonst zaehlt mit, was sich in der App ansammelt.
+    func testNachholenBremstLoopKaum() async throws {
+        let w = try await loop(), jetzt = Date()
+        _ = await withCheckedContinuation { weiter in
+            speicher.addStoredDosingDecisions(dosingDecisions: (1...2000).map { gerechnet(jetzt.addingTimeInterval(-Double($0) * 300)) }) { weiter.resume(returning: $0) }
+        }
+        await starte(mitschrift())
+        var allein: [TimeInterval] = [], daneben: [TimeInterval] = []
+        for _ in 0..<7 {
+            allein.append(await w.rechenzeit())
+            merker.removePersistentDomain(forName: einstellungen)
+            let m = mitschrift()
+            m.beginne()
+            daneben.append(await w.rechenzeit())
+            await fertig(m)
+        }
+        print("Loop rechnet allein \(allein.sorted()), neben dem Nachholen \(daneben.sorted())")
+        XCTAssertLessThan(daneben.sorted()[3], allein.sorted()[3] + 0.25, "allein \(allein), daneben \(daneben)")
     }
 
     // MARK: Loop selbst
@@ -550,7 +616,7 @@ final class MitschriftTests: XCTestCase {
         let jetzt = Date()
         var p = Protokoll.probe(jetzt: jetzt)
         p.trageEin(vor(70, jetzt), dosis: 4, gramm: 45)
-        let w = Probewelt(p, aufzeichnung: speicher), m = mitschrift()
+        let w = Probewelt(p, aufzeichnung: speicher), m = mitschrift(hoert: .default)
         await starte(m)
         try w.setzeWerte()
         await w.gleicheAb()

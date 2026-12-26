@@ -43,6 +43,7 @@ final class MitschriftDurchgang: @unchecked Sendable {
     private let quelle: any Durchgangsquelle
     private let ablage: any Durchgangsablage
     private let merker: UserDefaults
+    private let zentrale: NotificationCenter
     private let melde: (String) -> Void
     private let schlange = DispatchQueue(label: "MitschriftDurchgang", qos: .utility)
     private var beobachter: (any NSObjectProtocol)?
@@ -57,22 +58,28 @@ final class MitschriftDurchgang: @unchecked Sendable {
     private var vonVorn = false
     private var tagePruefen = true
 
-    /// - Parameter melde: eine Zeile fuers Startprotokoll, nie mit Werten.
-    init(quelle: any Durchgangsquelle, ablage: any Durchgangsablage, merker: UserDefaults = .standard, melde: @escaping (String) -> Void) {
+    /// - Parameters:
+    ///   - zentrale: wo Loop meldet, in der App immer `.default`.
+    ///   - melde: eine Zeile fuers Startprotokoll, nie mit Werten.
+    init(
+        quelle: any Durchgangsquelle, ablage: any Durchgangsablage, merker: UserDefaults = .standard, zentrale: NotificationCenter = .default,
+        melde: @escaping (String) -> Void
+    ) {
         self.quelle = quelle
         self.ablage = ablage
         self.merker = merker
+        self.zentrale = zentrale
         self.melde = melde
     }
 
     deinit {
-        beobachter.map(NotificationCenter.default.removeObserver)
+        beobachter.map(zentrale.removeObserver)
     }
 
     /// Einmal beim App-Start, bevor Loop zum ersten Mal rechnet. Holt auch nach, was noch fehlt.
     func beginne() {
         // Nicht `LoopCompleted`, das kommt nach einem Fehler nicht (LoopDataManager.swift:497-512).
-        beobachter = NotificationCenter.default.addObserver(forName: .LoopDataUpdated, object: nil, queue: nil) { [weak self] meldung in
+        beobachter = zentrale.addObserver(forName: .LoopDataUpdated, object: nil, queue: nil) { [weak self] meldung in
             let art = meldung.userInfo?[LoopDataManager.LoopUpdateContextKey] as? LoopDataManager.LoopUpdateContext.RawValue
             if art == LoopDataManager.LoopUpdateContext.loopFinished.rawValue {
                 self?.stosseAn(nachDurchgang: true)

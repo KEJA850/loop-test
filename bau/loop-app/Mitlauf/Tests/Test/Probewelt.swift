@@ -105,8 +105,26 @@ final class Probewelt: @unchecked Sendable {
         }
     }
 
+    /// Wie lange Loop an einem Durchgang rechnet, von „Loop running“ bis zum Ergebnis.
+    ///
+    /// Nicht laenger, denn danach hoeren in der laufenden App auch Loops eigene Mitteilungen mit (AlertManager.swift:91-97).
+    /// Am Mac dauerten allein die bis zu 14 Sekunden, das sagt nichts ueber uns.
+    func rechenzeit() async -> TimeInterval {
+        let einmal = Einmal()
+        einmal.beobachter = NotificationCenter.default.addObserver(forName: .LoopRunning, object: rechner, queue: nil) { _ in
+            einmal.beginn = Date()
+        }
+        await durchgang()
+        einmal.beobachter.map(NotificationCenter.default.removeObserver)
+        guard let beginn = einmal.beginn, let ende = rechner.lastLoopCompleted, ende >= beginn else {
+            return .infinity
+        }
+        return ende.timeIntervalSince(beginn)
+    }
+
     private final class Einmal: @unchecked Sendable {
         var beobachter: (any NSObjectProtocol)?
+        var beginn: Date?
     }
 
     // MARK: Zucker

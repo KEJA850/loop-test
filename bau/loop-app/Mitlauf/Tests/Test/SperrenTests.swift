@@ -34,10 +34,30 @@ final class SperrenTests: XCTestCase {
     private let fenster = Fenster()
     private var gespeichertePumpe = PersistedProperty<PumpManager.RawValue>(key: "PumpManagerState")
     private var vorher: PumpManager.RawValue?
+    private var uhrpruefung: TrustedTimeChecker!
+
+    /// Loops Teile rechnen damit, dass es sie gibt, solange die App laeuft, und halten einander teils nur `unowned`
+    /// (ExtensionDataManager.swift:15, WatchDataManager.swift:17). Darum gibt der Test nie eines frei.
+    private static var gebaut: [DeviceDataManager] = []
 
     override func setUp() async throws {
         vorher = gespeichertePumpe.wrappedValue
         gespeichertePumpe.wrappedValue = nil
+        uhrpruefung = try await laufendeUhrpruefung()
+    }
+
+    /// Die Tests laufen in der echten App, und die hat ihre Uhrpruefung schon gestartet. Ein zweites `ntpClient.start()`
+    /// (TrustedTimeChecker.swift:49) beendet die App. Mit den Sperren hat sie nichts zu tun, also darf es dieselbe sein.
+    private func laufendeUhrpruefung() async throws -> TrustedTimeChecker {
+        let app = try XCTUnwrap((UIApplication.shared.delegate as? AppDelegate)?.loopAppManager, "Die Tests laufen nicht in der App")
+        // Loop legt sie an, sobald das Fenster da ist. Die Tests koennen schneller sein.
+        for _ in 0..<600 {
+            if let da = Mirror(reflecting: app).descendant("trustedTimeChecker") as? TrustedTimeChecker {
+                return da
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        return try XCTUnwrap(nil, "Loop ist nach einer Minute noch nicht gestartet")
     }
 
     override func tearDown() async throws {
@@ -56,7 +76,7 @@ final class SperrenTests: XCTestCase {
             bluetoothProvider: bluetooth,
             analyticsServicesManager: analyse
         )
-        return DeviceDataManager(
+        let geraete = DeviceDataManager(
             pluginManager: PluginManager(),
             alertManager: meldungen,
             settingsManager: SettingsManager(cacheStore: cache, expireAfter: .days(7), alertMuter: meldungen.alertMuter),
@@ -68,8 +88,10 @@ final class SperrenTests: XCTestCase {
             cacheStore: cache,
             localCacheDuration: .days(7),
             overrideHistory: TemporaryScheduleOverrideHistory(),
-            trustedTimeChecker: TrustedTimeChecker(alertManager: meldungen)
+            trustedTimeChecker: uhrpruefung
         )
+        Self.gebaut.append(geraete)
+        return geraete
     }
 
     // MARK: Keine Pumpe

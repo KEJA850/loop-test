@@ -49,7 +49,7 @@ gruen LoopspeicherTests/testKeineVoreinstellungUndKeineAutomatikEgalWerFragt
 gruen LoopspeicherTests/testNachJederAenderungKommtDieselbeZahlWieNachEinemNeustart
 gruen LoopspeicherTests/testWirktNochRechnetNachEinerAenderungNeu
 gruen LoopspeicherTests/testGescheitertesSchreibenGibtKeineZahlUndHoltEsNach
-muss MitschriftTests 25
+muss MitschriftTests 26
 gruen MitschriftTests/testZehnStellen
 gruen MitschriftTests/testGruende
 gruen MitschriftTests/testUnmoeglicheZahlen
@@ -71,6 +71,7 @@ gruen MitschriftTests/testTagesdateiUnlesbar
 gruen MitschriftTests/testMerkerMitFalschemTyp
 gruen MitschriftTests/testAbfrageScheitert
 gruen MitschriftTests/testBremstLoopNie
+gruen MitschriftTests/testNachholenBremstLoopKaum
 gruen MitschriftTests/testLoopsEigeneDurchgaenge
 gruen MitschriftTests/testNeunzigTage
 gruen MitschriftTests/testFuerDenPC

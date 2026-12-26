@@ -3,17 +3,16 @@ import Kern
 
 /// Loops Durchgaenge in der Testfassung: dieselben Tagesdateien, aus denen die Huelle die Datendatei fuer Kevin baut (T10, T26).
 struct MitschriftAblage: Durchgangsablage {
-    /// Die Datei laesst sich oeffnen, aber nicht lesen. Bei allem anderen, zum Beispiel gesperrt, bleibt sie liegen (T13).
-    private static let kaputt: Set<Int32> = [EIO, EISDIR]
-
     private let dateien: Tagesdateien
+    private let ordner: URL
     private let platte: EchtePlatte
     private let melde: (String) -> Void
 
     /// - Parameter ordner: der Ordner des Kerns, wie bei `Tagesdateien`.
     init(ordner: URL, melde: @escaping (String) -> Void) {
         dateien = Tagesdateien(ordner: ordner)
-        platte = EchtePlatte(ordner: ordner.appendingPathComponent(Tagesdateien.ordnername, isDirectory: true))
+        self.ordner = ordner.appendingPathComponent(Tagesdateien.ordnername, isDirectory: true)
+        platte = EchtePlatte(ordner: self.ordner)
         self.melde = melde
     }
 
@@ -23,11 +22,9 @@ struct MitschriftAblage: Durchgangsablage {
 
     func zeilen(am tag: Tag) -> [String]? {
         let name = tag.text + ".txt"
-        if let da = Zeilendatei(platte: platte, name: name).zeilen() {
+        let da = Zeilendatei(platte: platte, name: name).zeilen()
+        guard da?.isEmpty ?? true, istKaputt(name) else {
             return da
-        }
-        guard case .fehler(let fehler) = platte.lies(name), Self.kaputt.contains(fehler.nummer) else {
-            return nil
         }
         // Nie loeschen. Der neue Name ist kein Tag, darum liest ihn auch niemand mit.
         let daneben = "\(tag.text)-kaputt-\(Int(Date().timeIntervalSince1970)).txt"
@@ -36,5 +33,28 @@ struct MitschriftAblage: Durchgangsablage {
         }
         melde("Durchgänge vom \(tag.text) waren unlesbar, die Datei liegt daneben")
         return []
+    }
+
+    /// Geht auf, laesst sich aber nicht lesen. Geht sie gar nicht erst auf, ist sie nur gesperrt und bleibt liegen (T13).
+    ///
+    /// Selbst nachgesehen, denn bei Apple sagt `FileHandle` nichts von einem Lesefehler: Die Datei sieht dann nur leer aus.
+    private func istKaputt(_ name: String) -> Bool {
+        let griff = open(ordner.appendingPathComponent(name).path, O_RDONLY)
+        guard griff >= 0 else {
+            return false
+        }
+        defer {
+            close(griff)
+        }
+        var stueck = [UInt8](repeating: 0, count: 65_536)
+        while true {
+            let anzahl = read(griff, &stueck, stueck.count)
+            if anzahl == 0 {
+                return false
+            }
+            if anzahl < 0, errno != EINTR {
+                return true
+            }
+        }
     }
 }
