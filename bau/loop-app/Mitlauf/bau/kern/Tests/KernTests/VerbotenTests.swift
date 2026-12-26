@@ -76,6 +76,7 @@ final class VerbotenTests: XCTestCase {
     static let erlaubt: [String] = [
         // Woerterbuch: Fehlt der Schluessel, kommt nil.
         "umbenannt[fund.platz]",
+        "userInfo[NSUnderlyingErrorKey]",
         "schritte[alt]",
         "arten[name]",
         "regeln[name]",

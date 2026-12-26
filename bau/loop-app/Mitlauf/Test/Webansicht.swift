@@ -31,6 +31,12 @@ final class Webansicht: UIViewController {
 
     // MARK: Ansicht
 
+    #if PRUEFBAU
+    /// Nur fuer die Messung der Schrift im Simulator (d2/App): „Loop Test“ hat keinen Streifen, und auf dem kleinsten iPhone zaehlt jeder Punkt.
+    /// In einer App auf einem iPhone setzt das niemand, dort steht der Streifen immer da.
+    var ohneStreifen = false
+    #endif
+
     override func viewDidLoad() {
         super.viewDidLoad()
         // Dieselbe Farbe wie die Seite, damit beim Bauen nichts weiss aufblitzt.
@@ -41,17 +47,19 @@ final class Webansicht: UIViewController {
         self.unterkante = unterkante
         var oben = view.topAnchor
         #if PRUEFBAU
-        let streifen = Pruefstreifen { [weak self] in
-            self?.zeigePruefbau()
+        if !ohneStreifen {
+            let streifen = Pruefstreifen { [weak self] in
+                self?.zeigePruefbau()
+            }
+            streifen.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(streifen)
+            NSLayoutConstraint.activate([
+                streifen.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+                streifen.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                streifen.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            ])
+            oben = streifen.bottomAnchor
         }
-        streifen.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(streifen)
-        NSLayoutConstraint.activate([
-            streifen.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            streifen.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            streifen.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-        ])
-        oben = streifen.bottomAnchor
         #endif
         NSLayoutConstraint.activate([
             platz.topAnchor.constraint(equalTo: oben),

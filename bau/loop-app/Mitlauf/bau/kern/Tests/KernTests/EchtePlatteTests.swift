@@ -80,9 +80,7 @@ final class EchtePlatteTests: XCTestCase {
         let platte = try platte()
         // Ein Ordner unter dem Namen der Datei: Es gibt sie, sie laesst sich aber nicht lesen.
         try FileManager.default.createDirectory(at: ordner.appendingPathComponent("a"), withIntermediateDirectories: false)
-        guard case .fehler = platte.lies("a") else {
-            return XCTFail("\(platte.lies("a"))")
-        }
+        XCTAssertEqual(platte.lies("a"), .fehler(Plattenfehler(art: .anderer, nummer: EISDIR)))
         XCTAssertThrowsError(try platte.schreibe(Data("x".utf8), in: "a"))
         XCTAssertThrowsError(try platte.haengeAn(Data("x".utf8), an: "a"))
         let ohneOrdner = EchtePlatte(ordner: ordner.appendingPathComponent("nirgends"))
@@ -91,9 +89,14 @@ final class EchtePlatteTests: XCTestCase {
                 XCTAssertEqual(fehler as? Plattenfehler, Plattenfehler(art: .anderer, nummer: ENOENT))
             }
         }
-        // Unter einer Datei laesst sich kein Ordner anlegen.
+        // Unter einer Datei laesst sich kein Ordner anlegen, und an ihrer Stelle auch nicht. Dabei kommt eine Nummer mit.
         try platte.schreibe(Data("x".utf8), in: "datei")
-        XCTAssertThrowsError(try EchtePlatte(ordner: ordner.appendingPathComponent("datei/darunter")).legeOrdnerAn())
+        for wo in ["datei/darunter", "datei"] {
+            XCTAssertThrowsError(try EchtePlatte(ordner: ordner.appendingPathComponent(wo)).legeOrdnerAn(), wo) { fehler in
+                XCTAssertNotEqual((fehler as? Plattenfehler)?.nummer ?? 0, 0, wo)
+            }
+        }
+        XCTAssertEqual(platte.lies("datei"), .inhalt(Data("x".utf8)))
     }
 
     func testVollePlatteHeisstVoll() throws {
@@ -139,6 +142,149 @@ final class EchtePlatteTests: XCTestCase {
     #else
     private static let offeneDateien = __rlimit_resource_t(RLIMIT_NOFILE.rawValue)
     #endif
+
+    // MARK: Lesen, das nicht ganz klappt
+
+    /// Liest der Reihe nach, was in `schritte` steht. Danach ist die Datei zu Ende.
+    private func liesAlles(_ schritte: [(String?, Int32)], groesse: Int?) -> Lesung {
+        var rest = schritte[...]
+        return EchtePlatte.liesAlles(
+            {
+                guard let (text, fehler) = rest.popFirst() else {
+                    return (Data(), 0)
+                }
+                return (text.map { Data($0.utf8) }, fehler)
+            }, groesse: { groesse })
+    }
+
+    func testEinLesefehlerIstKeineLeereDatei() {
+        let ganz = Lesung.inhalt(Data("einszwei".utf8))
+        XCTAssertEqual(liesAlles([("eins", 0), ("zwei", 0)], groesse: 8), ganz)
+        XCTAssertEqual(liesAlles([], groesse: 0), .inhalt(Data()))
+        XCTAssertEqual(liesAlles([(nil, EINTR), ("eins", 0), (nil, EINTR), (nil, EINTR), ("zwei", 0), (nil, EINTR)], groesse: 8), ganz, "unterbrochen heisst: noch einmal")
+        let kaputt = Lesung.fehler(Plattenfehler(art: .anderer, nummer: EIO))
+        XCTAssertEqual(liesAlles([(nil, EIO)], groesse: 8), kaputt, "gleich am Anfang")
+        XCTAssertEqual(liesAlles([("eins", 0), (nil, EIO)], groesse: 8), kaputt, "mitten in der Datei")
+        XCTAssertEqual(liesAlles([("eins", 0), (nil, EPERM)], groesse: 8), .fehler(Plattenfehler(art: .gesperrt, nummer: EPERM)), "gesperrt, waehrend er las")
+        // Ohne Fehler, aber zu kurz: So saehe es aus, wenn das System ihn verschweigt.
+        XCTAssertEqual(liesAlles([], groesse: 8), kaputt)
+        XCTAssertEqual(liesAlles([("eins", 0)], groesse: 8), kaputt)
+        // Waechst die Datei, waehrend er liest, gehoert das Neue dazu. Waechst sie danach, versucht er es ein andermal.
+        XCTAssertEqual(liesAlles([("eins", 0), ("zwei", 0)], groesse: 9), kaputt)
+        XCTAssertEqual(liesAlles([("eins", 0)], groesse: nil), kaputt, "nicht einmal die Groesse ist bekannt")
+    }
+
+    func testNummerAusEinemFehlerVonFoundation() {
+        let innen = NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))
+        XCTAssertEqual(Plattenfehler(aus: innen), Plattenfehler(art: .voll, nummer: ENOSPC))
+        XCTAssertEqual(Plattenfehler(aus: NSError(domain: "x", code: 1, userInfo: [NSUnderlyingErrorKey: innen])), Plattenfehler(art: .voll, nummer: ENOSPC))
+        XCTAssertEqual(Plattenfehler(aus: NSError(domain: "x", code: Int(ENOSPC))), Plattenfehler(art: .anderer, nummer: EIO), "eine fremde Nummer zaehlt nicht")
+    }
+
+    /// Wirkliche Lesefehler, die es nur unter Linux gibt. Am Mac prueft das der Ordner unter dem Namen einer Datei.
+    func testLesefehlerVomSystem() throws {
+        #if os(Linux)
+        let system = EchtePlatte(ordner: URL(fileURLWithPath: "/proc/self"))
+        XCTAssertEqual(system.lies("mem"), .fehler(Plattenfehler(art: .anderer, nummer: EIO)))
+        // Diese Datei nennt 0 als Groesse und hat trotzdem Inhalt, wie eine, die gerade waechst.
+        XCTAssertEqual(system.lies("status"), .fehler(Plattenfehler(art: .anderer, nummer: EIO)))
+        #else
+        throw XCTSkip("nur unter Linux")
+        #endif
+    }
+
+    /// Faellt nie durch. Schreibt in den Bericht, was Foundation hier bei einem Lesefehler wirklich tut.
+    func testWasFoundationBeiEinemLesefehlerSagt() throws {
+        let platte = try platte()
+        try FileManager.default.createDirectory(at: ordner.appendingPathComponent("a"), withIntermediateDirectories: false)
+        let ort = ordner.appendingPathComponent("a")
+        func ergebnis(_ tu: () throws -> Data?) -> String {
+            do {
+                return try tu().map { "kein Fehler, \($0.count) Byte" } ?? "kein Fehler, nil"
+            } catch {
+                return "Fehler: \(error)"
+            }
+        }
+        let datei = open(ort.path, O_RDONLY)
+        print("WAHRHEIT FileHandle.readToEnd:", ergebnis { try FileHandle(fileDescriptor: datei, closeOnDealloc: true).readToEnd() })
+        print("WAHRHEIT Data(contentsOf:):", ergebnis { try Data(contentsOf: ort) })
+        print("WAHRHEIT EchtePlatte.lies:", platte.lies("a"))
+    }
+
+    /// Eine echte Platte, auf der sich eine Datei nicht mehr ganz lesen laesst.
+    private final class StockendePlatte: Platte, @unchecked Sendable {
+        let echte: EchtePlatte
+        /// Wie viel davon noch ankommt, je Datei. Danach kommt der Fehler, oder es bricht wortlos ab.
+        var stockt: [String: (nach: Int, fehler: Int32?)] = [:]
+
+        init(_ echte: EchtePlatte) {
+            self.echte = echte
+        }
+
+        func lies(_ name: String) -> Lesung {
+            guard let (nach, fehler) = stockt[name], case .inhalt(let daten) = echte.lies(name) else {
+                return echte.lies(name)
+            }
+            var rest = [Data(daten.prefix(nach))][...]
+            return EchtePlatte.liesAlles(
+                {
+                    if let stueck = rest.popFirst(), !stueck.isEmpty {
+                        return (stueck, 0)
+                    }
+                    return fehler.map { (nil, $0) } ?? (Data(), 0)
+                }, groesse: { daten.count })
+        }
+
+        func schreibe(_ inhalt: Data, in name: String) throws(Plattenfehler) { try echte.schreibe(inhalt, in: name) }
+        func ersetze(_ ziel: String, durch quelle: String) throws(Plattenfehler) { try echte.ersetze(ziel, durch: quelle) }
+        func benenneUm(_ alt: String, in neu: String) throws(Plattenfehler) { try echte.benenneUm(alt, in: neu) }
+        func entferne(_ name: String) throws(Plattenfehler) { try echte.entferne(name) }
+        func sichereOrdner() throws(Plattenfehler) { try echte.sichereOrdner() }
+        func haengeAn(_ inhalt: Data, an name: String) throws(Plattenfehler) { try echte.haengeAn(inhalt, an: name) }
+    }
+
+    /// Hielte er so eine Datei fuer leer, naehme er den Stand davor, legte den neuesten beiseite, und die letzte Dosis fehlte.
+    func testNichtGanzLesbarKostetKeinenEintrag() throws {
+        for (nach, fehler) in [(0, EIO), (0, nil), (100, EIO), (100, nil)] as [(Int, Int32?)] {
+            try? FileManager.default.removeItem(at: ordner)
+            let platte = StockendePlatte(try platte())
+            var jetzt = try zeit("2027-02-03T12:00:00.000+01:00")
+            func neueAblage() -> Ablage<Protokoll> {
+                Ablage(platte: platte, name: "protokoll", fruehereStaende: 3, ohneLesbarenStand: .nichtsAnfassen)
+            }
+            var ablage = neueAblage()
+            _ = ablage.lies(jetzt: jetzt)
+            var p = try Beispiel.protokoll(jetzt: jetzt)
+            for nummer in 1...3 {
+                p.stand = nummer
+                p.eintraege = (1...nummer).map { Beispiel.eintrag(100 + $0, zeit: jetzt, eingabe: jetzt) }
+                XCTAssertEqual(ablage.schreibe(p, jetzt: jetzt), .gespeichert)
+            }
+            func dateien() throws -> [String: Data] {
+                let namen = try FileManager.default.contentsOfDirectory(atPath: ordner.path)
+                return Dictionary(uniqueKeysWithValues: try namen.map { ($0, try Data(contentsOf: ordner.appendingPathComponent($0))) })
+            }
+            let davor = try dateien()
+            platte.stockt = ["protokoll.json": (nach, fehler)]
+            jetzt = try zeit("2027-02-03T12:05:00.000+01:00")
+            let wo = "nach \(nach), Fehler \(fehler.map(String.init) ?? "verschwiegen")"
+            // Beim App-Start: kein aelterer Stand, und nichts wird umbenannt.
+            var danach = neueAblage()
+            XCTAssertEqual(danach.lies(jetzt: jetzt).ergebnis, .nichtLesbar(vorlaeufig: true), wo)
+            // Beim Schreiben: Der Stand davor bleibt, wo er ist.
+            p.stand = 4
+            guard case .nichtGespeichert = ablage.schreibe(p, jetzt: jetzt) else {
+                return XCTFail("geschrieben, \(wo)")
+            }
+            XCTAssertEqual(try dateien().filter { !$0.key.hasSuffix(".neu") }, davor.filter { !$0.key.hasSuffix(".neu") }, wo)
+            // Geht es wieder, ist alles da.
+            platte.stockt = [:]
+            guard case .da(let wieder, false) = danach.lies(jetzt: jetzt).ergebnis else {
+                return XCTFail("nicht wieder da, \(wo)")
+            }
+            XCTAssertEqual(wieder.eintraege.count, 3, wo)
+        }
+    }
 
     func testStueckweiseUndUnterbrochen() throws {
         let alles = Data((0..<100).map { UInt8($0) })

@@ -85,6 +85,10 @@ class DeeplinkManager {
     func handle(_ url: URL) -> Bool { false } // = Loop/Loop/Managers/DeeplinkManager.swift
     func handle(_ deeplink: Deeplink) -> Bool { false } // = Loop/Loop/Managers/DeeplinkManager.swift
 }
+final class AppDelegate: UIApplicationDelegate {
+    let loopAppManager = LoopAppManager() // = Loop/Loop/AppDelegate.swift
+}
 class LoopAppManager: NSObject {
+    private var trustedTimeChecker: TrustedTimeChecker! // = Loop/Loop/Managers/LoopAppManager.swift
     func userActivity(_ userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool { false } // = Loop/Loop/Managers/LoopAppManager.swift
 }

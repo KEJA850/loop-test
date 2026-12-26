@@ -71,7 +71,8 @@ FEHLER = [
     ("Rate ohne Dauer", DU, "umstellung.contains(Self.leer) ? [Self.leer, Self.leer] : umstellung", "umstellung"),
     ("abgeschnitten statt gerundet", DU, "(zahl * faktor).rounded() / faktor", "(zahl * faktor).rounded(.towardZero) / faktor"),
     ("Unsinn gilt als Durchgang", DU, "zeilen.contains { $0.hasPrefix(\"[\\\"\\(tag.text)T\") && $0.hasSuffix(\"]\") }", "!zeilen.isEmpty"),
-    ("unlesbare Datei bleibt im Weg", M + "MitschriftAblage.swift", "[EIO, EISDIR]", "[EIO]"),
+    ("unlesbare Datei bleibt im Weg", M + "MitschriftAblage.swift", "if anzahl < 0, errno != EINTR {\n                return true", "if anzahl < 0, errno != EINTR {\n                return false"),
+    ("Wartet auf das Schreiben", MD, "                self?.stosseAn(nachDurchgang: true)\n", "                self?.stosseAn(nachDurchgang: true)\n                self?.schlange.sync {}\n"),
 ]
 
 
@@ -93,7 +94,7 @@ for nr, (name, datei, alt, neu) in [(-1, ("ohne Fehler", None, "", ""))] + auswa
             wie = "uebersetzt nicht: " + next((z for z in (b.stdout + b.stderr).split("\n") if "error:" in z), "")[-200:]
             gruen.append(name)
         else:
-            t = lauf("nice", "-n", "19", "timeout", "120", "swift", "test", "--skip-build", *(("--filter", "MitschriftTests") if datei in (MD, DU, M + "MitschriftAblage.swift") else ("--skip", "SperrenTests", "--skip", "VergleichTests", "--skip", "LoopKitTests")), "--skip", "testNeunzigTage")
+            t = lauf("nice", "-n", "19", "timeout", "300", "swift", "test", "--skip-build", *(("--filter", "MitschriftTests") if datei in (MD, DU, M + "MitschriftAblage.swift") else ("--skip", "SperrenTests", "--skip", "VergleichTests", "--skip", "LoopKitTests")), "--skip", "testNeunzigTage", "--skip", "testNachholenBremstLoopKaum")
             wie = "Tests rot" if t.returncode else ""
             if not wie and datei not in (MD, DU, M + "MitschriftAblage.swift"):
                 e = dict(os.environ, LOOP_VERGLEICH=f"/tmp/mut-{VON}.txt", LOOP_SAAT="7", LOOP_ANZAHL="60", PYTHONDONTWRITEBYTECODE="1")

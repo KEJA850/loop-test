@@ -4,7 +4,8 @@ Mitlauf/erwartet-<Fassung>.txt, eine Zeile je Eintrag (pruef hat dieselben Tests
   muss Klasse 5                   so viele Fälle müssen gelaufen sein
   gruen Klasse/testName           muss mit „passed“ dastehen
 Maßgeblich ist test.log, das Protokoll von Xcode selbst. junit.xml verschweigt abgestürzte Tests. Rot ist ein Test, wenn er scheitert, wenn er in Xcodes Liste „Failing tests:“ steht oder wenn er beginnt und nie endet, also abstürzt.
-Loops eigene Tests warten manchmal nur 10 Sekunden, und der Rechner bei GitHub ist langsam. --nochmal schreibt höchstens fünf davon auf, die unerwartet rot und nicht abgestürzt sind. Der Ablauf lässt sie einzeln nochmal laufen und gibt das Protokoll mit --zweiter. Für unsere eigenen Tests gilt das nie.
+Loops Tests aus LoopKitTests warten manchmal nur 10 Sekunden, und der Rechner bei GitHub ist langsam. --nochmal schreibt höchstens fünf davon auf, die unerwartet rot und nicht abgestürzt sind. Der Ablauf lässt sie einzeln nochmal laufen und gibt das Protokoll mit --zweiter.
+Für das Bündel LoopTests gilt das nie: Dort liegen unsere eigenen Tests und alles, was unsere Patches berührt. Ein echter Fehler, der nur manchmal kommt, verschwände sonst.
 Bei original wird nur gezählt."""
 import re
 import sys
@@ -12,7 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 FALL = re.compile(r"Test Case '-\[(\w+)\.(\w+) (test\w*)\]' (started|passed|failed|skipped)")
-HOECHSTENS = 5
+HOECHSTENS, NUR_AUS = 5, "LoopKitTests"
 
 
 def lies_protokoll(p):
@@ -79,16 +80,16 @@ def main():
         sys.exit(0)
 
     soll_rot, zahl, gruen, weg = lies_liste(fassung)
-    unsere = {t.split("/")[0] for t in gruen}
     unerwartet = rot - soll_rot
+    darf_nochmal = {t for t in unerwartet if buendel.get(t) == NUR_AUS and ergebnis[t] == "failed"}
     if wert("--zweiter"):
         zweites = lies_protokoll(Path(wert("--zweiter")))[0]
-        wackelig = {t for t in unerwartet if t.split("/")[0] not in unsere and ergebnis[t] == "failed" and zweites.get(t) == "passed"}
+        wackelig = {t for t in darf_nochmal if zweites.get(t) == "passed"}
         for t in sorted(wackelig):
             print(f"::warning::{t} war zuerst rot und beim zweiten Mal grün, das ist ein Test von Loop selbst")
         unerwartet -= wackelig
     if wert("--nochmal"):
-        noch = sorted(t for t in unerwartet if t.split("/")[0] not in unsere and ergebnis[t] == "failed" and t in buendel)
+        noch = sorted(darf_nochmal)
         Path(wert("--nochmal")).write_text("".join(f"{buendel[t]}/{t}\n" for t in noch) if len(noch) <= HOECHSTENS else "", encoding="utf-8", newline="\n")
     if not fertig:
         weg.append("Das Protokoll hört mittendrin auf, Xcode ist nicht fertig geworden")

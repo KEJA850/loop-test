@@ -163,8 +163,12 @@ vorlage() {   # Prüfung 9. Die 90 Tage und die Zeit je Rückfrage stecken in al
   if [ $gut -ne 0 ]; then
     local r; while IFS= read -r r; do
       echo "-- $r, noch einmal allein:"
-      (cd "$echt/mitlauf-design/tests/$(dirname "$r")" && timeout 180 node "$(basename "$r")" "$echt/mitlauf-design/vorlage.html" 2>&1 | grep -A14 -E 'FEHLER|ABBRUCH|KONSOLE|Error' | head -60) || echo "   allein ist er grün, oder er sagt nichts"
+      if (cd "$echt/mitlauf-design/tests/$(dirname "$r")" && timeout 180 node "$(basename "$r")" "$echt/mitlauf-design/vorlage.html" > "$echt/allein.txt" 2>&1); then echo "   allein ist er grün"; else grep -A14 -E 'FEHLER|ABBRUCH|KONSOLE|Error' "$echt/allein.txt" | head -60 || tail -5 "$echt/allein.txt"; fi
     done < <(sed -nE 's#^ *FEHLER (runde[0-9]+/[^ ]+\.mjs).*#\1#p' "$rote" | sort -u | head -12)
+    while IFS= read -r r; do
+      echo "-- $r.mjs, noch einmal allein:"; mkdir -p "$echt/allein"
+      (cd "$echt/mitlauf-design/tests" && timeout 180 node "$r.mjs" "file://$echt/mitlauf-design/vorlage.html" "$echt/allein" 2>&1 | grep -v '^ *ok ' | tail -25 | cut -c1-600) || true
+    done < <(sed -nE 's#^FEHLER (foto|wege|aussen):.*#\1#p' "$rote" | sort -u)
   fi
   return $gut
 }

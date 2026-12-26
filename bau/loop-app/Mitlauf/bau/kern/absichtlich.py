@@ -102,6 +102,7 @@ GLEICH = [
     ("Zonen.swift", "schritt: TimeInterval = 6 * 3600", "zahl", "Nur feiner als der Abstand zweier Umstellungen."),
     ("Kern.swift", ".plus(.tausendstel(50))", None, "Ein kleiner Zuschlag, damit er nicht kurz zu früh nachsieht. Dann stellte er sich noch einmal."),
     ("Kern.swift", "max(0.05, rest.inSekunden)", "zahl", "Mindestens ein Augenblick, falls die Frist schon um ist."),
+    ("Buchhalter.swift", "beendet.jetzt.ohneVergleich = .unklar", "zeile", "Solange gerechnet wird, steht das schon so da. Nur zur Sicherheit."),
     ("Buchhalter.swift", "beendet.jetzt.loop = nil", "zeile", "Solange gerechnet wird, steht dort ohnehin nichts. Nur zur Sicherheit."),
     ("Kern/Kern.swift", "=return false", "logik", "Drei Stellen, die nur drankommen, wenn das Protokoll nicht lesbar ist, die Uhr nach dem Jahr 2099 steht oder ein schon angenommener Auftrag kein JSON wäre."),
     ("Vertrag.swift", "schritte.rounded()) <= 1e-6", None, "Der Spielraum gegen Rechenfehler. Doppelt oder halb so viel reicht auch."),

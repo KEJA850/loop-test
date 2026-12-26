@@ -23,7 +23,12 @@ public final class EchtePlatte: Platte {
         do {
             try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
         } catch {
-            throw Plattenfehler(nummer: errno)
+            throw Plattenfehler(aus: error)
+        }
+        // Nicht nur glauben: Ist er wirklich da, und ist es ein Ordner?
+        var angaben = stat()
+        guard stat(ordner.path, &angaben) == 0, angaben.st_mode & S_IFMT == S_IFDIR else {
+            throw Plattenfehler(nummer: ENOTDIR)
         }
     }
 
@@ -33,12 +38,44 @@ public final class EchtePlatte: Platte {
             let nummer = errno
             return nummer == ENOENT ? .fehlt : .fehler(Plattenfehler(nummer: nummer))
         }
-        let griff = FileHandle(fileDescriptor: datei, closeOnDealloc: true)
-        do {
-            return .inhalt(try griff.readToEnd() ?? Data())
-        } catch {
-            return .fehler(Plattenfehler(art: .anderer, nummer: errno))
+        defer {
+            _ = close(datei)
         }
+        var puffer = [UInt8](repeating: 0, count: 65_536)
+        return Self.liesAlles(
+            {
+                let anzahl = puffer.withUnsafeMutableBytes { read(datei, $0.baseAddress, $0.count) }
+                return anzahl < 0 ? (nil, errno) : (Data(puffer.prefix(anzahl)), 0)
+            },
+            groesse: {
+                var angaben = stat()
+                return fstat(datei, &angaben) == 0 ? Int(angaben.st_size) : nil
+            }
+        )
+    }
+
+    /// Liest selbst, statt `FileHandle` zu vertrauen: Verschweigt das einen Fehler, sieht die Datei leer oder kuerzer aus.
+    /// Dann hielte der Kern den neuesten Stand fuer kaputt, naehme den davor, und die letzte Dosis fehlte.
+    ///
+    /// `lies` gibt das naechste Stueck, am Ende ein leeres und bei einem Fehler keines.
+    static func liesAlles(_ lies: () -> (stueck: Data?, fehler: Int32), groesse: () -> Int?) -> Lesung {
+        var alles = Data()
+        while true {
+            let (stueck, fehler) = lies()
+            if let stueck {
+                guard !stueck.isEmpty else {
+                    break
+                }
+                alles.append(stueck)
+            } else if fehler != EINTR {
+                return .fehler(Plattenfehler(nummer: fehler))
+            }
+        }
+        // Erst danach gefragt: Was waehrend des Lesens dazukam, ist dann schon dabei.
+        guard groesse() == alles.count else {
+            return .fehler(Plattenfehler(nummer: EIO))
+        }
+        return .inhalt(alles)
     }
 
     public func schreibe(_ inhalt: Data, in name: String) throws(Plattenfehler) {
@@ -133,13 +170,20 @@ public final class EchtePlatte: Platte {
         do {
             try FileManager.default.setAttributes([.protectionKey: stufe], ofItemAtPath: pfad(name))
         } catch {
-            throw Plattenfehler(nummer: errno)
+            throw Plattenfehler(aus: error)
         }
         #endif
     }
 }
 
 extension Plattenfehler {
+    /// `errno` ist nach einem Aufruf von Foundation vielleicht schon etwas anderes. Die wahre Nummer steckt im Fehler.
+    init(aus fehler: any Error) {
+        let aussen = fehler as NSError
+        let innen = aussen.domain == NSPOSIXErrorDomain ? aussen : aussen.userInfo[NSUnderlyingErrorKey] as? NSError
+        self.init(nummer: innen.flatMap { $0.domain == NSPOSIXErrorDomain ? Int32(exactly: $0.code) : nil } ?? EIO)
+    }
+
     /// Aus der Fehlernummer des Systems. Vor dem ersten Entsperren meldet iOS EPERM.
     init(nummer: Int32) {
         switch nummer {

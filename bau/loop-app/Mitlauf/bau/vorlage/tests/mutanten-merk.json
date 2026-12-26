@@ -1348,5 +1348,28 @@
  ],
  "HOCH bei Bluetooth aus: „Schau in die Dexcom-App“": [
   "a7-bluetooth-aus-tief-hoch.mjs"
+ ],
+ "Deine Werte: Der Wert ragt bei breiter Schrift hinaus": [
+  "a1-klein.mjs",
+  "a2-normal.mjs"
+ ],
+ "Deine Werte: Der Wert rutscht immer darunter": [
+  "a3-wert-bleibt-daneben.mjs"
+ ],
+ "Teil verzögert abgegeben: zu hoch für den Platz über den Ziffern": [
+  "a1-klein.mjs",
+  "a2-normal.mjs"
+ ],
+ "Erster Start: Ein langes Wort schiebt den Text hinaus": [
+  "a1-klein.mjs",
+  "a2-normal.mjs"
+ ],
+ "Fingertest bricht im Titel mitten im Wort um": [
+  "a1-klein.mjs",
+  "a2-normal.mjs"
+ ],
+ "Eintrag bricht im Titel mitten im Wort um": [
+  "a1-klein.mjs",
+  "a2-normal.mjs"
  ]
 }

@@ -1,8 +1,10 @@
 // Ersatz fuer UIKit, nur was LoopDataManager braucht.
 @_exported import Foundation
 public struct UIBackgroundTaskIdentifier: Equatable, Sendable { public static let invalid = Self() }
+public protocol UIApplicationDelegate: AnyObject {}
 public final class UIApplication: @unchecked Sendable {
     public static let shared = UIApplication()
+    public weak var delegate: (any UIApplicationDelegate)?
     public func beginBackgroundTask(withName n: String?, expirationHandler: (() -> Void)?) -> UIBackgroundTaskIdentifier { .invalid }
     public func endBackgroundTask(_ i: UIBackgroundTaskIdentifier) {}
 }
