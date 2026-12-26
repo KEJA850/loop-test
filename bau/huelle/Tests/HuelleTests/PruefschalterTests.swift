@@ -84,7 +84,7 @@ struct PruefschalterTests {
         schalter.zeichnenScheitert = 1
         #expect(schalter.vonDerSeite(buchung) == buchung)
         let kopf = try #require(Auftragskopf(schalter.vonDerSeite(bild)!))
-        #expect(kopf.inhalt == .init(laufend: 1, ok: false, zeichen: 0, ausEnde: nil))
+        #expect(kopf.inhalt == .init(laufend: 1, ok: false, zeichen: 0))
         #expect(schalter.vonDerSeite(bild) == bild)
         schalter.veraltet = 1
         #expect(schalter.vonDerSeite(bild)!.contains("gezeichnet"))

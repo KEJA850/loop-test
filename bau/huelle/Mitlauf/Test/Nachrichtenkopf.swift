@@ -8,7 +8,6 @@ struct Auftragskopf: Decodable, Equatable, Sendable {
         let laufend: Int?
         let ok: Bool?
         let zeichen: Int?
-        let ausEnde: Bool?
     }
 
     let auftrag: String
@@ -17,9 +16,7 @@ struct Auftragskopf: Decodable, Equatable, Sendable {
 
     /// `nil`: Damit kann die Huelle nichts anfangen. Der Kern bekommt den Text trotzdem und entscheidet.
     init?(_ text: String) {
-        let leser = JSONDecoder()
-        leser.keyDecodingStrategy = .convertFromSnakeCase
-        guard let gelesen = try? leser.decode(Self.self, from: Data(text.utf8)) else {
+        guard let gelesen = try? JSONDecoder().decode(Self.self, from: Data(text.utf8)) else {
             return nil
         }
         self = gelesen

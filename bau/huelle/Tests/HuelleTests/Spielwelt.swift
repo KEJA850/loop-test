@@ -145,7 +145,7 @@ final class SpielKern: Kernweg {
             switch kopf.auftrag {
             case "einstellungen_oeffnen": lauf?.nimmWunsch(.einstellungenOeffnen)
             case "foto_waehlen": lauf?.nimmWunsch(.fotoWaehlen)
-            case "teilen": lauf?.nimmWunsch(.datenTeilen)
+            case "teilen": lauf?.nimmWunsch(.datenTeilen(ausEnde: false))
             case "teilen_abbrechen": lauf?.nimmWunsch(.teilenAbbrechen)
             default: break
             }

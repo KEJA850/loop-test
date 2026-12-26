@@ -7,6 +7,12 @@ protocol Dateibau: AnyObject {
     /// `fertig` hoechstens einmal. `nil`: ging nicht.
     func baue(_ fertig: @escaping @MainActor ([URL]?) -> Void)
     func brichAb()
+    /// Einmal, sobald es den Kern gibt. Er weiss, was in die Dateien gehoert.
+    func verbinde(_ kern: Kern)
+}
+
+extension Dateibau {
+    func verbinde(_ kern: Kern) {}
 }
 
 /// Das Teilen-Menue von iOS.

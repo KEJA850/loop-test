@@ -46,9 +46,6 @@ final class Apphuelle {
     private let ordner: URL
     private let teilordner: URL
     private let teilablauf: Teilablauf
-    /// `teilen` nennt `aus_ende`, der Wunsch des Kerns danach nicht mehr. Darum merkt es sich die Huelle je Nummer.
-    private var ausEnde: [UUID: Bool] = [:]
-    private var geltendesAusEnde = false
     #if PRUEFBAU
     let pruefschalter: Pruefschalter
     #endif
@@ -79,6 +76,7 @@ final class Apphuelle {
         #endif
         let kern = Kern(platte: platte, uhr: uhr, loop: loop, huelle: empfang)
         self.kern = kern
+        dateibau.verbinde(kern)
         // Der Kern haelt seine Huelle nicht fest.
         let weg = Kernanschluss(kern, empfang)
         let zeit = Hintergrundzeit(iphone) { welt.melde($0) }
@@ -97,8 +95,7 @@ final class Apphuelle {
         empfang.verbinde(self)
         eigene.erfuelle = { [weak self] in self?.erfuelle($0) }
         eigene.ereignis = { [weak self] in self?.lauf.nimm($0) }
-        lauf.beiAuftrag = { [weak self] in self?.merke($0) }
-        lauf.beiAntwort = { [weak self] in self?.nimm($0) }
+        lauf.beiAntwort = { [weak self] in self?.notseite.nimm($0) }
         lauf.beiEreignis = { [weak self] in self?.notseite.nimm($0) }
         #if PRUEFBAU
         lauf.pruefschalter = pruefschalter
@@ -180,8 +177,8 @@ final class Apphuelle {
             iphone.waehleFoto { [weak self] wahl in
                 self?.nimm(wahl)
             }
-        case .datenTeilen:
-            teilablauf.teile(ausEnde: geltendesAusEnde)
+        case .datenTeilen(let ausEnde):
+            teilablauf.teile(ausEnde: ausEnde)
         case .rohdateienTeilen(let namen):
             teilablauf.teile(fertige: Rohdateien.kopiere(namen, von: ordner, nach: teilordner))
         case .teilenAbbrechen:
@@ -192,22 +189,6 @@ final class Apphuelle {
             // Die Bilder raeumt schon `Kernempfang` weg, `gezeichnet` liest `Seitenlauf` beim Ankommen.
             break
         }
-    }
-
-    private func merke(_ auftrag: Auftragskopf) {
-        if auftrag.auftrag == "teilen" {
-            ausEnde[auftrag.nummer] = auftrag.inhalt.ausEnde ?? false
-        }
-    }
-
-    private func nimm(_ antwort: Standkopf.Antwort) {
-        if antwort.auftrag == "teilen" {
-            let gemerkt = ausEnde.removeValue(forKey: antwort.nummer) ?? false
-            if antwort.ok {
-                geltendesAusEnde = gemerkt
-            }
-        }
-        notseite.nimm(antwort)
     }
 
     /// Erst die neue Datei unter neuem Namen, dann `eigenes.json`, dann die alte weg (bruecke.md 2.2).

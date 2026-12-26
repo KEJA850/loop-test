@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// Was es unter `seite://app/…` gibt: die drei Dateien der Seite und das gewaehlte Foto. Sonst nichts.

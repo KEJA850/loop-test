@@ -215,13 +215,48 @@ struct SeitenlaufTests {
         #expect(w.gebaut.count == 2)
     }
 
-    @Test func scheitertAuchHeuteKommtGleichDieNotseite() {
+    /// Entscheidung 30: vor der Notseite immer zuerst einmal neu bauen.
+    @Test func scheitertAuchHeuteWirdEinmalNeuGebautDannNotseite() {
         let w = Spielwelt()
-        w.fehler = [.kannNichtZeichnen]
+        w.fehler = [.kannNichtZeichnen, .kannNichtZeichnen]
         w.lauf.starte(.vorne)
-        w.uhr.vor(1)
-        #expect(w.gebaut.count == 1)
+        w.uhr.vor(5)
+        #expect(w.gebaut.count == 2)
         #expect(w.lauf.zustand == .notseite)
+        let gut = Spielwelt()
+        gut.fehler = [.kannNichtZeichnen]
+        gut.lauf.starte(.vorne)
+        gut.uhr.vor(5)
+        #expect(gut.gebaut.count == 2)
+        #expect(gut.lauf.zustand == .steht)
+    }
+
+    @Test func danachZaehltAuchEinAnderesScheitern() {
+        let w = Spielwelt()
+        w.fehler = [.kannNichtZeichnen, .zeichnetNichts]
+        w.lauf.starte(.vorne)
+        w.uhr.vor(20)
+        #expect(w.gebaut.count == 2)
+        #expect(w.lauf.zustand == .notseite)
+    }
+
+    /// Zeichnet sie nach jedem Bauen und scheitert gleich danach wieder, flackerte sie sonst ohne Ende.
+    @Test func stehtSieImmerNurKurzKommtDieNotseite() {
+        let w = Spielwelt().oeffne()
+        for _ in 0..<3 {
+            #expect(w.lauf.zustand == .steht)
+            w.seite!.meldeBild(ok: false)
+            w.uhr.vor(2)
+        }
+        #expect(w.gebaut.count == 3)
+        #expect(w.lauf.zustand == .notseite)
+        // Ueber den Tag verteilt ist es keine Schleife
+        let selten = Spielwelt().oeffne()
+        for _ in 0..<5 {
+            selten.seite!.meldeBild(ok: false)
+            selten.uhr.vor(61)
+            #expect(selten.lauf.zustand == .steht)
+        }
     }
 
     @Test func nullZeichenSindKeinBild() {
@@ -551,7 +586,7 @@ struct SeitenlaufTests {
         w.seite!.schicke("teilen", #"{"was":"daten","aus_ende":false}"#)
         w.sperre(10)
         // Die Dateien werden trotzdem gebaut, das Menue wartet
-        #expect(w.erfuellt == [.datenTeilen])
+        #expect(w.erfuellt == [.datenTeilen(ausEnde: false)])
     }
 
     @Test func abgebrochenesTeilenBautNichtMehr() {
@@ -568,7 +603,7 @@ struct SeitenlaufTests {
         w.uebergabeDauer = nil
         w.seite!.schicke("teilen", #"{"was":"daten","aus_ende":false}"#)
         w.lauf.istAbgestuerzt(1)
-        #expect(w.erfuellt == [.datenTeilen])
+        #expect(w.erfuellt == [.datenTeilen(ausEnde: false)])
     }
 
     // MARK: Ereignisse

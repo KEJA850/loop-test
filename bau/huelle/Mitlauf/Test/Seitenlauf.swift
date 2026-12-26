@@ -111,8 +111,6 @@ final class Seitenlauf {
     private let erfuelle: @MainActor (Wunsch) -> Void
     private let melde: @MainActor (String) -> Void
     weak var flaeche: (any Seitenflaeche)?
-    /// Jeder Auftrag der Seite, bevor ihn der Kern bekommt.
-    var beiAuftrag: (@MainActor (Auftragskopf) -> Void)?
     /// Jede Antwort des Kerns, auch die an niemanden mehr. Kommt vor dem Wunsch dazu.
     var beiAntwort: (@MainActor (Standkopf.Antwort) -> Void)?
     var beiEreignis: (@MainActor (Ereignis) -> Void)?
@@ -254,12 +252,17 @@ final class Seitenlauf {
             istGescheitert()
             return
         }
-        gestorben = gestorben.filter { uhr.sekunden - $0 < Self.absturzzeit } + [uhr.sekunden]
-        if gestorben.count >= Self.abstuerze {
+        if istEineSchleife() {
             gibAuf()
         } else {
             baue()
         }
+    }
+
+    /// Eine Seite, die schon stand, ist wieder weg. Dreimal in einer Minute ist kein Zufall mehr.
+    private func istEineSchleife() -> Bool {
+        gestorben = gestorben.filter { uhr.sekunden - $0 < Self.absturzzeit } + [uhr.sekunden]
+        return gestorben.count >= Self.abstuerze
     }
 
     /// Loops Zuckerspeicher ist bereit oder hat einen Fehler gemeldet.
@@ -281,12 +284,9 @@ final class Seitenlauf {
         }
         #endif
         let kopf = Auftragskopf(text)
-        if let kopf {
-            beiAuftrag?(kopf)
-            // Vor dem Weitergeben: Die Antwort darauf muss schon wissen, zu welchem `laden` sie gehoert.
-            if kopf.auftrag == "laden" {
-                nimmLaden(kopf.nummer)
-            }
+        // Vor dem Weitergeben: Die Antwort darauf muss schon wissen, zu welchem `laden` sie gehoert.
+        if let kopf, kopf.auftrag == "laden" {
+            nimmLaden(kopf.nummer)
         }
         // Schon jetzt um Zeit bitten, nicht erst beim Verlassen (bruecke.md 7.1).
         gibWeiter(text)
@@ -366,12 +366,19 @@ final class Seitenlauf {
     /// Die Seite sagt selbst, dass es nicht geht.
     private func nichtGezeichnet(_ laufend: Int) {
         melde("Seite kann nicht zeichnen")
-        if let antwortLaufend, laufend >= antwortLaufend {
-            // Sie hat die Eingabe schon beiseitegelegt und „Heute“ versucht. Mehr kann eine neue auch nicht.
-            gibAuf()
-        } else {
+        guard let antwortLaufend, laufend >= antwortLaufend else {
+            // Sie konnte den Stand gar nicht erst nehmen.
             istGescheitert()
+            return
         }
+        // Sie hat die Eingabe schon beiseitegelegt und „Heute“ versucht. Einmal bekommt sie noch eine neue Webansicht,
+        // klappt es dann wieder nicht, kommt die Notseite (Entscheidung 30).
+        if zustand == .steht, istEineSchleife() {
+            gibAuf()
+            return
+        }
+        ohneBild = max(ohneBild + 1, Self.versuche - 1)
+        versucheOderGibAuf()
     }
 
     private func merkeZeichendauer(_ laufend: Int) {
@@ -461,7 +468,7 @@ final class Seitenlauf {
         }
         if case .teilenAbbrechen = wunsch {
             ausgang.removeAll { sendung in
-                if case .wunsch(.datenTeilen, _) = sendung {
+                if case .wunsch(.datenTeilen(_), _) = sendung {
                     return true
                 }
                 return false
@@ -642,6 +649,10 @@ final class Seitenlauf {
         } else {
             ohneBild += 1
         }
+        versucheOderGibAuf()
+    }
+
+    private func versucheOderGibAuf() {
         if ohneLaden >= Self.versuche || ohneBild >= Self.versuche {
             gibAuf()
         } else {

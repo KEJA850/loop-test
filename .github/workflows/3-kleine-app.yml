@@ -36,6 +36,7 @@ jobs:
       - name: Entscheidungen der Hülle, ohne Simulator
         run: PRUEFBAU=1 swift test --package-path "$D2/.."
       - name: Simulator suchen
+        if: success() || failure()
         run: |
           xcrun simctl list runtimes
           geraet=$(xcrun simctl list devices available --json | python3 -c '
@@ -49,11 +50,14 @@ jobs:
           xcrun simctl boot "$geraet" || true
           xcrun simctl bootstatus "$geraet"
       - name: Übersetzen
+        id: bau
+        if: success() || failure()
         run: |
           set -o pipefail
           defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
           xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner build-for-testing 2>&1 | tee bau.log | grep -E "error:|warning:|BUILD|TEST BUILD" || { tail -80 bau.log; exit 1; }
       - name: Tests im Simulator
+        if: (success() || failure()) && steps.bau.outcome == 'success'
         run: |
           set -o pipefail
           xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner -resultBundlePath ergebnis.xcresult test-without-building 2>&1 | tee test.log | grep -E "error:|Test Case|D2-MESSUNG|TEST|Executed"
