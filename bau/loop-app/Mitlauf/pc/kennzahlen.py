@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 from bisect import bisect_right
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import cached_property
 
@@ -24,7 +24,8 @@ MINDESTZAHL = 5                              # Boli je Zeile, solange das Diabet
 ABSTAND = timedelta(minutes=15)               # darüber liegen Bolus und Essen zu weit auseinander für einen Vergleich, gemessen in kontrolle/arbeit23/stimmt.md
 TEILE = timedelta(minutes=90)                 # kommt in dieser Zeit nach dem Essensbolus noch Insulin, war es vielleicht eine Dosis in zwei Teilen
 OHNE_BASAL = timedelta(hours=6)               # floss an einem Tag so lange kein Basalinsulin, sagt seine Tagesmenge nichts über ihren Bedarf
-NICHT = ("grenze", "fremd", "offen", "langsam", "abstand", "teile", "ohne")      # was auf „Loops Vorschlag und ihre Dosis“ nicht dabei ist
+VERSCHOBEN = 0.5                             # IE. Verschieben Pausen und Raten von Hand Loops Vorschlag so weit, sagt der Unterschied nichts mehr über den Bolus
+NICHT = ("grenze", "hand", "offen", "langsam", "abstand", "teile", "ohne")      # was auf „Loops Vorschlag und ihre Dosis“ nicht dabei ist
 ETWA_GLEICH = (0.3, 0.1)                     # IE oder Anteil ihrer Dosis, eigene Zahl vom PC-Programm. Das Diabetesteam legt sie fest
 VIERTEL = 15
 DANACH = timedelta(hours=4)                  # so lange zählt der Zucker nach einer Mahlzeit oder Dosis
@@ -235,7 +236,7 @@ class Bericht:
     @cached_property
     def fremd_tage(self) -> set:
         """Tage, an denen die Pumpe mindestens 6 Stunden lang kein Basalinsulin abgab. Dann kam es woanders her, meist als Langzeitinsulin, und das kann sie im Test nicht eintragen. Ihre Tagesmenge ist zu klein und drückt den Schnitt."""
-        return {t.datum for t in self.tage if sum((b - a for a, b, rate, _ in t.basalkurve if not rate), timedelta()) >= OHNE_BASAL}
+        return {t.datum for t in self.tage if sum((b - a for a, b, rate, art in t.basalkurve if not rate and art != "plan"), timedelta()) >= OHNE_BASAL}
 
     def schnitt(self) -> dict:
         """Je Tag im Schnitt und im ganzen Zeitraum. Pausen und geänderte Raten als (Anzahl, Stunden)."""
@@ -256,15 +257,16 @@ class Bericht:
                 "pausen": teile("pause"), "geaendert": teile("geaendert"), "auf_null": sum(not p.pause and 0 in (p.rate, p.prozent) and not p.geloescht and p.beginn < bis and (p.ende or self.r.schluss) > von for p in self.d.pumpe), "pod": sum(u.art == "pod" for u in self.umstaende), "umstaende": Counter(u.art for u in self.umstaende if u.art != "pod")}
 
     def von_hand(self) -> list:
-        """[(gesenkt | erhöht, Anzahl, davon auf 0, [(von, bis), …])]. Die Stunden, in denen es an mindestens der Hälfte der Tage so war. Senkt sie jede Nacht von Hand, ist die Kurve gerade, obwohl der Plan nicht stimmt."""
+        """[(gesenkt | erhöht | pausiert, Anzahl, davon auf 0, [(von, bis), …], [an so vielen Tagen, …])]. Die Stunden, in denen es an mindestens der Hälfte der Tage so war. Senkt sie jede Nacht von Hand, ist die Kurve gerade, obwohl der Plan nicht stimmt."""
         aus, von, bis, ende = [], self.tage[0].von, self.tage[-1].bis, lambda p: p.ende or self.r.schluss
-        for wort, art in (("gesenkt", "weniger"), ("erhöht", "mehr")):
+        for wort, art in (("gesenkt", "weniger"), ("erhöht", "mehr"), ("pausiert", "pausiert")):
             da = [p for p in self.d.pumpe if p.art == art and not p.geloescht and p.beginn < bis and ende(p) > von]
             mitten = [[self.uhr.welt(datetime.combine(t.datum, datetime.min.time()) + timedelta(hours=h, minutes=30)) for t in self.tage] for h in range(24)]
-            oft = [h for h in range(24) if 2 * sum(any(p.beginn <= z < ende(p) for p in da) for z in mitten[h]) >= len(self.tage)]
+            wie_oft = [sum(any(p.beginn <= z < ende(p) for p in da) for z in mitten[h]) for h in range(24)]
+            oft = [h for h in range(24) if 2 * wie_oft[h] >= len(self.tage)]
             stuecke = [(0, 24)] if len(oft) == 24 else [(h, next(n for n in range(h + 1, h + 25) if n % 24 not in oft) % 24 or 24) for h in oft if (h - 1) % 24 not in oft]
-            if da:
-                aus.append((wort, len(da), sum(0 in (p.rate, p.prozent) for p in da), stuecke))
+            if da and (stuecke or art != "pausiert"):                          # einzelne Pausen stehen schon in der Tabelle
+                aus.append((wort, len(da), 0 if art == "pausiert" else sum(0 in (p.rate, p.prozent) for p in da), stuecke, sorted({wie_oft[h] for h in oft})))
         return aus
 
     def _nahe(self, t, von, bis):
@@ -321,12 +323,30 @@ class Bericht:
         """Eine Dosis ohne Essen, und in den 2 Stunden danach steht Essen ohne eigenes Insulin: Sie hat fürs Essen gespritzt, und es kam viel später. Dann verlangt die App „Korrektur“ und danach „Nur Essen“."""
         return not e.bolus.gramm and any(x.bolus.gramm > 0 and not x.gegen and not x.bolus.einheiten and timedelta(0) <= self.gegessen(x) - e.bolus.zeit <= timedelta(hours=2) for x in self.d.eintraege)
 
+    @cached_property
+    def _ohne_grenze(self):
+        """Derselbe Rechner mit einer Sicherheitsgrenze, die nie bremst (54 mg/dL)."""
+        return app_daten.Rechner(replace(self.d, werte=[(a, b, n, [(w[0][0], 54.0)] if n == "Sicherheitsgrenze" else w) for a, b, n, w in self.d.werte]))
+
+    def gebremst(self, e, x):
+        """Hielt Loop sich wegen der Sicherheitsgrenze zurück, ganz oder zum Teil? Dann hängt seine Zahl am tiefen Zucker und nicht an Faktor und Basal. Nur, wenn der PC auf Loops Zahl kommt, sonst wäre es geraten."""
+        if not e.zucker_zeit or not e.berechnet:                               # auch bei 0 IE: Bremst sie bis kurz vor 0, nennt Loop als Grund „zu klein“
+            return False
+        self._ohne_grenze.trend[e.id, ()] = self.r.trend_zeit(e)               # derselbe Trend wie bei Loops echter Zahl
+        mit, ohne = self.r.vorschlag(e)[0], self._ohne_grenze.vorschlag(e)[0]
+        return mit is not None and ohne is not None and abs(mit - x.loop) <= app_daten.GLEICH and ohne - mit > max(ETWA_GLEICH[0], ETWA_GLEICH[1] * x.gegeben) + 1e-6
+
+    def verschoben(self, e):
+        """So viele IE aus Pausen und Raten von Hand rechnet Loop bei diesem Vorschlag mit: was davon noch wirkt, und bei einer laufenden erhöhten Rate auch der Rest bis zum geplanten Ende (LoopDataManager.swift, getPendingInsulin)."""
+        a, t = self.r._lage(e)[0], aw._sek(e.berechnet)
+        return sum(m * (1 - la._anteil_gewirkt(von, bis, t, a.e.modell)) for von, bis, m in la._netto_dosen([d for d in a.dosen(t) if d.art == "basal"], a.basal))
+
     def _nicht_dabei(self, e, x):
         """Warum ein Vorschlag nicht verglichen wird, obwohl es ihn gibt. Alle Werte können stimmen, und trotzdem lägen Loop und sie hier weit auseinander (gemessen mit tests_langsam/stimmt.py)."""
-        if x.loop == 0 and x.grund == "sicherheitsgrenze":                     # da gibt Loop nichts, egal was Faktor und Basal ergeben. Die anderen Gründe für 0 kommen aus der Rechnung und zählen
+        if x.loop == 0 and x.grund == "sicherheitsgrenze" or self.gebremst(e, x):      # da gibt Loop nichts, egal was Faktor und Basal ergeben. Die anderen Gründe für 0 kommen aus der Rechnung und zählen
             return "grenze"
-        if e.ort.date() in self.fremd_tage:                                # Loop glaubt dann, sie habe gar kein Basalinsulin, und schlägt es mit vor
-            return "fremd"
+        if abs(self.verschoben(e)) >= VERSCHOBEN:
+            return "hand"
         if self.offenes_essen(e) or self.essen_folgt(e):
             return "offen"
         if e.bolus.gramm and e.bolus.kh_dauer >= app_daten.TEMPO["langsam"]:

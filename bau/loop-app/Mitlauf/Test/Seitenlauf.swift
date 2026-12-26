@@ -92,6 +92,9 @@ final class Seitenlauf {
         var letzterStand = 0
         var groessterStand = 0
         var gebauteSeiten = 0
+        var start = Startzeiten()
+        /// „Seite steht nach …“, wie im Startprotokoll.
+        var startzeile = ""
     }
 
     private enum Sendung {
@@ -166,6 +169,7 @@ final class Seitenlauf {
         uhr.wecke(in: fristen.bisZucker) { [weak self] in
             self?.lassNachrichtenDurch()
         }
+        messung.start.merke(.fenster, uhr.sekunden)
         if lage == .hinten {
             // Vom Sensor geweckt: Nur die Zeitzone nachsehen (bruecke.md 2.3).
             kern.melde(.zeitzone)
@@ -325,7 +329,15 @@ final class Seitenlauf {
         }
     }
 
+    /// Schritte, die nur die Webansicht selbst sieht.
+    func merke(_ schritt: Startzeiten.Schritt, von nummer: Int) {
+        if nummer == seite {
+            messung.start.merke(schritt, uhr.sekunden)
+        }
+    }
+
     private func nimmLaden(_ nummer: UUID) {
+        messung.start.merke(.laden, uhr.sekunden)
         if messung.bisLaden == nil {
             messung.bisLaden = uhr.sekunden - messung.gebaut
         }
@@ -359,6 +371,10 @@ final class Seitenlauf {
         ohneBild = 0
         if messung.bisBild == nil {
             messung.bisBild = uhr.sekunden - messung.gebaut
+            messung.start.merke(.bild, uhr.sekunden)
+            // Nur die erste Seite nach dem App-Start hat auch den App-Start davor.
+            messung.startzeile = messung.start.zeile(beginn: messung.gebauteSeiten == 1 ? uhr.prozessbeginn : nil)
+            melde(messung.startzeile)
         }
         gibEreignisseFrei()
     }
@@ -439,6 +455,7 @@ final class Seitenlauf {
             return
         }
         zustand = .wartetAufBild
+        messung.start.merke(.antwort, uhr.sekunden)
         antwortLaufend = kopf.laufend
         erwartet = kopf.laufend
         frist.setze(fristen.bisBild)
@@ -618,6 +635,10 @@ final class Seitenlauf {
         messung.gebaut = uhr.sekunden
         messung.bisLaden = nil
         messung.bisBild = nil
+        if messung.gebauteSeiten > 0 {
+            messung.start = Startzeiten()
+        }
+        messung.start.merke(.bauen, uhr.sekunden)
         messung.gebauteSeiten += 1
         #if PRUEFBAU
         pruefschalter?.neueSeite()

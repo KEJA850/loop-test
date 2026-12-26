@@ -361,15 +361,20 @@ def wieder_wie_vorher(d, neu, kennung, zeit, weg=("zucker", "insulin_aktiv", "es
 
 def lauf_muster(von=1, bis=6, tage=20):
     import testdaten_app
+    ausgelassen = 0
     for saat in range(von, bis + 1):
         d = testdaten_app.erzeuge(tage, saat)
+        # Manchmal ist schon die erfundene Datei nicht sauber: ein Nachtrag, eingetragen erst nach dem Senden
+        if ad.lies(json.dumps(d)).unlesbar:
+            ausgelassen += 1
+            continue
         p, kennung, zeit = aus_datei(d)
         p["zeitzonen"] = [{"ab": zeit(d["test_beginn"]), "zone": "Europe/Zurich"}]
         sensor = [[m.ms(zeit(z[0])), z[1], z[2]] for z in d["zucker"] if z[2] != "f"]
         durchgaenge = [json.dumps([z[0], zeit(z[1]), *z[2:]]) for z in d["durchgaenge"]]
         neu, _ = pruefe(p, sensor, durchgaenge, [], zeit(d["erstellt"]), hinweise_erlaubt=ERLAUBT)
         wieder_wie_vorher(d, neu, kennung, zeit)
-    print(f"{bis - von + 1} erfundene Dateien mit {tage} Tagen, {zahl_gleich} Angaben gleich, kein Unterschied")
+    print(f"{bis - von + 1 - ausgelassen} erfundene Dateien mit {tage} Tagen, {ausgelassen} ausgelassen, {zahl_gleich} Angaben gleich, kein Unterschied")
 
 
 def lauf_vorlage(ordner):

@@ -1,0 +1,38 @@
+"""Sagt, warum das Testprogramm abgestürzt ist. In test.log steht nur, dass es neu startete. Aufruf: abstuerze.py <Ordner mit .ips-Dateien> [Datei, in die alles kommt]
+Prüft nichts und ist nie rot, es hilft nur beim Suchen. Gleiche Abstürze stehen einmal da, mit ihrer Anzahl."""
+import json
+import sys
+from pathlib import Path
+
+
+def grund(p):
+    kopf, _, rest = p.read_text(encoding="utf-8", errors="replace").partition("\n")
+    d = json.loads(rest)
+    bilder = [b.get("name", "?") for b in d.get("usedImages", [])]
+    aus = [f"{json.loads(kopf).get('app_name', '?')}: {d.get('exception', {}).get('type', '?')} {d.get('exception', {}).get('signal', '')}"]
+    aus += [f"  {t.strip()[:400]}" for texte in d.get("asi", {}).values() for t in texte]
+    aus += [f"  {t[:400]}" for t in d.get("termination", {}).get("reasons", [])]
+    faden = d.get("threads", [])[d.get("faultingThread", 0)]
+    for f in faden.get("frames", [])[:25]:
+        bild = bilder[f["imageIndex"]] if f.get("imageIndex", -1) < len(bilder) else "?"
+        ort = f" ({f['sourceFile']}:{f.get('sourceLine', '?')})" if "sourceFile" in f else ""
+        aus.append(f"    {bild}: {f.get('symbol', '?')[:160]}{ort}")
+    return "\n".join(aus)
+
+
+def main():
+    gruende = {}
+    for p in sorted(Path(sys.argv[1]).glob("*.ips")):
+        try:
+            g = grund(p)
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+            g = f"{p.name}: nicht lesbar, {type(e).__name__}"
+        gruende.setdefault(g, []).append(p.name)
+    text = "\n\n".join(f"{len(n)}-mal, zuerst {n[0]}\n{g}" for g, n in gruende.items()) or "Kein Absturzbericht gefunden"
+    print(text)
+    if len(sys.argv) > 2:
+        Path(sys.argv[2]).write_text(text + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

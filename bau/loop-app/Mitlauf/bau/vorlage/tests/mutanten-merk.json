@@ -1330,5 +1330,23 @@
  ],
  "Text gelöscht: Die alte Uhrzeit bleibt auf dem Bildschirm": [
   "a5-geloeschter-text-uhrzeit.mjs"
+ ],
+ "Unfertige Zahl fängt neu an": [
+  "a6-unfertige-zahl.mjs"
+ ],
+ "„0,0“ gilt als fertig": [
+  "a6-unfertige-zahl.mjs"
+ ],
+ "Nur „0,“ geht weiter, „1,“ nicht": [
+  "a6-unfertige-zahl.mjs"
+ ],
+ "Fertige Zahl geht weiter statt neu anzufangen": [
+  "a6-unfertige-zahl.mjs"
+ ],
+ "TIEF bei Bluetooth aus: „Schau in die Dexcom-App“": [
+  "a7-bluetooth-aus-tief-hoch.mjs"
+ ],
+ "HOCH bei Bluetooth aus: „Schau in die Dexcom-App“": [
+  "a7-bluetooth-aus-tief-hoch.mjs"
  ]
 }

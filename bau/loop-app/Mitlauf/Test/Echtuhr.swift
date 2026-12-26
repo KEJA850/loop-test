@@ -4,7 +4,11 @@ import Foundation
 @MainActor
 final class Echtuhr: Huellenuhr {
     var sekunden: Double {
-        ProcessInfo.processInfo.systemUptime
+        Laufzeit.jetzt()
+    }
+
+    var prozessbeginn: Double? {
+        Laufzeit.prozessbeginn
     }
 
     var wanduhr: Date {

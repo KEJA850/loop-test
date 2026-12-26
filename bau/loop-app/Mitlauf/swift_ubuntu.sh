@@ -13,9 +13,10 @@ dort() {   # ein Weg, wie er in Ubuntu heißt
   esac
 }
 hier=$(dort "$PWD") || exit 1
-befehl="nice -n 19 $1"; shift; davor=""
+programm="$1"; befehl="nice -n 19 $1"; shift; davor=""
+# Bei bash (loopprobe.sh) steht der Bauordner ohne Namen davor da, dort wird nichts umgerechnet
 for a in "$@"; do
-  if [ "$davor" != --scratch-path ]; then case "$a" in /*|[A-Za-z]:[/\\]*) a=$(dort "$a") || exit 1 ;; esac; fi
+  if [ "$davor" != --scratch-path ] && [ "$programm" != bash ]; then case "$a" in /*|[A-Za-z]:[/\\]*) a=$(dort "$a") || exit 1 ;; esac; fi
   befehl+=" $(printf %q "$a")"; davor="$a"
 done
 if [ -n "${PRUEFDATEI:-}" ]; then ziel=$(dort "$PRUEFDATEI") || exit 1; befehl="PRUEFDATEI=$(printf %q "$ziel") $befehl"; fi      # dorthin schreibt der Test aus T26 seine Datendatei

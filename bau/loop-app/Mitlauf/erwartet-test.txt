@@ -1,20 +1,105 @@
-# T7: erwartete Fehlschläge mit TESTFASSUNG, jeder mit Grund. Nach dem ersten echten Lauf ergänzen.
-rot AlertManagerTests/testIssueAlertOnHandlerCalled T23 gibt Loops Meldungen nicht weiter
-rot AlertManagerTests/testScheduleAlertForWorkoutReminder T23 gibt Loops Meldungen nicht weiter
-rot AlertManagerTests/testLoopDidCompleteRecordsNotifications T23 plant die Mitteilungen zu „Loop rechnet nicht“ nicht ein
-rot AlertManagerTests/testPlaybackPendingImmediateAlert T23 gibt Loops Meldungen nicht weiter
-rot AlertManagerTests/testPlaybackPendingExpiredDelayedNotification T23 gibt Loops Meldungen nicht weiter
-rot AlertManagerTests/testPlaybackPendingDelayedNotification T23 gibt Loops Meldungen nicht weiter
-rot AlertManagerTests/testPlaybackPendingRepeatingNotification T23 gibt Loops Meldungen nicht weiter
+# T7: Was bei test und pruef herauskommen muss. Die erwarteten Fehlschläge stehen in bau/loop/betrieb/erwartet-rot.txt, zusammenstellen.py hängt sie unten an
 # Aus jedem Testbündel eine Klasse, die es nur dort gibt. Die Zahlen sind im Quelltext gezählt, die richtigen kommen aus dem Lauf original.
 muss BolusEntryViewModelTests 59
 muss InsulinMathTests 38
 muss G7GlucoseMessageTests 11
+# Loops eigene Tests, die in den Fassungen test und pruef rot sein müssen, weil Patch 05-mitteilungen genau das zumacht (T23).
+# Ersetzt in erwartet-test.txt die sieben Zeilen mit AlertManagerTests. Geprüft am Mac-Lauf 51902675648, jede gescheiterte Zeile einzeln.
+# Werden sie grün, ist die Sperre weg. In der Fassung original müssen alle 13 grün sein.
+rot AlertManagerTests/testIssueAlertOnHandlerCalled PFLICHT-05-1: Loops Warnung geht weder an ein Fenster noch an eine Mitteilung
+rot AlertManagerTests/testScheduleAlertForWorkoutReminder PFLICHT-05-1: auch die Erinnerung an eine Voreinstellung wird nicht gezeigt, nur gespeichert
+rot AlertManagerTests/testPlaybackPendingImmediateAlert PFLICHT-05-2: Alte Warnungen kommen beim App-Start nicht wieder
+rot AlertManagerTests/testPlaybackPendingDelayedNotification PFLICHT-05-2: Alte Warnungen kommen beim App-Start nicht wieder
+rot AlertManagerTests/testPlaybackPendingExpiredDelayedNotification PFLICHT-05-2: Alte Warnungen kommen beim App-Start nicht wieder
+rot AlertManagerTests/testPlaybackPendingRepeatingNotification PFLICHT-05-2: Alte Warnungen kommen beim App-Start nicht wieder
+rot AlertManagerTests/testLoopDidCompleteRecordsNotifications PFLICHT-05-3: Die vier Stufen „Loop Failure“ werden nicht geplant, darum 0 statt 4
+rot UserNotificationAlertSchedulerTests/testIssueImmediateAlert PFLICHT-05-12: Der Planer gibt iOS keine Mitteilung, darum 0 statt 1
+rot UserNotificationAlertSchedulerTests/testIssueImmediateCriticalAlert PFLICHT-05-12: Der Planer gibt iOS keine Mitteilung, darum 0 statt 1
+rot UserNotificationAlertSchedulerTests/testIssueDelayedAlert PFLICHT-05-12: Der Planer gibt iOS keine Mitteilung, darum 0 statt 1
+rot UserNotificationAlertSchedulerTests/testIssueRepeatingAlert PFLICHT-05-12: Der Planer gibt iOS keine Mitteilung, darum 0 statt 1
+rot UserNotificationAlertSchedulerTests/testIssueMutedAlert PFLICHT-05-12: Der Planer gibt iOS keine Mitteilung, darum 0 statt 1
+rot UserNotificationAlertSchedulerTests/testIssueMutedCriticalAlert PFLICHT-05-12: Der Planer gibt iOS keine Mitteilung, darum 0 statt 1
 # Unsere eigenen Tests, beim Zusammenstellen gezählt
 muss DurchgangTests 1
+gruen DurchgangTests/testErstAbgleichenDannRechnen
 muss GanzerWegTests 1
+gruen GanzerWegTests/testVonIhremJaBisZuLoopsZahl
 muss LoopspeicherTests 24
+gruen LoopspeicherTests/testOhnePumpeKommtEineZahl
+gruen LoopspeicherTests/testOhneFrischenStempelGaebeEsKeineZahl
+gruen LoopspeicherTests/testDieEigeneDosisFehltInLoopsZahlUndStehtDanachDrin
+gruen LoopspeicherTests/testMaximalerBolusDeckelt
+gruen LoopspeicherTests/testDieVierGruendeFuerNull
+gruen LoopspeicherTests/testZuAlterZucker
+gruen LoopspeicherTests/testGarKeinZucker
+gruen LoopspeicherTests/testOhneWerteRechnetLoopNicht
+gruen LoopspeicherTests/testFalscheWerteKommenNieAnLoop
+gruen LoopspeicherTests/testFingertestZaehltNurWennDerSensorZuAltIst
+gruen LoopspeicherTests/testAendernLoeschenUndAndereSorte
+gruen LoopspeicherTests/testFremdeEintraegeBleiben
+gruen LoopspeicherTests/testVerzoegerterBolus
+gruen LoopspeicherTests/testLaufendePauseWaechstMitUndStehtNurEinmalDa
+gruen LoopspeicherTests/testPauseMitEndeGenauBeimBeginnZaehltNicht
+gruen LoopspeicherTests/testLaufendesMehrZaehltMitSeinemRestAuchNachEinemNeustart
+gruen LoopspeicherTests/testDreiStundenOhneSensorKennenDosisUndEssenTrotzdem
+gruen LoopspeicherTests/testPauseOhneSensorZaehltWieEineVonHandBeendete
+gruen LoopspeicherTests/testEineLangePauseSpringtNicht
+gruen LoopspeicherTests/testWerteKommenAlleAnUndMitDerUhrDerPumpe
+gruen LoopspeicherTests/testKeineVoreinstellungUndKeineAutomatikEgalWerFragt
+gruen LoopspeicherTests/testNachJederAenderungKommtDieselbeZahlWieNachEinemNeustart
+gruen LoopspeicherTests/testWirktNochRechnetNachEinerAenderungNeu
+gruen LoopspeicherTests/testGescheitertesSchreibenGibtKeineZahlUndHoltEsNach
 muss MitschriftTests 25
+gruen MitschriftTests/testZehnStellen
+gruen MitschriftTests/testGruende
+gruen MitschriftTests/testUnmoeglicheZahlen
+gruen MitschriftTests/testFuenfzigDavonDreiMitFehler
+gruen MitschriftTests/testNurNachLoopFinished
+gruen MitschriftTests/testAppStartHoltNach
+gruen MitschriftTests/testZweiInEinerSekunde
+gruen MitschriftTests/testZeitumstellung
+gruen MitschriftTests/testNochmalGeholtInAndererZeitzone
+gruen MitschriftTests/testHalbeZeile
+gruen MitschriftTests/testVollePlatte
+gruen MitschriftTests/testGesperrt
+gruen MitschriftTests/testDatenbankNeu
+gruen MitschriftTests/testLoopSpeichertNichts
+gruen MitschriftTests/testTagesdateiFehlt
+gruen MitschriftTests/testAlleTagesdateienFehlen
+gruen MitschriftTests/testTagesdateiVollerUnsinn
+gruen MitschriftTests/testTagesdateiUnlesbar
+gruen MitschriftTests/testMerkerMitFalschemTyp
+gruen MitschriftTests/testAbfrageScheitert
+gruen MitschriftTests/testBremstLoopNie
+gruen MitschriftTests/testLoopsEigeneDurchgaenge
+gruen MitschriftTests/testNeunzigTage
+gruen MitschriftTests/testFuerDenPC
 muss RechenteileTests 14
+gruen RechenteileTests/testGleichesBleibtStehen
+gruen RechenteileTests/testJedesFeldZaehlt
+gruen RechenteileTests/testUeberzaehligesDoppeltesUndFremdes
+gruen RechenteileTests/testStueckOhneDauerWirdNieGeschrieben
+gruen RechenteileTests/testNurEinePauseDieLaengerWirdGiltAlsKleineAenderung
+gruen RechenteileTests/testDieDreiZeitenFuerEssenSindDieVonLoop
+gruen RechenteileTests/testWerteWerdenGenauUmgerechnet
+gruen RechenteileTests/testEinFalscherWertUndLoopBekommtKeinen
+gruen RechenteileTests/testKurveHat25WerteUndNimmtDieRichtigenNachbarn
+gruen RechenteileTests/testFingertestOderSensorAufDieSekunde
+gruen RechenteileTests/testGruende
+gruen RechenteileTests/testImmerNurEinesZugleichUndDerReiheNach
+gruen RechenteileTests/testGenauEineAntwortAuchWennLoopNieZurueckkommt
+gruen RechenteileTests/testFristenAusDemVertrag
 muss SperrenTests 11
+gruen SperrenTests/testGespeichertePumpeBeimStartErgibtKeine
+gruen SperrenTests/testZugewiesenePumpeWirdVerworfen
+gruen SperrenTests/testKeinePumpeZurAuswahlUndKeineLadbar
+gruen SperrenTests/testBolusErgibtEinenFehler
+gruen SperrenTests/testFernbolusErgibtEinenFehler
+gruen SperrenTests/testEmpfehlungDerAutomatikGehtInsLeere
+gruen SperrenTests/testAutomatikBleibtAus
+gruen SperrenTests/testKeineVerbindungZurUhr
+gruen SperrenTests/testLinksWerdenAbgelehnt
+gruen SperrenTests/testSiriVoreinstellungBewirktNichts
+gruen SperrenTests/testSiriEssenOeffnetNichts
 muss VergleichTests 1
+gruen VergleichTests/testSchreibeLagen

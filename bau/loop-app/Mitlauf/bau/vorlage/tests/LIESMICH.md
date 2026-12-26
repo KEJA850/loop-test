@@ -12,7 +12,7 @@
 - **Sommerzeit:** `ABSTAND=120` davor stellt das iPhone der Vorlage auf Sommerzeit, für jede Prüfung hier. Ohne Angabe gilt 60. Die Prüfungen holen sich beides aus `IPH`, `IPHPLUS` und `ZONE` (`beweise/helfer.js`), eine feste 60 bei der Uhr gehört in keine Prüfung
 - **Zeiten:** Einträge und Notizen haben `zeit`, Minuten seit `NULLPUNKT`. Am PC ist das 0 Uhr am 23.12.2026, gestern ist also negativ. `uhrGeht(neu)` lässt die Uhr weiterlaufen
 - **Loop rechnet:** Die Prüfungen setzen `RECHENZEIT = 0`, dann ist Loops Zahl sofort da. Mit `null` kommt sie erst bei `loopFertig()`
-- **runde24:** `nachtrag` vier Punkte aus Fassung 3 des Vertrags und was über die Brücke auffiel. `notiz` ein Ende nie vor dem Beginn (mit Zufall), Nummern nie doppelt
+- **runde24:** `nachtrag` vier Punkte aus Fassung 3 des Vertrags und was über die Brücke auffiel, dazu `a5` Uhrzeit nach gelöschtem Text, `a6` eine unfertige Zahl geht beim erneuten Antippen weiter (jedes Feld mit Ziffern), `a7` TIEF und HOCH bei ausgeschaltetem Bluetooth. `notiz` ein Ende nie vor dem Beginn (mit Zufall), Nummern nie doppelt
 - **Langsamer oder voller Rechner:** `GRENZE=1800 node alle.mjs …` gibt den Prüfrunden 30 Minuten statt 400 Sekunden. Laufen nicht alle, ist das Ergebnis rot
 - **Chrome an einem anderen Ort:** `CHROME=/usr/bin/google-chrome node alle.mjs …`, weitere Schalter in `CHROME_ARGS` (bei GitHub meist `--no-sandbox`). Ohne Angabe gilt der Ort auf diesem PC
 - **Die Seite für die App** prüft `bau/seite/probe` (LIESMICH.md dort)

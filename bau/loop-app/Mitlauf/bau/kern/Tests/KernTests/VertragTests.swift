@@ -36,8 +36,13 @@ final class VertragTests: XCTestCase {
         XCTAssertEqual(JSONLeser.lies(Data(#""\ud83d\udfff""#.utf8)), .text("\u{1F7FF}"))
         XCTAssertEqual(JSONLeser.lies(Data(#""\ud83d\udc00""#.utf8)), .text("\u{1F400}"))
         XCTAssertNil(JSONLeser.lies(Data(#""\ud83d\udbff""#.utf8)))
+        // Swift liest auch „+041“ als Zahl. In JSON gibt es das nicht.
+        for falsch in [#""\u+041""#, #""\u-041""#, #""\u 041""#, #""\u041""#] {
+            XCTAssertNil(JSONLeser.lies(Data(falsch.utf8)), falsch)
+        }
         XCTAssertEqual(JSONLeser.lies(Data(#""\ud800\udc00""#.utf8)), .text("\u{10000}"))
         XCTAssertEqual(JSONLeser.lies(Data(#""\udbff\udfff""#.utf8)), .text("\u{10FFFF}"))
+        XCTAssertEqual(JSONLeser.lies(Data(#""\ud7ff\ue000""#.utf8)), .text("\u{D7FF}\u{E000}"))
         XCTAssertNil(JSONLeser.lies(Data("\"\u{1F}\"".utf8)))
         XCTAssertEqual(JSONLeser.lies(Data("\r\t[\r\n\t1\r]\t".utf8)), .liste([.zahl(1)]))
     }
@@ -153,6 +158,7 @@ final class VertragTests: XCTestCase {
         XCTAssertFalse(try passt("zeitpunkt", "2027-01-30T12:00:00.000Z"))
         for (muster, gut, schlecht) in [
             (Muster.halbeStunde, ["00:00", "09:30", "23:30"], ["24:00", "9:30", "09:15", "09:3", "09:300", "0930"]),
+            (Muster.datum, ["2027-02-03", "2000-01-01", "2099-12-31"], ["1999-12-31", "2027-02-30", "2027-13-01", "2027-2-3", "20", "2027-02-03T"]),
             (.abdruck, ["0123456789abcdef"], ["0123456789ABCDEF", "0123456789abcde", "0123456789abcdef0"]),
             (.ohneRand, ["a", "a b", "ä"], [" a", "a ", " ", "\u{a0}a", "a\n"]),
             (.bild, ["seite://app/bild/5F0C3B1E-7A52-4C0B-9A57-0D1E5B7C2A11.jpg"], ["seite://app/bild/x.jpg", "http://app/bild/5F0C3B1E-7A52-4C0B-9A57-0D1E5B7C2A11.jpg", "seite://app/bild/5F0C3B1E-7A52-4C0B-9A57-0D1E5B7C2A11.png"]),

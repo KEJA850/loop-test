@@ -10,7 +10,9 @@ def versuch(p, tun):
     except Exception as e: weg.append(f"{p.as_posix()}: {type(e).__name__} {str(e).splitlines()[0][:150] if str(e) else ''}")
 auf_github = "GITHUB_ACTIONS" in os.environ
 # Der Ablauf holt Loops Original in den Arbeitsordner und unser Projekt nach eigen. Dort liegen die Abläufe, die GitHub wirklich startet. Loops eigene liegen im Arbeitsordner nur herum
-unsere = ws / "eigen/.github/workflows"
+# Im privaten Projekt liegen sie im Arbeitsordner selbst, zu erkennen an der Sperre in „4. Build Loop“
+unsere = ws / "eigen/.github/workflows"; privat = ws / ".github/workflows/build_loop.yml"
+if not unsere.is_dir() and privat.is_file() and ablaeufe_pruefen.NUR_PRIVAT["name"] in privat.read_text(encoding="utf-8"): unsere = privat.parent
 ablaeufe = sorted(unsere.glob("*.yml"))
 if not ablaeufe: (weg if auf_github else hinweise).append("Unsere Abläufe sind nicht geprüft, eigen/.github/workflows fehlt. Auf Kevins PC ist das richtig, dort prüft sie zusammenstellen.py")
 try:

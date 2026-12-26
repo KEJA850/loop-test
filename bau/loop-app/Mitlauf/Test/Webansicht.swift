@@ -279,7 +279,7 @@ final class Seitenfenster: NSObject {
         self.huelle = huelle
         let einstellung = WKWebViewConfiguration()
         // Beides muss stehen, bevor die Webansicht entsteht (bruecke.md 7.1).
-        einstellung.setURLSchemeHandler(Adressen(huelle.quelle), forURLScheme: Seitenquelle.schema)
+        einstellung.setURLSchemeHandler(Adressen(huelle, nummer), forURLScheme: Seitenquelle.schema)
         // Nichts davon soll auf der Platte landen. Gesichert wird nur ueber den Kern.
         einstellung.websiteDataStore = .nonPersistent()
         // Keine Links aus Telefonnummern oder Uhrzeiten.
@@ -309,6 +309,7 @@ final class Seitenfenster: NSObject {
         guard let adresse = URL(string: Seitenquelle.start) else {
             return
         }
+        huelle.lauf.merke(.angelegt, von: nummer)
         ansicht.load(URLRequest(url: adresse))
     }
 
@@ -407,14 +408,17 @@ private final class Empfaenger: NSObject, WKScriptMessageHandler {
 /// Beantwortet `seite://app/…`. Alles liegt da, darum ist jede Antwort sofort fertig, und es gibt nichts abzubrechen.
 @MainActor
 private final class Adressen: NSObject, WKURLSchemeHandler {
-    private let quelle: Seitenquelle
+    private let huelle: Apphuelle
+    private let nummer: Int
 
-    init(_ quelle: Seitenquelle) {
-        self.quelle = quelle
+    init(_ huelle: Apphuelle, _ nummer: Int) {
+        self.huelle = huelle
+        self.nummer = nummer
     }
 
     func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
-        guard let adresse = urlSchemeTask.request.url, let datei = quelle.datei(adresse),
+        huelle.lauf.merke(.gefragt, von: nummer)
+        guard let adresse = urlSchemeTask.request.url, let datei = huelle.quelle.datei(adresse),
               let antwort = HTTPURLResponse(url: adresse, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: datei.kopfzeilen) else {
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
             return
@@ -422,6 +426,10 @@ private final class Adressen: NSObject, WKURLSchemeHandler {
         urlSchemeTask.didReceive(antwort)
         urlSchemeTask.didReceive(datei.inhalt)
         urlSchemeTask.didFinish()
+        // Das Programm der Seite kommt als Letztes.
+        if adresse.lastPathComponent == "seite.js" {
+            huelle.lauf.merke(.uebergeben, von: nummer)
+        }
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: any WKURLSchemeTask) {}

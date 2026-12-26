@@ -15,6 +15,7 @@ huelle Mitlauf/Test/Pruefschalter.swift
 huelle Mitlauf/Test/Pruefseite.swift
 huelle Mitlauf/Test/Seitenlauf.swift
 huelle Mitlauf/Test/Seitenquelle.swift
+huelle Mitlauf/Test/Startzeiten.swift
 huelle Mitlauf/Test/Tagesdateien.swift
 huelle Mitlauf/Test/Teilablauf.swift
 huelle Mitlauf/Test/TestDatei.swift

@@ -3,5 +3,6 @@ patches/*.patch text eol=lf
 *.py text eol=lf
 *.yml text eol=lf
 *.xcconfig text eol=lf
+*.txt text eol=lf
 # Seite, Kern, Beispiele und Vorlage kommen unverändert an, auch die Zeilenenden
 Mitlauf/bau/** -text

@@ -6,6 +6,9 @@ protocol Huellenuhr: AnyObject {
     /// Sekunden, die nie zurueckspringen, auch nicht, wenn jemand die Uhr am iPhone verstellt. Nur fuer Abstaende.
     var sekunden: Double { get }
 
+    /// Wann die App gestartet wurde, auf derselben Uhr. `nil`: nicht bekannt.
+    var prozessbeginn: Double? { get }
+
     /// Was die Uhr am iPhone zeigt. Nur fuer die volle Minute und fuer `jetzt` in eigenen Auftraegen.
     var wanduhr: Date { get }
 

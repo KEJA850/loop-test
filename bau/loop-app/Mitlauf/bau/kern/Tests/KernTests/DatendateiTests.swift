@@ -149,6 +149,15 @@ final class DatendateiTests: XCTestCase {
         ]), "ab Testbeginn, nach Zeit, mit dem Abstand von damals, Geloeschtes nicht")
     }
 
+    func testVorDerErstenZeitzoneGiltDieErste() throws {
+        var p = try protokoll()
+        p.testBeginn = try zeit(um("08:00:00.000"))
+        p.zeitzonen = try XCTUnwrap(Zeitzonenliste().ergaenzt(zone: testzone("Europe/Zurich"), jetzt: zeit(um("09:00:00.000")).datum))
+        p.zeitzonen = try XCTUnwrap(p.zeitzonen.ergaenzt(zone: testzone("Asia/Kolkata"), jetzt: zeit(um("10:00:00.000")).datum))
+        p.fingertests = []
+        XCTAssertEqual(try daten(p, sensor: [Sensorwert(zeit: zeit(um("08:30:00.000")).datum, art: .zahl(90))]).stelle("zucker.0.0"), .text(um("08:30:00.000")))
+    }
+
     // MARK: Durchgaenge
 
     private func durchgang(_ zeit: String, zucker: String? = nil, _ rest: String = "null,0.4512,30,104.2,71.8,1.35,0,24") -> String {
@@ -175,6 +184,8 @@ final class DatendateiTests: XCTestCase {
         XCTAssertEqual(d.dropFirst().first, JSONLeser.lies(Data(gut.utf8)))
         XCTAssertEqual(d.last, JSONLeser.lies(Data(mitGrund.utf8)))
         XCTAssertEqual(d.first?.alsListe.suffix(3), [.zahl(0.001), .zahl(0), .zahl(24)])
+        XCTAssertNotNil(Durchgangszeile(durchgang(um("08:00:00.000"), "null,1,30,99999,1,1,1,1")))
+        XCTAssertNil(Durchgangszeile(durchgang(um("08:00:00.000"), "null,1,30,-100000,1,1,1,1")))
         // Wie viele wegblieben, steht bei den Notizen. Leere Zeilen und doppelte zaehlen nicht.
         let notizen = String(decoding: try XCTUnwrap(dateien(p, durchgaenge: zeilen).last).inhalt, as: UTF8.self)
         XCTAssertTrue(notizen.contains("\nZeilen von Loops Durchgängen, die nicht lesbar sind: 13\n"), notizen)
@@ -234,6 +245,10 @@ final class DatendateiTests: XCTestCase {
         p.eintraege[0].jetzt.ohneVergleich = .unklar
         p.eintraege[0].jetzt.loopFehler = "missingDataError"
         p.eintraege[1].jetzt.ohneVergleich = .unklar
+        // Stehen zwei Fehler da, zaehlt der juengste.
+        var davor = p.eintraege[0].jetzt
+        davor.loopFehler = "frueher"
+        p.eintraege[0].frueher = [FruehererStand(bis: p.geschrieben, stand: davor)]
         let text = String(decoding: try XCTUnwrap(dateien(p, start: ["03.02.2027, 07:02:11 Uhr: App gestartet", ""], zuletzt: zuletzt).last).inhalt, as: UTF8.self)
         XCTAssertEqual(text, """
             Notizen zur Testfassung 1

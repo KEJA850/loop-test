@@ -59,6 +59,10 @@ final class StandTests: XCTestCase {
             .felder(["art": .text(art), "wert": wert, "zeit": um])
         }
         XCTAssertEqual(try feld(.alt(letzter: messwert(.zahl(100)))), erwartet("alt", letzter: letzter("wert", .zahl(100))))
+        // Die Raender des Messbereichs sind noch gemessen, daneben steht keine Zahl.
+        for (zahl, art) in [(40, "wert"), (400, "wert"), (39, "tief"), (401, "hoch")] {
+            XCTAssertEqual(try feld(.alt(letzter: messwert(.zahl(zahl)))), erwartet("alt", letzter: letzter(art, art == "wert" ? .zahl(Double(zahl)) : .null)))
+        }
         XCTAssertEqual(try feld(.alt(letzter: messwert(.tief))), erwartet("alt", letzter: letzter("tief", .null)))
         XCTAssertEqual(try feld(.alt(letzter: messwert(.hoch))), erwartet("alt", letzter: letzter("hoch", .null)))
         XCTAssertEqual(try feld(.waermt(letzter: messwert(.zahl(100)))), erwartet("waermt", letzter: letzter("wert", .zahl(100))))

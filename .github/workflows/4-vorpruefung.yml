@@ -64,5 +64,8 @@ jobs:
           persist-credentials: false
       - name: Original prüfen und unseren Ordner darüberlegen
         run: python3 eigen/bau/loop-app/Mitlauf/darueberlegen.py
+      # Auf dem kleinen Rechner bei GitHub nur drei Chrome zugleich. Mit sechs brauchten manche Beweise länger als ihre 50 Sekunden und wurden ohne ein Wort beendet
       - name: Beweise
+        env:
+          GLEICHZEITIG: 3
         run: bash Mitlauf/vorpruefung.sh alle nur-beweise

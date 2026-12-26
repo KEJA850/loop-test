@@ -211,7 +211,7 @@ def _laut_pumpe(b, v):
         a, z = max(ab.date(), von) if i else von, min(v.uhren[i + 1][0].date(), bis) if i + 1 < len(v.uhren) else bis
         if abs(m) < pv.SPRUNG or a > z:
             continue
-        sicher, stuecke = v.uhr_sicher(i), []
+        stuecke = []
         for t in (t for t in b.tage if a <= t.datum <= z):                     # je Tag gegen das iPhone: `m` ist nur der Abstand zu dem, was in der App steht, und die Uhr am iPhone kann mitten im Abschnitt springen
             if stuecke and t.datum == z and i + 1 < len(v.uhren):              # am letzten Tag steht in der App oft schon der neue Stand
                 stuecke[-1][1] = z
@@ -223,11 +223,11 @@ def _laut_pumpe(b, v):
             else:
                 stuecke.append([t.datum, t.datum, echt])
         for x, y, echt in stuecke:
-            wie = "wie das iPhone" if abs(echt) < pv.VERSATZ_AB else f"rund {abs(echt)} Minuten {'vor' if echt > 0 else 'nach'}, verglichen mit dem iPhone"
-            werte.append(f"{'Am ' + kurz(x) if x == y else f'Vom {kurz(x)} bis {kurz(y)}'} ging die Uhr der Pumpe {wie}, " + ("in der App steht es anders." if sicher else "oder die Boli stehen hier mit einer anderen Uhrzeit."))
-        for t in tage if sicher else ():
+            wie = "wie das iPhone, anders als in der App steht" if abs(echt) < pv.VERSATZ_AB else f"rund {abs(echt)} Minuten {'vor' if echt > 0 else 'nach'}, verglichen mit dem iPhone"
+            werte.append(f"{'Am ' + kurz(x) if x == y else f'Vom {kurz(x)} bis {kurz(y)}'} ging die Uhr der Pumpe {wie}, oder die Boli stehen hier mit einer anderen Uhrzeit.")
+        for t in tage if v.spricht_fuer_uhr(i) else ():                        # da stehen die Boli nicht einzeln als „andere Uhrzeit“ da
             if a <= t <= z:
-                je_tag.setdefault(t, {})["andere Uhr"] = []
+                je_tag.setdefault(t, {}).setdefault("andere Uhrzeit", [])
     laut = f"Laut Pumpenexport vom {kurz(von)} bis {kurz(bis)}: "
     zusatz = lambda w: "laut Pumpe " + ", ".join(f"{mal(len(l), 'Bolus', 'Boli')} mehr ({ie(kz.je2(sum(l)))} IE)" if wort == "Bolus" else f"{len(l)} mal {wort}" if len(l) > 1 else wort for wort, l in w.items())
     return (f"<b>{laut}</b>" + ", ".join(teile) + "." if teile else ""), {t: ", " + zusatz(w) for t, w in je_tag.items()}, (laut + " ".join(werte) if werte else "")
@@ -294,8 +294,8 @@ def _insulin(b, e, umstaende, laut="") -> list:
             + ('' if umstaende else 'Umstände wie Krankheit sind in diesem Bericht nicht enthalten.'))
     fuss = lambda t: f'<p class="legende1">{t.strip()}</p>' if t.strip() else ""
     von_hand = b.von_hand(); stunden = lambda z: "den ganzen Tag" if z == [(0, 24)] else "von " + " und ".join(f"{x} bis {y}" for x, y in z) + " Uhr"
-    hand = ", ".join(f"{n} mal {w}" + (f" (davon {null} mal auf 0)" if null else "") + (f", oft {stunden(z)}" if z else "") for w, n, null, z in von_hand)
-    hand = (f"<b>Rate von Hand:</b> {hand}. " + ("Die Kurve zeigt diese Stunden mit der geänderten Rate, nicht mit dem Plan. " if any(z for *_, z in von_hand) else "")) if hand else ""
+    hand = ", ".join(f"{n} mal {w}" + (f" (davon {null} mal auf 0)" if null else "") + (f", {stunden(z)} an {' bis '.join(map(str, an[:1] + an[1:][-1:]))} von {len(b.tage)} Tagen" if z else "") for w, n, null, z, an in von_hand)
+    hand = (f"<b>Rate von Hand{' und Pausen' * any(w == 'pausiert' for w, *_ in von_hand)}:</b> {hand}. " + ("" if not any(an for *_, an in von_hand) else "Die Kurve zeigt diese Stunden mit der geänderten Rate, nicht mit dem Plan. " if all(an[0] == len(b.tage) for *_, an in von_hand if an) else "Nur an diesen Tagen zeigt die Kurve die geänderte Rate, an den anderen den Plan. ")) if hand else ""
     davor = _nicht_lesbar(b, umstaende) + f"{laut} " * bool(laut) + f"<b>Umstände, von ihr eingetragen:</b> {arten}. " * bool(umstaende) + hand
     alles = davor + zum_essen + basal + allgemein                              # ein Absatz, sonst beginnt jede Angabe eine neue Zeile
     if len(umbruch(alles.replace("<b>", "").replace("</b>", ""), UNTEN_BREIT)) <= INSULIN_ZEILEN:
@@ -317,7 +317,7 @@ def _vorschlag(b, e, v, mindest, kurven) -> str:
     neu = _geaendert(b, "Uhr", "Maximale Basalrate")
     neu = f" Im Zeitraum geändert, jeder Vorschlag ist mit dem Wert von damals gerechnet: {neu}" if neu else ""
     n, korr = k["nicht"], sum(not mahlzeit for *_, mahlzeit in v["punkte"])
-    nicht = ", ".join(s for s, da in ((f"{n['grenze']} mal schlug Loop wegen der Sicherheitsgrenze 0 vor", n["grenze"]), (f"{n['fremd']} an Tagen, an denen die Pumpe mindestens 6 Stunden kein Basalinsulin abgab", n["fremd"]), (f"{n['offen']} mal stand davor oder bald danach Essen ohne Insulin", n["offen"]), (f"{n['langsam']} mal langsames Essen", n["langsam"]),
+    nicht = ", ".join(s for s, da in ((f"{n['grenze']} mal hielt Loop sich wegen der Sicherheitsgrenze zurück", n["grenze"]), (f"{n['hand']} mal wirkte noch eine Pause oder eine Rate von Hand", n["hand"]), (f"{n['offen']} mal stand davor oder bald danach Essen ohne Insulin", n["offen"]), (f"{n['langsam']} mal langsames Essen", n["langsam"]),
                                       (f"{n['abstand']} mal lagen Bolus und Essen über {int(kz.ABSTAND.total_seconds() // 60)} Minuten auseinander", n["abstand"]),
                                       (f"{n['teile']} mal kam in den {int(kz.TEILE.total_seconds() // 60)} Minuten danach noch Insulin dazu", n["teile"]), (f"{n['ohne']} ohne Vergleich", n["ohne"])) if da)
     unten = ["Insulin aktiv unter 0: Davor floss weniger Basalinsulin als im Plan."] if any((g["aktiv"] or 0) < 0 for g in v["groesste"]) else []
@@ -371,7 +371,8 @@ def _werte(b, e, laut=""):
         return f"<h3>{NAMEN.get(name, name)}</h3>{tabelle(('ab', _einheit(name, e)), zeilen)}"
     ende = b.tage[-1].bis - timedelta(seconds=1)                           # beide Uhren am Ende des Zeitraums, nicht heute
     abstand = (w["Uhr"] - (b.uhr.ort(ende) - ende).total_seconds()) / 60
-    tage = [(t.datum, kz.rund((b.r.stand(u)["Uhr"] - (b.uhr.ort(u) - u).total_seconds()) / 60)) for t in b.tage for u in [t.von + timedelta(hours=12)]]
+    neben = lambda u: kz.rund((b.r.stand(u)["Uhr"] - (b.uhr.ort(u) - u).total_seconds()) / 60)
+    tage = [(t.datum, max(l, key=abs) if sum(abs(m) >= pv.SPRUNG for m in l) >= 6 else 0) for t in b.tage for l in [[neben(t.von + timedelta(hours=h, minutes=30)) for h in range(int(t.stunden))]]]      # ein Tag zählt, wenn es an ihm mindestens 6 Stunden so war
     anders = [(t, m) for t, m in tage if abs(m) >= pv.SPRUNG]
     if anders and "Uhr" not in fehlt and any(abs(m - abstand) >= pv.SPRUNG for _, m in tage):      # eine Reise mitten im Zeitraum: Am Ende passt wieder alles, und eine Änderung an der Pumpe gab es nicht
         am, von = [f"{t:%d.%m.}" for t, _ in anders], [abs(m) for _, m in anders]
@@ -681,8 +682,8 @@ def automatik(d, tage=14, grenzen=None, arten=("basal", "bolus"), vergleich=None
     besondere = [kurz(t.datum) for t in b.tage if t.datum.isoformat() in d.besonders]
     anders += f" Dabei {'ist ein besonderer Tag' if len(besondere) == 1 else 'sind besondere Tage'}: {', '.join(besondere)}" if besondere else ""
     laut, _, uhren = _laut_pumpe(b, vergleich)
-    if "in der App steht es anders" in uhren:
-        laut += " " * bool(laut) + "Laut Pumpenexport ging die Uhr der Pumpe zum Teil anders, als in der App steht. „Der Plan“ ist dort verschoben."
+    if "ging die Uhr der Pumpe" in uhren:
+        laut += " " * bool(laut) + "Vielleicht ging die Uhr der Pumpe zum Teil anders, als in der App steht. Dann ist „Der Plan“ dort verschoben."
     probe, teile, nie = au.probe(zeilen), [], [("nie", "")]
     anzahl = lambda je: tabelle(None, [(escape(k), oft(v)) for k, v in je.items()] or nie, "mal")
     fall = lambda f: (f"{ort(f.tief_um):%d.%m. %H:%M}", e(f.tief), f"{ort(f.von):%H:%M}" + (f" bis {ort(f.bis):%H:%M}" if f.bis != f.von else ""), f.anzahl)

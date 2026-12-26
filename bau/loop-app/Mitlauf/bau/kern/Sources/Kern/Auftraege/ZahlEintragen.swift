@@ -4,7 +4,6 @@ import Foundation
 struct ZahlEintragen: Handlung {
     static let name = "zahl_eintragen"
     static let phase = Phase.bereit
-    static let nachher = Nachher.abgleich
 
     private static let schritt = 0.05
 

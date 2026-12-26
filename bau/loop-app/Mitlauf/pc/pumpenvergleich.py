@@ -18,7 +18,9 @@ RATE_GLEICH = 0.051                                # IE/h, der DASH rundet auf 0
 NACHHER, GETROFFEN = timedelta(hours=1), 0.15      # Nachkorrigieren: bis eine Stunde nach dem Aufdecken und so nah an Loops Zahl
 VERSATZ_AB, VERSATZ_BOLI = 5, 5                    # Minuten und wie viele Boli es dafür braucht
 SPRUNG = 15                                        # Minuten, ab da wurde die Uhr umgestellt
-UHR_SICHER = 45                                    # Minuten. Darunter können auch die Boli mit einer anderen Uhrzeit eingetragen sein
+GLEICH_BOLI, GLEICH_NAH, GLEICH_ANTEIL = 5, 5, .85  # fast alle gleich weit daneben: mindestens so viele Boli, höchstens so viele Minuten neben der Mitte, dieser Anteil. Gemessen in kontrolle/arbeit26/stimmt.md
+STOERT_AB = 35                                     # Minuten. Ab da verschiebt ein zu spät eingetragener Bolus Loops Vorschlag um mehr als „etwa gleich“
+SPRICHT_AB = 45                                    # Minuten. Darunter ist es genauso gut ein bisschen spätes Eintragen
 HALBE = timedelta(minutes=30)                      # Schritt im Basalplan vom DASH
 PLAN_GLEICH = 0.026                                # IE/h, eine Stufe vom DASH sind 0,05
 
@@ -31,6 +33,7 @@ class Paar:
     minuten: int = 0
     was: str = ""
     welt: datetime | None = None                   # Weltzeit, für die Rechnung danach
+    stoert: bool = True                            # False: andere Uhrzeit, aber zu wenig, um die Vergleiche danach zu verfälschen
     ab_app: datetime | None = None                 # nur bei „andere Zeiten“: Beginn in der App, nach der Uhr der Pumpe
 
 
@@ -71,7 +74,7 @@ class Vergleich:
     basal_da: bool = False                                  # Der Export hat Basaldaten
     verzoegert_bekannt: bool = True                         # False: Der Export sagt nicht, was verzögert war
     unlesbar: set = field(default_factory=set)              # Arten, von denen in der Datei etwas nicht lesbar ist: Ob es in der App fehlt, weiß dann niemand
-    uhr_offen: set = field(default_factory=set)             # Nummern der Abschnitte, in denen es auch an den Einträgen liegen kann: Pausen und Raten zeigen, dass die Uhr stimmt, es sind zu wenige Boli, oder die Boli streuen und keine zwei Pausen belegen den Abstand
+    uhr_offen: set = field(default_factory=set)             # Nummern der Abschnitte, in denen es auch an den Einträgen liegen kann: Pausen und Raten zeigen, dass die Uhr stimmt, es sind zu wenige Boli, oder sie streuen
     uhren: list = field(default_factory=list)               # (ab, Minuten) je Abschnitt: So viel später stehen dieselben Boli an der Pumpe
 
     abstaende: list = field(default_factory=list)           # (Uhrzeit an der Pumpe, Minuten) je Bolus, daraus `uhren`
@@ -81,24 +84,24 @@ class Vergleich:
         """Der letzte Abschnitt, None bei zu wenigen Boli."""
         return self.uhren[-1][1] if self.uhren else None
 
-    def uhr_sicher(self, i):
-        """Geht die Uhr in diesem Abschnitt sicher anders? Sonst können auch die Boli mit einer anderen Uhrzeit eingetragen sein."""
-        return abs(self.uhren[i][1]) >= UHR_SICHER and i not in self.uhr_offen
+    def spricht_fuer_uhr(self, i):
+        """Liegen in diesem Abschnitt fast alle Boli gleich weit daneben, und weit? Sicher ist es nie: Trägt sie alles genau eine Stunde später ein, sieht es genauso aus. Darum steht überall „oder“."""
+        return abs(self.uhren[i][1]) >= SPRICHT_AB and i not in self.uhr_offen
 
     def stoerungen(self):
         """Weltzeiten, ab denen Loop mit falschem Insulin rechnete."""
-        return sorted([p.welt for n in BOLI for p in getattr(self, n)] + self.basal_ab)
+        return sorted([p.welt for n in BOLI for p in getattr(self, n) if p.stoert] + self.basal_ab)
 
     def _uhr_satz(self) -> list:
         if all(abs(m) < VERSATZ_AB for _, m in self.uhren):
             return []
-        if len(self.uhren) == 1 and not self.uhr_sicher(0):                   # das kann auch spätes Eintippen sein
+        dafuer = " Fast alle liegen gleich weit daneben, das spricht für die Uhr." if any(map(self.spricht_fuer_uhr, range(len(self.uhren)))) else ""
+        if len(self.uhren) == 1:
             m = self.versatz
             return [f"Dieselben Boli stehen an der Pumpe im Mittel {abs(m)} Minuten {'später' if m > 0 else 'früher'} als in der App. Entweder geht ihre Uhr {'vor' if m > 0 else 'nach'}, dann bitte in der App „Uhr an der Pumpe“ prüfen, "
-                    f"oder die Boli wurden mit einer {'früheren' if m > 0 else 'späteren'} Uhrzeit eingetragen. Bitte nachfragen."]
-        teil = lambda i, ab, m: ("" if len(self.uhren) == 1 else f"ab {ab:%d.%m.} " if i else "zuerst ") + ("gleich" if abs(m) < VERSATZ_AB else f"rund {abs(m)} Minuten {'vor' if m > 0 else 'nach'}")
-        vorne = "Entweder geht die Uhr an der Pumpe anders, als in der App steht, oder die Boli wurden mit einer anderen Uhrzeit eingetragen: " if any(abs(m) >= VERSATZ_AB and not self.uhr_sicher(i) for i, (_, m) in enumerate(self.uhren)) else "Die Uhr an der Pumpe geht anders, als in der App steht: "
-        return [vorne + ", ".join(teil(i, *u) for i, u in enumerate(self.uhren)) + ". Bitte dort „Uhr an der Pumpe“ prüfen. Uhrzeiten hier nach der Uhr der Pumpe."]
+                    f"oder die Boli wurden mit einer {'früheren' if m > 0 else 'späteren'} Uhrzeit eingetragen.{dafuer} Bitte nachfragen. Uhrzeiten hier nach der Uhr der Pumpe."]
+        teil = lambda i, ab, m: (f"ab {ab:%d.%m.} " if i else "zuerst ") + ("gleich" if abs(m) < VERSATZ_AB else f"rund {abs(m)} Minuten {'vor' if m > 0 else 'nach'}")
+        return ["Entweder geht die Uhr an der Pumpe anders, als in der App steht, oder die Boli wurden mit einer anderen Uhrzeit eingetragen: " + ", ".join(teil(i, *u) for i, u in enumerate(self.uhren)) + f".{dafuer} Bitte dort „Uhr an der Pumpe“ prüfen. Uhrzeiten hier nach der Uhr der Pumpe."]
 
     def _plan_satz(self) -> list:
         if not self.basalplan:
@@ -237,17 +240,21 @@ def vergleiche(d, pumpe) -> Vergleich:
         if einzeln := [(x[1], x[2], am_rand(x)[0]) for x in dort if am_rand(x) and not passt(x, (x[1] - weg(x[1])).total_seconds() / 60)]:
             if umst((anders := mit(gilt, einzeln))[0]) < umst(v):
                 v, weg = anders
-        wenige = {i for i, (a, _) in enumerate(uhren) if len(uhren) > 1 and sum(a <= b.zeit < (uhren[i + 1][0] if i + 1 < len(uhren) else datetime.max) for b in pumpe.boli) < VERSATZ_BOLI}
-        def belegt(i, x):
-            """Eine falsche Uhr verschiebt jeden Bolus gleich weit, zu spät Eingetragenes streut. Streuen die Boli, müssen zwei Pausen oder Raten mit genau diesem Abstand passen. Eine allein kann auch falsch eingetragen sein."""
-            hier = lambda t: (i == 0 or uhren[i][0] <= t) and (i + 1 == len(uhren) or t < uhren[i + 1][0])
-            l = [m for t, m in abstaende if hier(t)]
-            return sum(abs(m - median(l)) <= 5 for m in l) >= .8 * len(l) or sum(hier(y[1]) and passt(y, x) for y in dort) >= 2
-        ohne_beleg = {i for i, (_, x) in enumerate(gilt) if abs(x) >= VERSATZ_AB and not belegt(i, x)}
-        v.uhr_offen, v.uhren = stimmt | wenige | ohne_beleg, [(a, m if i in stimmt else x) for i, ((a, m), (_, x)) in enumerate(zip(uhren, gilt))]
-        zeigt = lambda t: next((x for _, m in gilt for x in [t + timedelta(minutes=m)] if weg(x) == t), t)      # verglichen ist umgerechnet, hinschreiben muss man die Uhrzeit, die im Export steht
+        nr = lambda t: max((i for i, (a, _) in enumerate(uhren) if a <= t), default=0)
+        def belegt(i):
+            """Eine falsche Uhr verschiebt jeden Bolus gleich weit, zu spät Eingetragenes streut. Pausen und Raten belegen nichts, die kann sie genauso zu spät eintragen."""
+            l = [m for t, m in abstaende if nr(t) == i]
+            return len(l) >= GLEICH_BOLI and sum(abs(m - median(l)) <= GLEICH_NAH for m in l) >= GLEICH_ANTEIL * len(l)
+        offen = {i for i, (_, x) in enumerate(gilt) if abs(x) >= VERSATZ_AB and not belegt(i)}
+        # Ist offen, ob es die Uhr ist, stehen die Boli da, wie sie eingetragen sind: Dass App und Pumpe verschiedene Uhrzeiten haben, stimmt immer. Über 90 Minuten war es eine Reise
+        ohne = [(a, 0 if i in offen and abs(x) <= 90 else x) for i, (a, x) in enumerate(gilt)]
+        boli, weg_boli = mit(ohne) if ohne != gilt else (v, weg)
+        boli.zeit = [replace(p, stoert=abs(p.minuten) >= STOERT_AB or ohne[nr(p.ort)] == gilt[nr(p.ort)]) for p in boli.zeit]
+        v.gleich, v.uhr_offen, v.uhren = boli.gleich, stimmt | offen, [(a, m if i in stimmt else x) for i, ((a, m), (_, x)) in enumerate(zip(uhren, gilt))]
+        zeigt = lambda t, l, weg: next((x for _, m in l for x in [t + timedelta(minutes=m)] if weg(x) == t), t)      # verglichen ist umgerechnet, hinschreiben muss man die Uhrzeit, die im Export steht
         for n in LISTEN:
-            setattr(v, n, [replace(p, ort=zeigt(p.ort), ab_app=p.ab_app and zeigt(p.ab_app)) for p in getattr(v, n)])
+            aus, *wie = (v, gilt, weg) if n.startswith("basal") else (boli, ohne, weg_boli)      # Pausen und Raten mit der Uhr, die am besten passt
+            setattr(v, n, [replace(p, ort=zeigt(p.ort, *wie), ab_app=p.ab_app and zeigt(p.ab_app, *wie)) for p in getattr(aus, n)])
         v.unvollstaendig = sorted({p.ort.date() for p in v.fehlt_app})
     if v.von and pumpe.basal:
         v.basal_da = True
@@ -344,6 +351,7 @@ def _basal(v, d, pumpe, lokal, zurueck, drin, falsch, mit_rate=True):
             v.basal_fehlt_app.append(Paar(x[1], was=x[0])); v.basal_ab.append(zurueck(x[1]))
     lang = lambda x: round((x[2] - x[1]).total_seconds() / 60)
     schluss = lambda x: min(x[2], v.bis)                                       # nach dem Ende des Exports lässt sich nichts vergleichen
+    anfang = lambda x: max(x[1], v.von)                                        # davor ebenso, er kann mitten in einer Rate beginnen
     trifft = lambda x, y: (x[0] == y[0] or x[4] and y[4]) and x[1] <= y[2] + NAH and y[1] <= x[2] + NAH
     zaehlt = lambda x: lang(x) >= PAUSE_AB and drin(x[1])
     def zusammen(x):
@@ -351,7 +359,7 @@ def _basal(v, d, pumpe, lokal, zurueck, drin, falsch, mit_rate=True):
         g, passt = sorted((y for y in hier if trifft(x, y)), key=lambda y: y[1]), []
         for i, a in enumerate(g):
             for j in range(i, len(g)):
-                daneben = abs(a[1] - x[1]), abs(schluss(g[j]) - schluss(x))
+                daneben = abs(anfang(a) - anfang(x)), abs(schluss(g[j]) - schluss(x))
                 if max(daneben) <= NAH and all(q[1] - p[2] <= NAH for p, q in zip(g[i:j], g[i + 1:j + 1])):
                     passt.append((sum(daneben, timedelta()), i, j))
         if not passt:
@@ -380,7 +388,7 @@ def _basal(v, d, pumpe, lokal, zurueck, drin, falsch, mit_rate=True):
             a, b = a + NAH * (y is not teile[0]), b - NAH * (y is not teile[-1])      # wo eine Rate in die nächste übergeht, ebenso
         if mit_rate and y[0] != "Pause" and b > a:
             v.nur_prozent += any(x.rate is None and x.art != "geplant" and x.zeit < b and x.zeit + timedelta(minutes=x.minuten) > a for x in pumpe.basal)
-            raten = _rate_app(d, replace(y[3], beginn=zurueck(a) + falsch(a)), zurueck(b) + falsch(a)), _rate_pumpe(pumpe.basal, a, b)      # Prozent vom Plan nach der richtigen Uhr der Pumpe
+            raten = _rate_app(d, replace(y[3], beginn=zurueck(a) + falsch(a)), zurueck(b) + falsch(a)), _rate_pumpe([z for z in pumpe.basal if not eins or z.art != "geplant"], a, b)      # Prozent vom Plan nach der richtigen Uhr der Pumpe
             rand = 2 * max(raten) / ((b - a).total_seconds() / 60) if None not in raten else 0      # der Export kennt nur ganze Minuten, also darf vorne und hinten je eine zur Nachbarrate gehören
             raten = None if None in raten or abs(raten[0] - raten[1]) <= RATE_GLEICH + rand else raten
         if not passend:

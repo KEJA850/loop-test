@@ -17,7 +17,7 @@ if ! command -v swift > /dev/null && command -v cygpath > /dev/null; then
   swift() { bash Mitlauf/swift_ubuntu.sh swift "$@"; }; swiftc() { bash Mitlauf/swift_ubuntu.sh swiftc "$@"; }; KERN_BAU="${KERN_BAU:-/var/tmp/loop-test-kern}"
 fi
 export KERN_BAU="${KERN_BAU:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/loop-test-kern}"   # außerhalb des Projekts, sonst kopierte Prüfung 5 alles Gebaute viermal mit
-echt=""; aufraeumen() { [ -z "$echt" ] || rm -rf "$echt"; }; trap aufraeumen EXIT
+echt=""; rote=$(mktemp); aufraeumen() { rm -f "$rote"; [ -z "$echt" ] || rm -rf "$echt"; }; trap aufraeumen EXIT
 schritt() { echo "== $1"; shift; "$@" || rot=1; }
 # Welche Fassungen es hier gibt, sagt fassungen.py: alle vier, bei mitlauf nur test und pruef, sobald die Platzhalter der fertigen App in den Stand fertig umgezogen sind (T0)
 liste=$("$py" Mitlauf/fassungen.py) || exit 1; read -ra alle <<< "$liste"; zweig=$("$py" Mitlauf/fassungen.py zweig)
@@ -108,7 +108,7 @@ projekt() {  # an einer Kopie, das Projekt selbst bleibt unberührt
 
 laufe() {   # laufe <Name> <Befehl …>: rot bei einem Fehler, und auch, wenn das Programm gar nichts sagt. Dann hat es nichts geprüft
   local name="$1" aus; shift
-  if ! aus=$("$@" 2>&1); then echo "$aus" | tail -25; echo "::error::$name: rot"; return 1; fi
+  if ! aus=$("$@" 2>&1); then echo "$aus" | tail -400; echo "$aus" >> "$rote"; echo "::error::$name: rot"; return 1; fi
   if [ -z "$aus" ]; then echo "::error::$name: Das Programm sagt nichts, also hat es nichts geprüft"; return 1; fi
   echo "$name: $(echo "$aus" | tail -1 | cut -c1-200)"
 }
@@ -159,6 +159,13 @@ vorlage() {   # Prüfung 9. Die 90 Tage und die Zeit je Rückfrage stecken in al
   [ -n "$CHROME" ] || { echo "::error::Chrome fehlt, ohne Chrome laufen die Beweise der Vorlage nicht. Wo er liegt, sagst du mit CHROME=…"; return 1; }
   laufe "Beweise der Vorlage im Winter" node "$echt/mitlauf-design/tests/alle.mjs" || gut=1
   ABSTAND=120 laufe "Beweise der Vorlage im Sommer" node "$echt/mitlauf-design/tests/alle.mjs" || gut=1
+  # In der Sammelmeldung fehlt, welcher Bildschirm und welcher Text es ist. Darum jeden roten Beweis noch einmal für sich, höchstens zwölf. Rot bleibt es in jedem Fall
+  if [ $gut -ne 0 ]; then
+    local r; while IFS= read -r r; do
+      echo "-- $r, noch einmal allein:"
+      (cd "$echt/mitlauf-design/tests/$(dirname "$r")" && timeout 180 node "$(basename "$r")" "$echt/mitlauf-design/vorlage.html" 2>&1 | grep -A14 -E 'FEHLER|ABBRUCH|KONSOLE|Error' | head -60) || echo "   allein ist er grün, oder er sagt nichts"
+    done < <(sed -nE 's#^ *FEHLER (runde[0-9]+/[^ ]+\.mjs).*#\1#p' "$rote" | sort -u | head -12)
+  fi
   return $gut
 }
 loops_rechnung() {   # Prüfung 10: Loops eigener Rechenteil mit unseren Patches und Dateien, in Ubuntu ohne Mac. Falsche Namen und falsche Zahlen fallen so vor dem ersten Mac-Lauf auf

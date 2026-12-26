@@ -138,6 +138,12 @@ GLEICH = [
     ("Vertrag.swift", "alle.first { $0.grund == .grenze }", ".last", "Dieselbe Stelle und derselbe Grund sind gleich, egal welcher davon."),
     ("WennDa.swift", "try OderNull(wrappedValue: wrappedValue ?? nil)", "zeile", "Swift verlangt die Funktion, ruft aber immer die genauere darunter auf."),
     ("Protokoll.swift", "guard !zeitzonen.staende.isEmpty", "zeile", "Eine leere Liste lässt schon der Vertrag nicht durch."),
+    ("Datendatei.swift", "$0.offset) < (", "vergleich", "Zwei Plätze in der Liste sind nie gleich."),
+    ("Notizendatei.swift", "$0.offset) > (", "vergleich", "Zwei Plätze in der Liste sind nie gleich."),
+    ("Durchgangszeile.swift", "mitNullen(tag.jahr, stellen: 4)", "stellen: 3", "Ein Jahr hat hier immer vier Stellen."),
+    ("EintragAuftraege.swift", "als: dosis ?? 0)", "zahl", "Ohne Dosis gibt es nur „Nur Essen“, und dort lässt der Vertrag nichts Verzögertes zu."),
+    ("Umschlag.swift", "format == Inhalt.format ? daten : nil", None, "Nur welcher Text verglichen wird. Mit beiden kommt dasselbe heraus, mit dem gelesenen schneller."),
+    ("Rechenreihe.swift", "rechnungen.map { ($0.key, $0.value.nummer) }", "vergleich", "Das liest nur anschluss.py. Die Reihenfolge ist dort egal."),
     ("Kern.swift", "schloss.lock()", "zeile", "Schützt vor gleichzeitigem Zugriff. Das lässt sich nicht verlässlich herbeiführen."),
     ("Kern.swift", "schloss.unlock()", "zeile", "Schützt vor gleichzeitigem Zugriff. Das lässt sich nicht verlässlich herbeiführen."),
     ("Tagesplan.swift", "zeile.zahlen.first", ".last", "Nur Pläne mit einer Zahl je Zeile kommen hierher."),
@@ -494,6 +500,8 @@ def main():
     a.add_argument("--minuten", type=float, default=0)
     a.add_argument("--zusammen", action="store_true")
     a.add_argument("--entschuldigt", action="store_true")
+    a.add_argument("--liste", default="", help="Ausgaben früherer Läufe: nur, was dort einmal unbemerkt blieb")
+    a.add_argument("--seit", default="", help="Kopie eines früheren Stands: nur Zeilen, die es dort noch nicht gab")
     a = a.parse_args()
     if a.entschuldigt:
         return entschuldigte()
@@ -512,6 +520,16 @@ def main():
                 quelle = open(os.path.join(w, d), encoding="utf-8").read()
                 alle += list(fehler_in(name, quelle)) + list(mehrzeilige_guards(name, quelle))
     alle = [f for f in alle if f["alt"] != f["neu"]][::a.stichprobe]
+    if a.liste:
+        einmal = {(os.path.basename(d), alt, neu) for pfad in a.liste.split(",") for d, alt, neu in re.findall(r"UNBEMERKT (\S+?):\d+ \[\w+\]\n {6}(.*)\n {6}(.*)", open(pfad, encoding="utf-8").read())}
+        alle = [f for f in alle if (os.path.basename(f["datei"]), f["alt"].strip(), f["neu"].strip()) in einmal]
+    if a.seit:
+        frueher = {}
+        for w, _, ds in os.walk(a.seit):
+            for d in ds:
+                if d.endswith(".swift"):
+                    frueher[d] = {z.strip().replace("public ", "") for z in open(os.path.join(w, d), encoding="utf-8")}
+        alle = [f for f in alle if f["alt"].strip().replace("public ", "") not in frueher.get(os.path.basename(f["datei"]), set())]
     nr, von = (int(x) for x in a.teil.split("/"))
     alle = alle[nr - 1::von]
     fertig = bekannte()
