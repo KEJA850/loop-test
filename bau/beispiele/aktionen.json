@@ -1,0 +1,413 @@
+{
+ "raus": {
+  "auftrag": [],
+  "wann": "nur Vorlage am PC. In der App macht das iOS selbst"
+ },
+ "sperren": {
+  "auftrag": [],
+  "wann": "nur Vorlage am PC. In der App macht das iOS selbst"
+ },
+ "rein": {
+  "auftrag": [],
+  "wann": "nur Vorlage am PC. In der App macht das iOS selbst"
+ },
+ "insel": {
+  "auftrag": [],
+  "wann": "nur Vorlage am PC. In der App macht das iOS selbst"
+ },
+ "tab": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "aussehen": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "werteblatt": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "tipps": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "verbinden": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "wirkt": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "testende": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "meldungen": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "arten": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "favliste": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "pumpenuhrblatt": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "insulinblatt": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "oeffne": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet etwas"
+ },
+ "aussen": {
+  "auftrag": [
+   "aussehen_setzen"
+  ],
+  "wann": "sofort, nur nach einem Tipp"
+ },
+ "modus": {
+  "auftrag": [
+   "aussehen_setzen"
+  ],
+  "wann": "sofort, nur nach einem Tipp"
+ },
+ "design": {
+  "auftrag": [
+   "aussehen_setzen"
+  ],
+  "wann": "sofort, nur nach einem Tipp"
+ },
+ "bildwahl": {
+  "auftrag": [
+   "foto_waehlen"
+  ],
+  "wann": "sofort, iOS zeigt die Bildauswahl"
+ },
+ "bildweg": {
+  "auftrag": [
+   "foto_entfernen"
+  ],
+  "wann": "sofort"
+ },
+ "iphone": {
+  "auftrag": [
+   "einstellungen_oeffnen"
+  ],
+  "wann": "sofort"
+ },
+ "suchen": {
+  "auftrag": [
+   "sensor_suchen"
+  ],
+  "wann": "sofort"
+ },
+ "eintragen": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "notiz": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "fingertest": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "abbruch": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "aendern": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "notizoeffne": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "wert": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "favneu": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "favoeffne": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "laeuft": {
+  "auftrag": [],
+  "wann": "nur Seite, öffnet ein Blatt mit neuer Nummer und merkt sich, was beim Öffnen galt"
+ },
+ "art": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "feld": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "taste": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "verz": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "prozent": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "hypo": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "notizart": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "notizendeweg": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "tempo": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "essvor": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "favnehmen": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "favtempo": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "pumpe": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "vor": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "zeit": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "zeitzurueck": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "zeileneu": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "zeileweg": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "ab": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "essen": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "essenzurueck": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "essenok": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "inessen": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "zuessen": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`"
+ },
+ "abbrechen": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`, bei geschlossenem Blatt mit `inhalt: null`"
+ },
+ "blattzurueck": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`, bei geschlossenem Blatt mit `inhalt: null`"
+ },
+ "fertig": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`, bei geschlossenem Blatt mit `inhalt: null`"
+ },
+ "nein": {
+  "auftrag": [],
+  "wann": "nur Seite, danach `sichern`, bei geschlossenem Blatt mit `inhalt: null`"
+ },
+ "loeschen": {
+  "auftrag": [],
+  "wann": "nur Seite, zeigt die Rückfrage"
+ },
+ "notizweg": {
+  "auftrag": [],
+  "wann": "nur Seite, zeigt die Rückfrage"
+ },
+ "favweg": {
+  "auftrag": [],
+  "wann": "nur Seite, zeigt die Rückfrage"
+ },
+ "bestaetigt": {
+  "auftrag": [],
+  "wann": "nur Seite, zeigt die Rückfrage"
+ },
+ "artzeigen": {
+  "auftrag": [
+   "notizart_zeigen"
+  ],
+  "wann": "sofort"
+ },
+ "notizok": {
+  "auftrag": [
+   "notiz_anlegen",
+   "notiz_aendern"
+  ],
+  "wann": "neu oder geändert. Nichts geändert: nur Seite"
+ },
+ "favok": {
+  "auftrag": [
+   "lieblingsessen_setzen"
+  ],
+  "wann": "sofort"
+ },
+ "fingerok": {
+  "auftrag": [
+   "fingertest_anlegen"
+  ],
+  "wann": "sofort"
+ },
+ "hinweisweg": {
+  "auftrag": [
+   "hinweis_weg"
+  ],
+  "wann": "sofort"
+ },
+ "pumpenuhr": {
+  "auftrag": [
+   "einrichtung_setzen",
+   "pumpenuhr_setzen"
+  ],
+  "wann": "„Ja, dieselbe“: in der Einrichtung `einrichtung_setzen`, auf den Hinweis „Neue Uhrzeit am iPhone“ gleich `pumpenuhr_setzen`, wenn die Pumpe schon passt. Sonst nur Seite"
+ },
+ "insulin": {
+  "auftrag": [
+   "einrichtung_setzen"
+  ],
+  "wann": "nur in der Einrichtung, sonst nur Seite"
+ },
+ "zeitok": {
+  "auftrag": [
+   "pumpenuhr_setzen",
+   "einrichtung_setzen"
+  ],
+  "wann": "bei „Umgestellt um“, „Seit wann ist das so?“ und „Wie spät ist es an der Pumpe?“, in der Einrichtung `einrichtung_setzen`. Bei allen anderen Uhrzeiten nur Seite"
+ },
+ "fragen": {
+  "auftrag": [
+   "eintrag_anlegen"
+  ],
+  "wann": "nur bei „Nur Essen“ ohne Rückfrage, sonst nur Seite"
+ },
+ "nurEssen": {
+  "auftrag": [
+   "eintrag_anlegen"
+  ],
+  "wann": "wird von `fragen` und `ja` gerufen"
+ },
+ "ja": {
+  "auftrag": [
+   "eintrag_anlegen",
+   "eintrag_aendern",
+   "eintrag_loeschen",
+   "pumpe_anlegen",
+   "pumpe_beenden",
+   "pumpe_loeschen",
+   "fingertest_loeschen",
+   "wert_setzen",
+   "insulin_setzen",
+   "notiz_loeschen",
+   "lieblingsessen_loeschen",
+   "kevin_bestaetigt"
+  ],
+  "wann": "je nach Rückfrage, siehe Tabelle „Ja“"
+ },
+ "note": {
+  "auftrag": [
+   "bewerten"
+  ],
+  "wann": "sofort"
+ },
+ "abbruchok": {
+  "auftrag": [
+   "eintrag_abbrechen"
+  ],
+  "wann": "sofort, es gibt keine Rückfrage"
+ },
+ "besonders": {
+  "auftrag": [
+   "besonderer_tag"
+  ],
+  "wann": "sofort"
+ },
+ "wertspeichern": {
+  "auftrag": [
+   "einrichtung_setzen"
+  ],
+  "wann": "nur in der Einrichtung, sonst kommt die Rückfrage"
+ },
+ "schritt": {
+  "auftrag": [
+   "einrichtung_setzen",
+   "einrichtung_fertig"
+  ],
+  "wann": "Schritt 1 bis 3 weiter, in Schritt 4 „Verbinden“"
+ },
+ "schrittzurueck": {
+  "auftrag": [
+   "einrichtung_setzen"
+  ],
+  "wann": "sofort"
+ },
+ "vorbereiten": {
+  "auftrag": [
+   "teilen"
+  ],
+  "wann": "sofort"
+ },
+ "zu": {
+  "auftrag": [
+   "teilen_abbrechen"
+  ],
+  "wann": "nur solange „Datei wird vorbereitet“ dasteht"
+ },
+ "gesendet": {
+  "auftrag": [],
+  "wann": "nur Vorlage am PC. In der App meldet es iOS dem Kern"
+ }
+}

@@ -1,0 +1,10 @@
+arten_weg[]: "sport", "krank", "auswaerts", "periode", "stress", "alkohol", "schwer", "pod", "eigene"
+aussehen.aussen: ja oder nein
+aussehen.bild: text wie bild | null
+aussehen.design: "klar", "zitrone", "tagebuch", "kontrast"
+aussehen.modus: "auto", "hell", "dunkel"
+format: genau 1
+lieblingsessen[].gramm: ganze Zahl 1 bis 250
+lieblingsessen[].id: text wie kennung
+lieblingsessen[].name: text 1 bis 24
+lieblingsessen[].tempo: "schnell", "normal", "langsam"

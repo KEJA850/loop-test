@@ -1,0 +1,27 @@
+{
+ "stand": 7,
+ "einrichtung": {
+  "schritt": 3,
+  "insulin": null,
+  "werte": [
+   {
+    "name": "Basalrate",
+    "zeilen": [
+     [
+      "00:00",
+      0.8
+     ],
+     [
+      "06:00",
+      0.95
+     ]
+    ]
+   }
+  ],
+  "pumpenuhr": null
+ },
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

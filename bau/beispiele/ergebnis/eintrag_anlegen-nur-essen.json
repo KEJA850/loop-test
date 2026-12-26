@@ -1,0 +1,29 @@
+{
+ "eintraege": [
+  {
+   "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "nur_essen",
+   "zeit": "2027-02-03T12:41:02.118+01:00",
+   "eingabe": "2027-02-03T12:41:33.412+01:00",
+   "gramm": 15,
+   "essen_zeit": "2027-02-03T12:41:02.118+01:00",
+   "tempo": "schnell",
+   "gegen_unterzucker": true,
+   "dosis": null,
+   "womit": null,
+   "verzoegert": null,
+   "vergleich": null,
+   "loop": null,
+   "ohne_vergleich": null,
+   "loop_fehler": null,
+   "bewertungen": [],
+   "frueher": [],
+   "geloescht": null
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

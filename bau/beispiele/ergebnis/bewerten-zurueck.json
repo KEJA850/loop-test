@@ -1,0 +1,50 @@
+{
+ "eintraege": [
+  {
+   "id": "00000103-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "korrektur",
+   "zeit": "2027-02-02T21:05:08.114+01:00",
+   "eingabe": "2027-02-02T21:05:08.114+01:00",
+   "gramm": null,
+   "essen_zeit": null,
+   "tempo": null,
+   "gegen_unterzucker": false,
+   "dosis": 1,
+   "womit": "pumpe",
+   "verzoegert": null,
+   "vergleich": "da",
+   "loop": {
+    "ie": 0.6,
+    "ie_genau": 0.6137,
+    "begrenzt": false,
+    "null_grund": null,
+    "berechnet": "2027-02-02T21:05:08.114+01:00",
+    "zucker": 142,
+    "zucker_zeit": "2027-02-02T21:03:28.114+01:00",
+    "insulin_aktiv": 0.8,
+    "essen_aktiv": 0,
+    "fingertest": null,
+    "fingertest_id": null
+   },
+   "ohne_vergleich": null,
+   "loop_fehler": null,
+   "bewertungen": [
+    {
+     "zeit": "2027-02-02T21:05:08.114+01:00",
+     "note": "passend"
+    },
+    {
+     "zeit": "2027-02-03T12:41:33.412+01:00",
+     "note": null
+    }
+   ],
+   "geloescht": null,
+   "frueher": []
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "umstaende": [
+  {
+   "id": "00000503-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "sport",
+   "beginn": "2027-02-03T12:41:33.000+01:00",
+   "ende": "2027-02-03T12:46:00.000+01:00",
+   "eingabe": "2027-02-03T12:41:40.000+01:00",
+   "geloescht": null
+  }
+ ],
+ "notizen": [
+  {
+   "id": "00000404-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "zeit": "2027-02-03T12:41:33.000+01:00",
+   "eingabe": "2027-02-03T12:41:40.000+01:00",
+   "seite": "Heute",
+   "text": "",
+   "zucker": "122, stabil",
+   "umstand": "00000503-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "geaendert": "2027-02-03T14:30:00.000+01:00",
+   "geloescht": null
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

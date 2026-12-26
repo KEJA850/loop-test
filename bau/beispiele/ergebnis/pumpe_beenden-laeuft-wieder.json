@@ -1,0 +1,21 @@
+{
+ "pumpe": [
+  {
+   "id": "00000202-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "pausiert",
+   "beginn": "2027-02-03T11:41:00.000+01:00",
+   "ende": "2027-02-03T12:20:00.000+01:00",
+   "ende_eingabe": "2027-02-03T12:41:33.412+01:00",
+   "geplant": null,
+   "rate": null,
+   "prozent": null,
+   "eingabe": "2027-02-03T11:42:10.000+01:00",
+   "geloescht": null
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

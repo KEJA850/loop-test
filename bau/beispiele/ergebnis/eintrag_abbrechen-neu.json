@@ -1,0 +1,66 @@
+{
+ "eintraege": [
+  {
+   "id": "00000106-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "korrektur",
+   "zeit": "2027-02-03T12:01:44.600+01:00",
+   "eingabe": "2027-02-03T12:01:44.600+01:00",
+   "gramm": null,
+   "essen_zeit": null,
+   "tempo": null,
+   "gegen_unterzucker": false,
+   "dosis": 3.5,
+   "womit": "pumpe",
+   "verzoegert": {
+    "spaeter": 0.5,
+    "dauer_h": 0.32,
+    "abgebrochen": "2027-02-03T12:21:00.000+01:00",
+    "geplant": {
+     "dosis": 6,
+     "spaeter": 3,
+     "dauer_h": 2
+    }
+   },
+   "vergleich": "keiner",
+   "loop": null,
+   "ohne_vergleich": "verz",
+   "loop_fehler": null,
+   "bewertungen": [],
+   "geloescht": null,
+   "frueher": [
+    {
+     "bis": "2027-02-03T12:41:33.412+01:00",
+     "stand": {
+      "id": "00000106-7A52-4C0B-9A57-0D1E5B7C2A11",
+      "art": "korrektur",
+      "zeit": "2027-02-03T12:01:44.600+01:00",
+      "eingabe": "2027-02-03T12:01:44.600+01:00",
+      "gramm": null,
+      "essen_zeit": null,
+      "tempo": null,
+      "gegen_unterzucker": false,
+      "dosis": 6,
+      "womit": "pumpe",
+      "verzoegert": {
+       "spaeter": 3,
+       "dauer_h": 2,
+       "abgebrochen": null,
+       "geplant": null
+      },
+      "vergleich": "keiner",
+      "loop": null,
+      "ohne_vergleich": "verz",
+      "loop_fehler": null,
+      "bewertungen": [],
+      "geloescht": null
+     }
+    }
+   ]
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

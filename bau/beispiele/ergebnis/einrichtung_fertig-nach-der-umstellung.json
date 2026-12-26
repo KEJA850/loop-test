@@ -1,0 +1,125 @@
+{
+ "werte": [
+  {
+   "name": "Basalrate",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     0.8
+    ],
+    [
+     "06:00",
+     0.95
+    ]
+   ],
+   "nur": false
+  },
+  {
+   "name": "Kohlenhydrate zu Insulin",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     10
+    ]
+   ],
+   "nur": false
+  },
+  {
+   "name": "Korrekturfaktor",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     45
+    ]
+   ],
+   "nur": false
+  },
+  {
+   "name": "Korrekturbereich",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     100,
+     110
+    ]
+   ],
+   "nur": false
+  },
+  {
+   "name": "Sicherheitsgrenze",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     80
+    ]
+   ],
+   "nur": false
+  },
+  {
+   "name": "Maximaler Bolus",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     10
+    ]
+   ],
+   "nur": false
+  },
+  {
+   "name": "Maximale Basalrate",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "zeilen": [
+    [
+     "00:00",
+     3
+    ]
+   ],
+   "nur": false
+  }
+ ],
+ "insulin": [
+  {
+   "name": "Lyumjev",
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "nur": false
+  }
+ ],
+ "pumpenuhr": [
+  {
+   "abstand": 60,
+   "ab": "2027-03-28T09:00:00.000+02:00",
+   "eingabe": "2027-03-28T09:00:00.000+02:00",
+   "nur": false
+  }
+ ],
+ "stand": 7,
+ "test_beginn": "2027-03-28T09:00:00.000+02:00",
+ "einrichtung": null,
+ "merker": {
+  "uhr_antwort": {
+   "um": "2027-03-27T21:00:00.000+01:00",
+   "iphone_abstand": 60,
+   "vom_hinweis": false,
+   "nachgefragt": false
+  },
+  "aenderung_fehlt": null
+ },
+ "rest": {
+  "folge": 10,
+  "inhalt": null
+ }
+}

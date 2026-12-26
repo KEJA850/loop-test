@@ -1,0 +1,15 @@
+{
+ "bruecke": 1,
+ "auftrag": "einrichtung_setzen",
+ "nummer": "00000C83-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "basis": 6,
+ "danach": {
+  "folge": 119,
+  "inhalt": null
+ },
+ "inhalt": {
+  "insulin": "Fiasp",
+  "schritt": 3
+ }
+}

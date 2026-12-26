@@ -1,0 +1,46 @@
+{
+ "bruecke": 1,
+ "auftrag": "sichern",
+ "nummer": "00000C9A-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "inhalt": {
+  "folge": 123,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": "eintragen",
+   "teile": [
+    {
+     "teil": "haupt",
+     "nummer": "00000D06-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": "00000D07-7A52-4C0B-9A57-0D1E5B7C2A11"
+    },
+    {
+     "teil": "pumpe",
+     "nummer": "00000D08-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": "00000D09-7A52-4C0B-9A57-0D1E5B7C2A11"
+    }
+   ],
+   "bezug": null,
+   "frage": null,
+   "zeiten": {
+    "zeit": "2027-02-03T12:11:00.000+01:00",
+    "dosis_zeit": "2027-02-03T11:41:00.000+01:00",
+    "essen_zeit_vorher": "2027-02-03T12:11:00.000+01:00",
+    "pumpe_zeit": null
+   },
+   "felder": {
+    "art": "Nur Essen",
+    "feld": "kh",
+    "frisch": true,
+    "kh": "45",
+    "dosis": "4",
+    "tempo": "normal",
+    "essen_abstand": 0,
+    "dosis_essen_abstand": 30,
+    "hypo": false
+   }
+  }
+ }
+}

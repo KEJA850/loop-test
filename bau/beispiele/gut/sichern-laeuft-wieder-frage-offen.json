@@ -1,0 +1,42 @@
+{
+ "bruecke": 1,
+ "auftrag": "sichern",
+ "nummer": "00000C9E-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "inhalt": {
+  "folge": 123,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": "zeit",
+   "teile": [
+    {
+     "teil": "haupt",
+     "nummer": "00000D0B-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": null
+    }
+   ],
+   "bezug": {
+    "art": "pumpe",
+    "id": "00000202-7A52-4C0B-9A57-0D1E5B7C2A11",
+    "beim_oeffnen": null
+   },
+   "frage": {
+    "tu": "laeuft",
+    "womit": null,
+    "nicht_gespeichert": false,
+    "tun": null,
+    "titel": "Läuft deine Pumpe wieder normal?",
+    "text": "Pumpe pausiert, 11:41 bis 12:41"
+   },
+   "zeiten": {
+    "im_zeitblatt": "2027-02-03T12:41:30.250+01:00",
+    "beim_oeffnen": "2027-02-03T12:41:28.900+01:00"
+   },
+   "felder": {
+    "zeit_ziel": "ende"
+   }
+  }
+ }
+}

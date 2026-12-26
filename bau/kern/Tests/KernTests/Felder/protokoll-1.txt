@@ -1,0 +1,207 @@
+einrichtung.insulin: "NovoRapid", "Humalog", "Apidra", "Fiasp", "Lyumjev" | null
+einrichtung.pumpenuhr.abstand: ganze Zahl -1800 bis 1800
+einrichtung.pumpenuhr.um: text wie zeitpunkt
+einrichtung.pumpenuhr: … | null
+einrichtung.schritt: ganze Zahl 1 bis 4
+einrichtung.werte[]{"Basalrate"}.name: genau "Basalrate"
+einrichtung.werte[]{"Basalrate"}.zeilen[][0]: text wie halbeStunde
+einrichtung.werte[]{"Basalrate"}.zeilen[][1]: Zahl 0 bis 30, Schritt 0.05
+einrichtung.werte[]{"Kohlenhydrate zu Insulin"}.name: genau "Kohlenhydrate zu Insulin"
+einrichtung.werte[]{"Kohlenhydrate zu Insulin"}.zeilen[][0]: text wie halbeStunde
+einrichtung.werte[]{"Kohlenhydrate zu Insulin"}.zeilen[][1]: Zahl 2 bis 150, Schritt 0.1
+einrichtung.werte[]{"Korrekturbereich"}.name: genau "Korrekturbereich"
+einrichtung.werte[]{"Korrekturbereich"}.zeilen[][0]: text wie halbeStunde
+einrichtung.werte[]{"Korrekturbereich"}.zeilen[][1]: ganze Zahl 87 bis 180
+einrichtung.werte[]{"Korrekturbereich"}.zeilen[][2]: ganze Zahl 87 bis 180
+einrichtung.werte[]{"Korrekturfaktor"}.name: genau "Korrekturfaktor"
+einrichtung.werte[]{"Korrekturfaktor"}.zeilen[][0]: text wie halbeStunde
+einrichtung.werte[]{"Korrekturfaktor"}.zeilen[][1]: ganze Zahl 10 bis 400
+einrichtung.werte[]{"Maximale Basalrate"}.name: genau "Maximale Basalrate"
+einrichtung.werte[]{"Maximale Basalrate"}.zeilen[][0]: genau "00:00"
+einrichtung.werte[]{"Maximale Basalrate"}.zeilen[][1]: Zahl 0.05 bis 30, Schritt 0.05
+einrichtung.werte[]{"Maximaler Bolus"}.name: genau "Maximaler Bolus"
+einrichtung.werte[]{"Maximaler Bolus"}.zeilen[][0]: genau "00:00"
+einrichtung.werte[]{"Maximaler Bolus"}.zeilen[][1]: Zahl 0.05 bis 30, Schritt 0.05
+einrichtung.werte[]{"Sicherheitsgrenze"}.name: genau "Sicherheitsgrenze"
+einrichtung.werte[]{"Sicherheitsgrenze"}.zeilen[][0]: genau "00:00"
+einrichtung.werte[]{"Sicherheitsgrenze"}.zeilen[][1]: ganze Zahl 67 bis 110
+einrichtung: … | null
+eintraege[].art: "mahlzeit", "korrektur", "nur_essen"
+eintraege[].bewertungen[].note: "zu wenig", "passend", "zu viel" | null
+eintraege[].bewertungen[].zeit: text wie zeitpunkt
+eintraege[].dosis: Zahl 0.05 bis 99.95, Schritt 0.05 | null
+eintraege[].eingabe: text wie zeitpunkt
+eintraege[].essen_zeit: text wie zeitpunkt | null
+eintraege[].frueher[].bis: text wie zeitpunkt
+eintraege[].frueher[].stand.art: "mahlzeit", "korrektur", "nur_essen"
+eintraege[].frueher[].stand.bewertungen[].note: "zu wenig", "passend", "zu viel" | null
+eintraege[].frueher[].stand.bewertungen[].zeit: text wie zeitpunkt
+eintraege[].frueher[].stand.dosis: Zahl 0.05 bis 99.95, Schritt 0.05 | null
+eintraege[].frueher[].stand.eingabe: text wie zeitpunkt
+eintraege[].frueher[].stand.essen_zeit: text wie zeitpunkt | null
+eintraege[].frueher[].stand.gegen_unterzucker: ja oder nein
+eintraege[].frueher[].stand.geloescht: text wie zeitpunkt | null
+eintraege[].frueher[].stand.gramm: ganze Zahl 1 bis 250 | null
+eintraege[].frueher[].stand.id: text wie kennung
+eintraege[].frueher[].stand.loop.begrenzt: ja oder nein
+eintraege[].frueher[].stand.loop.berechnet: text wie zeitpunkt
+eintraege[].frueher[].stand.loop.essen_aktiv: Zahl … bis …
+eintraege[].frueher[].stand.loop.fingertest: … | null
+eintraege[].frueher[].stand.loop.fingertest[0]: text wie zeitpunkt
+eintraege[].frueher[].stand.loop.fingertest[1]: ganze Zahl 10 bis 600
+eintraege[].frueher[].stand.loop.fingertest_id: text wie kennung | null
+eintraege[].frueher[].stand.loop.ie: Zahl 0 bis 30
+eintraege[].frueher[].stand.loop.ie_genau: Zahl 0 bis …
+eintraege[].frueher[].stand.loop.insulin_aktiv: Zahl … bis …
+eintraege[].frueher[].stand.loop.null_grund: "tief", "unter_bereich", "bereich", "klein" | null
+eintraege[].frueher[].stand.loop.zucker: ganze Zahl … bis …
+eintraege[].frueher[].stand.loop.zucker_zeit: text wie zeitpunkt | null
+eintraege[].frueher[].stand.loop: … | null
+eintraege[].frueher[].stand.loop_fehler: text 1 bis 200 | null
+eintraege[].frueher[].stand.ohne_vergleich: "nachtrag", "verz", "geaendert", "finger", "alt", "keinsensor", "lernt", "unklar" | null
+eintraege[].frueher[].stand.tempo: "schnell", "normal", "langsam" | null
+eintraege[].frueher[].stand.vergleich: "rechnet", "da", "keiner" | null
+eintraege[].frueher[].stand.verzoegert.abgebrochen: text wie zeitpunkt | null
+eintraege[].frueher[].stand.verzoegert.dauer_h: Zahl 0 bis 24
+eintraege[].frueher[].stand.verzoegert.geplant.dauer_h: Zahl 0.5 bis 8, Schritt 0.5
+eintraege[].frueher[].stand.verzoegert.geplant.dosis: Zahl 0.05 bis 99.95, Schritt 0.05
+eintraege[].frueher[].stand.verzoegert.geplant.spaeter: Zahl 0.05 bis 99.95, Schritt 0.05
+eintraege[].frueher[].stand.verzoegert.geplant: … | null
+eintraege[].frueher[].stand.verzoegert.spaeter: Zahl 0 bis 99.95
+eintraege[].frueher[].stand.verzoegert: … | null
+eintraege[].frueher[].stand.womit: "pumpe", "pen" | null
+eintraege[].frueher[].stand.zeit: text wie zeitpunkt
+eintraege[].gegen_unterzucker: ja oder nein
+eintraege[].geloescht: text wie zeitpunkt | null
+eintraege[].gramm: ganze Zahl 1 bis 250 | null
+eintraege[].id: text wie kennung
+eintraege[].loop.begrenzt: ja oder nein
+eintraege[].loop.berechnet: text wie zeitpunkt
+eintraege[].loop.essen_aktiv: Zahl … bis …
+eintraege[].loop.fingertest: … | null
+eintraege[].loop.fingertest[0]: text wie zeitpunkt
+eintraege[].loop.fingertest[1]: ganze Zahl 10 bis 600
+eintraege[].loop.fingertest_id: text wie kennung | null
+eintraege[].loop.ie: Zahl 0 bis 30
+eintraege[].loop.ie_genau: Zahl 0 bis …
+eintraege[].loop.insulin_aktiv: Zahl … bis …
+eintraege[].loop.null_grund: "tief", "unter_bereich", "bereich", "klein" | null
+eintraege[].loop.zucker: ganze Zahl … bis …
+eintraege[].loop.zucker_zeit: text wie zeitpunkt | null
+eintraege[].loop: … | null
+eintraege[].loop_fehler: text 1 bis 200 | null
+eintraege[].ohne_vergleich: "nachtrag", "verz", "geaendert", "finger", "alt", "keinsensor", "lernt", "unklar" | null
+eintraege[].tempo: "schnell", "normal", "langsam" | null
+eintraege[].vergleich: "rechnet", "da", "keiner" | null
+eintraege[].verzoegert.abgebrochen: text wie zeitpunkt | null
+eintraege[].verzoegert.dauer_h: Zahl 0 bis 24
+eintraege[].verzoegert.geplant.dauer_h: Zahl 0.5 bis 8, Schritt 0.5
+eintraege[].verzoegert.geplant.dosis: Zahl 0.05 bis 99.95, Schritt 0.05
+eintraege[].verzoegert.geplant.spaeter: Zahl 0.05 bis 99.95, Schritt 0.05
+eintraege[].verzoegert.geplant: … | null
+eintraege[].verzoegert.spaeter: Zahl 0 bis 99.95
+eintraege[].verzoegert: … | null
+eintraege[].womit: "pumpe", "pen" | null
+eintraege[].zeit: text wie zeitpunkt
+fingertests[].eingabe: text wie zeitpunkt
+fingertests[].geloescht: text wie zeitpunkt | null
+fingertests[].id: text wie kennung
+fingertests[].wert: ganze Zahl 10 bis 600
+fingertests[].zeit: text wie zeitpunkt
+format: genau 1
+gebucht[].abdruck: text wie abdruck
+gebucht[].auftrag: text 1 bis 40
+gebucht[].id: text wie kennung | null
+gebucht[].nummer: text wie kennung
+gebucht[].um: text wie zeitpunkt
+geschrieben: text wie zeitpunkt
+insulin[].ab: text wie zeitpunkt
+insulin[].eingabe: text wie zeitpunkt
+insulin[].name: "NovoRapid", "Humalog", "Apidra", "Fiasp", "Lyumjev"
+insulin[].nur: ja oder nein
+merker.aenderung_fehlt: text wie zeitpunkt | null
+merker.uhr_antwort.iphone_abstand: ganze Zahl -1080 bis 1080
+merker.uhr_antwort.nachgefragt: ja oder nein
+merker.uhr_antwort.um: text wie zeitpunkt
+merker.uhr_antwort.vom_hinweis: ja oder nein
+merker.uhr_antwort: … | null
+notizen[].eingabe: text wie zeitpunkt
+notizen[].geaendert: text wie zeitpunkt | null
+notizen[].geloescht: text wie zeitpunkt | null
+notizen[].id: text wie kennung
+notizen[].seite: text 1 bis 60
+notizen[].text: text 0 bis 1000
+notizen[].umstand: text wie kennung | null
+notizen[].zeit: text wie zeitpunkt
+notizen[].zucker: text 1 bis 60
+pumpe[].art: "pausiert", "weniger", "mehr"
+pumpe[].beginn: text wie zeitpunkt
+pumpe[].eingabe: text wie zeitpunkt
+pumpe[].ende: text wie zeitpunkt | null
+pumpe[].ende_eingabe: text wie zeitpunkt | null
+pumpe[].geloescht: text wie zeitpunkt | null
+pumpe[].geplant: text wie zeitpunkt | null
+pumpe[].id: text wie kennung
+pumpe[].prozent: ganze Zahl 5 bis 100, Schritt 5 | null
+pumpe[].rate: Zahl 0 bis 30, Schritt 0.05 | null
+pumpenuhr[].ab: text wie zeitpunkt
+pumpenuhr[].abstand: ganze Zahl -1800 bis 1800
+pumpenuhr[].eingabe: text wie zeitpunkt
+pumpenuhr[].nur: ja oder nein
+rest.folge: ganze Zahl 0 bis …
+rest.inhalt: irgendwelche Felder | null
+stand: ganze Zahl 1 bis …
+tage[].besonders: genau true
+tage[].datum: text wie datum
+test_beginn: text wie zeitpunkt | null
+umstaende[].art: "sport", "krank", "auswaerts", "periode", "stress", "alkohol", "schwer", "pod", "eigene"
+umstaende[].beginn: text wie zeitpunkt
+umstaende[].eingabe: text wie zeitpunkt
+umstaende[].ende: text wie zeitpunkt | null
+umstaende[].geloescht: text wie zeitpunkt | null
+umstaende[].id: text wie kennung
+werte[]{"Basalrate"}.ab: text wie zeitpunkt
+werte[]{"Basalrate"}.eingabe: text wie zeitpunkt
+werte[]{"Basalrate"}.name: genau "Basalrate"
+werte[]{"Basalrate"}.nur: ja oder nein
+werte[]{"Basalrate"}.zeilen[][0]: text wie halbeStunde
+werte[]{"Basalrate"}.zeilen[][1]: Zahl 0 bis 30, Schritt 0.05
+werte[]{"Kohlenhydrate zu Insulin"}.ab: text wie zeitpunkt
+werte[]{"Kohlenhydrate zu Insulin"}.eingabe: text wie zeitpunkt
+werte[]{"Kohlenhydrate zu Insulin"}.name: genau "Kohlenhydrate zu Insulin"
+werte[]{"Kohlenhydrate zu Insulin"}.nur: ja oder nein
+werte[]{"Kohlenhydrate zu Insulin"}.zeilen[][0]: text wie halbeStunde
+werte[]{"Kohlenhydrate zu Insulin"}.zeilen[][1]: Zahl 2 bis 150, Schritt 0.1
+werte[]{"Korrekturbereich"}.ab: text wie zeitpunkt
+werte[]{"Korrekturbereich"}.eingabe: text wie zeitpunkt
+werte[]{"Korrekturbereich"}.name: genau "Korrekturbereich"
+werte[]{"Korrekturbereich"}.nur: ja oder nein
+werte[]{"Korrekturbereich"}.zeilen[][0]: text wie halbeStunde
+werte[]{"Korrekturbereich"}.zeilen[][1]: ganze Zahl 87 bis 180
+werte[]{"Korrekturbereich"}.zeilen[][2]: ganze Zahl 87 bis 180
+werte[]{"Korrekturfaktor"}.ab: text wie zeitpunkt
+werte[]{"Korrekturfaktor"}.eingabe: text wie zeitpunkt
+werte[]{"Korrekturfaktor"}.name: genau "Korrekturfaktor"
+werte[]{"Korrekturfaktor"}.nur: ja oder nein
+werte[]{"Korrekturfaktor"}.zeilen[][0]: text wie halbeStunde
+werte[]{"Korrekturfaktor"}.zeilen[][1]: ganze Zahl 10 bis 400
+werte[]{"Maximale Basalrate"}.ab: text wie zeitpunkt
+werte[]{"Maximale Basalrate"}.eingabe: text wie zeitpunkt
+werte[]{"Maximale Basalrate"}.name: genau "Maximale Basalrate"
+werte[]{"Maximale Basalrate"}.nur: ja oder nein
+werte[]{"Maximale Basalrate"}.zeilen[][0]: genau "00:00"
+werte[]{"Maximale Basalrate"}.zeilen[][1]: Zahl 0.05 bis 30, Schritt 0.05
+werte[]{"Maximaler Bolus"}.ab: text wie zeitpunkt
+werte[]{"Maximaler Bolus"}.eingabe: text wie zeitpunkt
+werte[]{"Maximaler Bolus"}.name: genau "Maximaler Bolus"
+werte[]{"Maximaler Bolus"}.nur: ja oder nein
+werte[]{"Maximaler Bolus"}.zeilen[][0]: genau "00:00"
+werte[]{"Maximaler Bolus"}.zeilen[][1]: Zahl 0.05 bis 30, Schritt 0.05
+werte[]{"Sicherheitsgrenze"}.ab: text wie zeitpunkt
+werte[]{"Sicherheitsgrenze"}.eingabe: text wie zeitpunkt
+werte[]{"Sicherheitsgrenze"}.name: genau "Sicherheitsgrenze"
+werte[]{"Sicherheitsgrenze"}.nur: ja oder nein
+werte[]{"Sicherheitsgrenze"}.zeilen[][0]: genau "00:00"
+werte[]{"Sicherheitsgrenze"}.zeilen[][1]: ganze Zahl 67 bis 110
+zeitzonen[].ab: text wie zeitpunkt
+zeitzonen[].zone: text 1 bis 60

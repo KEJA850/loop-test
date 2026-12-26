@@ -1,0 +1,27 @@
+{
+ "bruecke": 1,
+ "auftrag": "notiz_aendern",
+ "nummer": "00000C77-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T14:30:00.000+01:00",
+ "basis": 412,
+ "danach": {
+  "folge": 119,
+  "inhalt": null
+ },
+ "inhalt": {
+  "id": "00000404-7A52-4C0B-9A57-0D1E5B7C2A11",
+  "beim_oeffnen": {
+   "text": "",
+   "art": "sport",
+   "beginn": "2027-02-03T12:41:33.000+01:00",
+   "ende": null
+  },
+  "neu": {
+   "umstand": {
+    "id": "00000902-7A52-4C0B-9A57-0D1E5B7C2A11",
+    "art": "sport",
+    "ende": "2027-02-03T12:46:00.000+01:00"
+   }
+  }
+ }
+}

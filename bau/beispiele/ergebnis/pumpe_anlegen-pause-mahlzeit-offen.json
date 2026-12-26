@@ -1,0 +1,51 @@
+{
+ "pumpe": [
+  {
+   "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "pausiert",
+   "beginn": "2027-02-03T12:11:00.000+01:00",
+   "ende": null,
+   "ende_eingabe": null,
+   "geplant": null,
+   "rate": null,
+   "prozent": null,
+   "eingabe": "2027-02-03T12:41:33.412+01:00",
+   "geloescht": null
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": "eintragen",
+   "teile": [
+    {
+     "teil": "haupt",
+     "nummer": "00000D01-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": "00000D02-7A52-4C0B-9A57-0D1E5B7C2A11"
+    },
+    {
+     "teil": "pumpe",
+     "nummer": "00000D03-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": "00000D04-7A52-4C0B-9A57-0D1E5B7C2A11"
+    }
+   ],
+   "bezug": null,
+   "frage": null,
+   "zeiten": {
+    "zeit": "2027-02-03T12:38:20.700+01:00",
+    "pumpe_zeit": null
+   },
+   "felder": {
+    "art": "Mahlzeit",
+    "feld": "dosis",
+    "kh": "45",
+    "dosis": "4",
+    "umstellung": null
+   }
+  }
+ }
+}

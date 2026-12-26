@@ -1,0 +1,38 @@
+{
+ "bruecke": 1,
+ "auftrag": "sichern",
+ "nummer": "00000C98-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "inhalt": {
+  "folge": 122,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "einstellungen",
+   "blatt": "zeit",
+   "teile": [
+    {
+     "teil": "haupt",
+     "nummer": "00000D05-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": null
+    }
+   ],
+   "bezug": {
+    "art": "pumpenuhr",
+    "beim_oeffnen": {
+     "staende": 1
+    }
+   },
+   "frage": null,
+   "zeiten": {
+    "uhr_beantwortet": "2027-02-03T12:41:10.300+01:00"
+   },
+   "felder": {
+    "zeit_ziel": "andere",
+    "darunter": "pumpenuhr",
+    "pumpe_abstand": 0,
+    "pumpe_abstand_beim_oeffnen": 60
+   }
+  }
+ }
+}

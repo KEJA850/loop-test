@@ -1,0 +1,39 @@
+{
+ "bruecke": 1,
+ "auftrag": "notiz_anlegen",
+ "nummer": "00000C70-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "basis": 412,
+ "danach": {
+  "folge": 119,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": null,
+   "teile": [],
+   "bezug": null,
+   "frage": {
+    "tu": "nichts",
+    "womit": null,
+    "nicht_gespeichert": false,
+    "tun": null,
+    "titel": "Pod gewechselt notiert",
+    "text": "Damit ist dein verzögerter Bolus von 12:01 abgebrochen. Tipp danach in seinem Eintrag auf „Vorzeitig abgebrochen“."
+   },
+   "zeiten": {},
+   "felder": {}
+  }
+ },
+ "inhalt": {
+  "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+  "zeit": "2027-02-03T12:15:00.000+01:00",
+  "seite": "Heute",
+  "text": "",
+  "umstand": {
+   "id": "00000902-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "pod",
+   "ende": null
+  }
+ }
+}

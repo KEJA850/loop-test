@@ -1,0 +1,56 @@
+name: 2. Speicher der Testfassung
+run-name: Speicher der Testfassung (${{ github.sha }})
+# Der eigene Swift-Teil, der Eintraege prueft und speichert. Ohne Loop, ohne Schluessel.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['bau/kern/**', 'bau/beispiele/**', '.github/workflows/2-speicher.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speicher-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: Tests auf dem Mac
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - run: sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer && swift --version
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Testen
+        shell: bash
+        run: |
+          set -o pipefail
+          swift test --package-path bau/kern 2>&1 | tee mac.log | grep -vE "^Test Case.*(started|passed)" | tail -60
+      - if: always()
+        shell: bash
+        run: grep -E "Executed|error:|warning:|failed" mac.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
+
+  iphone:
+    name: Tests im nachgestellten iPhone
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - run: |
+          sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "^--|iPhone 1[67]" | head -20
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Testen
+        shell: bash
+        run: |
+          set -o pipefail
+          cd bau/kern
+          xcodebuild -scheme Kern -destination 'platform=iOS Simulator,name=iPhone 17' test 2>&1 | tee ../../iphone.log | grep -vE "Test Case.*(started|passed)" | tail -60
+      - if: always()
+        shell: bash
+        run: grep -E "Executed|error:|warning:|failed" iphone.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true

@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "lieblingsessen": [
+  {
+   "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "name": "Müsli mit Obst",
+   "gramm": 52,
+   "tempo": "normal"
+  }
+ ],
+ "arten_weg": [
+  "periode"
+ ],
+ "aussehen": {
+  "design": "klar",
+  "modus": "auto",
+  "aussen": true,
+  "bild": null
+ }
+}

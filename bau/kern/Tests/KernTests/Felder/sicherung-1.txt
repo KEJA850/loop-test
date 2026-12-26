@@ -1,0 +1,99 @@
+folge: ganze Zahl 0 bis …
+format: genau 1
+inhalt.ansicht: "heute", "verlauf", "daten", "einstellungen"
+inhalt.bezug: … | null
+inhalt.bezug{"eintrag"}.art: genau "eintrag"
+inhalt.bezug{"eintrag"}.beim_oeffnen.alte_staende: ganze Zahl 0 bis …
+inhalt.bezug{"eintrag"}.beim_oeffnen: … | null
+inhalt.bezug{"eintrag"}.id: text wie kennung
+inhalt.bezug{"fingertest"}.art: genau "fingertest"
+inhalt.bezug{"fingertest"}.beim_oeffnen: null
+inhalt.bezug{"fingertest"}.id: text wie kennung
+inhalt.bezug{"insulin"}.art: genau "insulin"
+inhalt.bezug{"insulin"}.beim_oeffnen.staende: ganze Zahl 0 bis …
+inhalt.bezug{"notiz"}.art: genau "notiz"
+inhalt.bezug{"notiz"}.beim_oeffnen.art: "sport", "krank", "auswaerts", "periode", "stress", "alkohol", "schwer", "pod", "eigene" | null
+inhalt.bezug{"notiz"}.beim_oeffnen.beginn: text wie zeitpunkt
+inhalt.bezug{"notiz"}.beim_oeffnen.ende: text wie zeitpunkt | null
+inhalt.bezug{"notiz"}.beim_oeffnen.text: text 0 bis 1000
+inhalt.bezug{"notiz"}.id: text wie kennung
+inhalt.bezug{"pumpe"}.art: genau "pumpe"
+inhalt.bezug{"pumpe"}.beim_oeffnen: null
+inhalt.bezug{"pumpe"}.id: text wie kennung
+inhalt.bezug{"pumpenuhr"}.art: genau "pumpenuhr"
+inhalt.bezug{"pumpenuhr"}.beim_oeffnen.staende: ganze Zahl 0 bis …
+inhalt.bezug{"wert"}.art: genau "wert"
+inhalt.bezug{"wert"}.beim_oeffnen.staende: ganze Zahl 0 bis …
+inhalt.bezug{"wert"}.name: "Basalrate", "Kohlenhydrate zu Insulin", "Korrekturfaktor", "Korrekturbereich", "Sicherheitsgrenze", "Maximaler Bolus", "Maximale Basalrate"
+inhalt.blatt: "eintragen", "essen", "fav", "favliste", "zeit", "finger", "notiz", "arten", "werteblatt", "wert", "insulinblatt", "pumpenuhr", "abbruch", "eintrag", "vergleich", "wirkt", "testende", "meldungen", "tipps", "aussehen", "einrichten" | null
+inhalt.felder.art?: "Mahlzeit", "Korrektur", "Nur Essen", "Pumpe"
+inhalt.felder.art_unter_pumpe?: "Mahlzeit", "Korrektur", "Nur Essen" | null
+inhalt.felder.danach?.blatt: "vergleich", "eintrag"
+inhalt.felder.danach?.id: text wie kennung
+inhalt.felder.danach?: … | null
+inhalt.felder.darunter?: text 1 bis 20 | null
+inhalt.felder.dauer?: text 0 bis 6
+inhalt.felder.dosis?: text 0 bis 6
+inhalt.felder.dosis_essen_abstand?: ganze Zahl -60 bis 60, Schritt 5 | null
+inhalt.felder.essen_abstand?: ganze Zahl -60 bis 60, Schritt 5
+inhalt.felder.essen_vorher?.essen_abstand: ganze Zahl -60 bis 60, Schritt 5
+inhalt.felder.essen_vorher?.tempo: "schnell", "normal", "langsam"
+inhalt.felder.essen_vorher?.tempo_von_selbst: ja oder nein
+inhalt.felder.essen_vorher?: … | null
+inhalt.felder.favg?: text 0 bis 6
+inhalt.felder.favid?: text wie kennung | null
+inhalt.felder.favname?: text 0 bis 24
+inhalt.felder.favtempo?: "schnell", "normal", "langsam"
+inhalt.felder.feld?: text 1 bis 12
+inhalt.felder.feld_vorher?: text 1 bis 12 | null
+inhalt.felder.finger?: text 0 bis 6
+inhalt.felder.frisch?: ja oder nein
+inhalt.felder.hypo?: ja oder nein
+inhalt.felder.hypo_war?: "schnell", "eigen" | null
+inhalt.felder.insulin_neu?: "NovoRapid", "Humalog", "Apidra", "Fiasp", "Lyumjev", "Meins steht nicht hier" | null
+inhalt.felder.kh?: text 0 bis 6
+inhalt.felder.menge?: text 0 bis 6
+inhalt.felder.notizart?: "sport", "krank", "auswaerts", "periode", "stress", "alkohol", "schwer", "pod", "eigene" | null
+inhalt.felder.notiztext?: text 0 bis 1000
+inhalt.felder.prozent?: ja oder nein
+inhalt.felder.pumpe_abstand?: ganze Zahl -1800 bis 1800 | null
+inhalt.felder.pumpe_abstand_beim_oeffnen?: ganze Zahl -1800 bis 1800 | null
+inhalt.felder.rate?: text 0 bis 6
+inhalt.felder.seite?: text 1 bis 60
+inhalt.felder.spaeter?: text 0 bis 6
+inhalt.felder.std?: text 0 bis 6
+inhalt.felder.tempo?: "schnell", "normal", "langsam"
+inhalt.felder.tempo_von_selbst?: ja oder nein
+inhalt.felder.umstellung?: "Pausiert", "Weniger", "Mehr" | null
+inhalt.felder.verz?: ja oder nein
+inhalt.felder.zeilen?[][0]: text wie halbeStunde
+inhalt.felder.zeilen?[][1]: text 0 bis 6
+inhalt.felder.zeit_ziel?: "eintrag", "ende", "abbruch", "insulin", "wert", "uhr", "andere", "andereseit", "notizende"
+inhalt.frage.nicht_gespeichert: ja oder nein
+inhalt.frage.text: text 0 bis 6000 | null
+inhalt.frage.titel: text 1 bis 120 | null
+inhalt.frage.tu: "dosis", "nuressen", "aendern", "pumpe", "laeuft", "loeschen", "wert", "insulin", "notizweg", "favweg", "bestaetigt", "nochmal", "weg", "zurueck", "favzurueck", "nichts"
+inhalt.frage.tun.auftrag: text 1 bis 40
+inhalt.frage.tun.inhalt: irgendwelche Felder
+inhalt.frage.tun: … | null
+inhalt.frage.womit: "pumpe", "pen" | null
+inhalt.frage: … | null
+inhalt.teile[].id: text wie kennung | null
+inhalt.teile[].nummer: text wie kennung
+inhalt.teile[].teil: "haupt", "pumpe", "umstand", "lieblingsessen"
+inhalt.um: text wie zeitpunkt
+inhalt.version: genau 1
+inhalt.zeiten.abgebrochen?: text wie zeitpunkt | null
+inhalt.zeiten.beim_oeffnen?: text wie zeitpunkt | null
+inhalt.zeiten.dosis_zeit?: text wie zeitpunkt | null
+inhalt.zeiten.essen_zeit_vorher?: text wie zeitpunkt | null
+inhalt.zeiten.gemessen?: text wie zeitpunkt | null
+inhalt.zeiten.gilt_seit?: text wie zeitpunkt | null
+inhalt.zeiten.im_zeitblatt?: text wie zeitpunkt | null
+inhalt.zeiten.notiz_beginn?: text wie zeitpunkt | null
+inhalt.zeiten.notiz_ende?: text wie zeitpunkt | null
+inhalt.zeiten.pumpe_zeit?: text wie zeitpunkt | null
+inhalt.zeiten.uhr_beantwortet?: text wie zeitpunkt | null
+inhalt.zeiten.zeit?: text wie zeitpunkt | null
+inhalt.zeiten.zeit_unter_pumpe?: text wie zeitpunkt | null
+inhalt: … | null

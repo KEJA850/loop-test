@@ -1,0 +1,19 @@
+{
+ "bruecke": 1,
+ "auftrag": "pumpe_anlegen",
+ "nummer": "00000C4D-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-03-28T08:00:12.300+02:00",
+ "basis": 412,
+ "danach": {
+  "folge": 119,
+  "inhalt": null
+ },
+ "inhalt": {
+  "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+  "art": "weniger",
+  "beginn": "2027-03-27T22:41:00.000+01:00",
+  "dauer_h": 8,
+  "rate": null,
+  "prozent": 30
+ }
+}

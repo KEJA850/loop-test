@@ -1,0 +1,20 @@
+{
+ "bruecke": 1,
+ "auftrag": "sichern",
+ "nummer": "00000C94-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:37:33.412+01:00",
+ "inhalt": {
+  "folge": 12,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": "einrichten",
+   "teile": [],
+   "bezug": null,
+   "frage": null,
+   "zeiten": {},
+   "felder": {}
+  }
+ }
+}

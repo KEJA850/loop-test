@@ -1,0 +1,93 @@
+{
+ "bruecke": 1,
+ "laufend": 2,
+ "anlass": "laden",
+ "antwort": {
+  "nummer": "00000CBD-7A52-4C0B-9A57-0D1E5B7C2A11",
+  "auftrag": "laden",
+  "ok": true,
+  "schon_gebucht": false,
+  "geschrieben": false,
+  "grund": null,
+  "was": null,
+  "id": null
+ },
+ "ereignis": null,
+ "zustand": "einrichtung",
+ "stand": 6,
+ "uhr": {
+  "jetzt": "2027-02-03T12:41:33.412+01:00",
+  "heute": "2027-02-03",
+  "zonen": [
+   {
+    "zone": "Europe/Zurich",
+    "abstaende": [
+     {
+      "ab": "2026-10-25T02:00:00.000+01:00",
+      "abstand": 60
+     }
+    ]
+   }
+  ]
+ },
+ "app": {
+  "fassung": "Testfassung 1",
+  "laeuft_ab": "2027-04-28"
+ },
+ "test_beginn": null,
+ "protokoll": null,
+ "einrichtung": {
+  "schritt": 3,
+  "insulin": "Lyumjev",
+  "werte": [
+   {
+    "name": "Basalrate",
+    "zeilen": [
+     [
+      "00:00",
+      0.8
+     ],
+     [
+      "06:00",
+      0.95
+     ]
+    ]
+   }
+  ],
+  "pumpenuhr": null
+ },
+ "lagen": [],
+ "hinweis": null,
+ "zucker": {
+  "zustand": "kein_sensor",
+  "wert": null,
+  "pfeil": null,
+  "wort": null,
+  "zeit": null,
+  "letzter": null
+ },
+ "kurve": [],
+ "sensor": {
+  "verbunden": false,
+  "suche": false,
+  "nicht_gefunden": false,
+  "erster_wert_gegen": null
+ },
+ "wirkt": null,
+ "daten": null,
+ "eigenes": {
+  "lieblingsessen": [],
+  "arten_weg": [],
+  "aussehen": {
+   "design": "klar",
+   "modus": "auto",
+   "aussen": true,
+   "bild": null
+  }
+ },
+ "sicherung": {
+  "folge": 9,
+  "inhalt": null,
+  "erledigt": []
+ }
+}

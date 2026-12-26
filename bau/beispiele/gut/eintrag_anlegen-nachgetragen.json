@@ -1,0 +1,37 @@
+{
+ "bruecke": 1,
+ "auftrag": "eintrag_anlegen",
+ "nummer": "00000C04-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "basis": 412,
+ "danach": {
+  "folge": 119,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": "vergleich",
+   "teile": [],
+   "bezug": {
+    "art": "eintrag",
+    "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+    "beim_oeffnen": null
+   },
+   "frage": null,
+   "zeiten": {},
+   "felder": {}
+  }
+ },
+ "inhalt": {
+  "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+  "art": "mahlzeit",
+  "zeit": "2027-02-03T09:00:00.000+01:00",
+  "gramm": 45,
+  "tempo": "normal",
+  "essen_abstand": -30,
+  "gegen_unterzucker": false,
+  "dosis": 4,
+  "womit": "pumpe",
+  "verzoegert": null
+ }
+}
