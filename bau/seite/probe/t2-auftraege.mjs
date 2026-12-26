@@ -205,7 +205,9 @@ await gruppe('Aufträge', async ({ p, app, fall }) => {
     await a.k('zu'); p('abbrechen', 'teilen_abbrechen', letzter(a, 'teilen_abbrechen')?.inhalt, !!letzter(a, 'teilen_abbrechen')?.nummer && !await a.blatt());
     for (const [e, satz] of [[{ ergebnis: 'nur_gesichert', mit: null }, 'Nur auf deinem iPhone gespeichert, Kevin hat sie noch nicht.'], [{ ergebnis: 'anderes_ziel', mit: null }, 'Bitte per AirDrop oder Nachrichten schicken.'], [{ ergebnis: 'gesendet', mit: 'AirDrop' }, 'An AirDrop übergeben.'], [{ ergebnis: 'abgebrochen', mit: null }, '']]) {
       await a.k('vorbereiten'); await ereignis({ art: 'teilen', ergebnis: 'menue_offen', mit: null }); p('Menü offen', 'kein Blatt darunter', await a.blatt(), !await a.blatt());
-      await a.js('S.meldung=""'); await ereignis({ art: 'teilen', ...e }); p(e.ergebnis, satz, await a.js('S.meldung'), await a.js('S.meldung') === satz);
+      await a.js('S.meldung=""');
+      if (e.ergebnis === 'gesendet') await a.befehl({ tu: 'gesendet', mit: e.mit, aus_ende: false }); else await ereignis({ art: 'teilen', ...e });
+      p(e.ergebnis, satz, await a.js('S.meldung'), await a.js('S.meldung') === satz);
     }
     await a.k('vorbereiten'); await ereignis({ art: 'teilen', ergebnis: 'kaputt', mit: null }); p('kaputt', 'Hat nicht geklappt', (await a.text()).slice(-300), /Hat nicht geklappt/.test(await a.text()));
     await a.k(await a.da('zu') ? 'zu' : 'fertig');

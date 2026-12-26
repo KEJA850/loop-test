@@ -16,6 +16,12 @@ SWIFT = "--swift" in sys.argv
 if SWIFT:
     sys.path.insert(0, os.path.join(ORDNER, "..", "kern"))
     import anschluss      # noqa: E402
+    for wort in sys.argv:
+        if wort.startswith("--bau="):      # eigener Ordner fürs gebaute Programm, damit niemand dem Swift-Helfer seines überschreibt
+            anschluss.BAU = wort[len("--bau="):]
+    if "--bauen" in sys.argv:
+        anschluss.baue()
+        sys.exit()
 Grundkern = anschluss.SwiftKern if SWIFT else m.Kern
 
 KERNELFEHLER = (AssertionError, KeyError, TypeError, ValueError, StopIteration, IndexError)

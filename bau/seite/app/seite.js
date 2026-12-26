@@ -437,8 +437,8 @@ const Z = () => {
   if (q.zustand === "kein_sensor") return { g: "– –", a: "Noch kein Sensor verbunden", weg: true };
   if (q.zustand === "waermt") return { g: "– –", a: `Neuer Sensor wärmt auf${q.erster == null ? "" : `, erster Wert gegen ${uhr(q.erster)}`}`, weg: true };
   if (q.zustand === "alt") return { g: "– –", a: `Letzter Wert ${q.letzter.wert}${alter(q.letzter.zeit)}`, weg: true, rat: !IST("bluetooth_aus") };
-  if (q.zustand === "tief") return { g: "TIEF", art: "tief", a: `Unter dem Messbereich,${alter(q.zeit)}`, rat: true };
-  if (q.zustand === "hoch") return { g: "HOCH", art: "hoch", a: `Über dem Messbereich,${alter(q.zeit)}`, rat: true };
+  if (q.zustand === "tief") return { g: "TIEF", art: "tief", a: `Unter dem Messbereich,${alter(q.zeit)}`, rat: !IST("bluetooth_aus") };
+  if (q.zustand === "hoch") return { g: "HOCH", art: "hoch", a: `Über dem Messbereich,${alter(q.zeit)}`, rat: !IST("bluetooth_aus") };      // ist Bluetooth aus, bekommt auch die Dexcom-App nichts (Entscheidung 40)
   const art = q.wert < 70 ? "tief" : q.wert > 180 ? "hoch" : "";
   return { g: String(q.wert), art, wort: [art, q.wort].filter(Boolean).join(", "), pfeil: q.pfeil, a: alter(q.zeit).trim() };
 };
@@ -556,9 +556,9 @@ const insulinListe = g => `<div class="liste">${[...INSULIN, ["Meins steht nicht
 const vergleich = (e, offen) => { const m = Math.max(skala(), e.du) * 1.02; return `<div class="vergleich ${offen ? "offen" : ""}"><div class="spur"><div class="zeile"><span class="du" style="font-weight:600">Deine Dosis</span><b class="du">${z(e.du)} IE</b></div><div class="rinne"><i class="du" style="width:${e.du / m * 100}%"></i></div>${extra(e) ? `<span class="leise">${extra(e)}</span>` : ""}</div>${e.loop == null ? "" : `<div class="spur"><div class="zeile"><span class="loop" style="font-weight:600">Loops Vorschlag</span><b class="loop">${z(e.loop)} IE</b></div><div class="rinne"><i class="loop" style="width:${e.loop / m * 100}%"></i><span class="deckel"></span></div></div>`}</div>`; };
 const NICHTS = e => `<p class="hinweis mit">${icon("info", 22)}<span><b>Ändere wegen dieser Zahl nichts.</b> Nicht nachspritzen. Es gilt dein Arztplan.</span></p>`;
 function urteil(e, kurz) {
-  const offen = offenes(e), vielleicht = hinweise(e).map(h => `<p>${h}</p>`).join(""), nochOffen = t => `<p><b>Noch offen:</b> ${t}</p>`;
+  const offen = offenes(e), vielleicht = hinweise(e).map(h => `<p>${h}</p>`).join(""), nochOffen = (t, knapp) => `<p${knapp ? ' class="nochoffen"' : ""}><b>Noch offen:</b> ${t}</p>`;
   if (e.loop == null) return `<p class="satz">${rechnet(e) ? SATZ.rechnet : GRUND[e.grund]}</p>${offen.map(o => nochOffen(o.text)).join("") + vielleicht || (rechnet(e) ? "" : "<p>Deine Dosis ist gespeichert. In dieser App ist nichts mehr zu tun.</p>")}`;
-  const alle = [...offen, ...davorOffen(abs(e), pausenfehler(e))], nichts = (kurz ? alle.slice(0, 1).map(o => nochOffen(o.kurz)).join("") : alle.map(o => nochOffen(o.text)).join("") + vielleicht) + NICHTS(e);      // gleich nach dem Speichern nur eine Zeile, sonst rutscht der Text aus dem Bild
+  const alle = [...offen, ...davorOffen(abs(e), pausenfehler(e))], nichts = (kurz ? alle.slice(0, 1).map(o => nochOffen(o.kurz, true)).join("") : alle.map(o => nochOffen(o.text)).join("") + vielleicht) + NICHTS(e);      // gleich nach dem Speichern nur eine Zeile, sonst rutscht der Text aus dem Bild
   if (e.gekappt) return `<p class="satz">Loops Vorschlag ist durch deinen maximalen Bolus von ${z(e.loop, 0)} IE begrenzt. Dafür gibt es keine Bewertung.</p>${nichts}`;
   const u = Math.round((e.loop - e.du) * 100) / 100;
   const t = e.loop === 0 ? "Loop hätte 0 IE vorgeschlagen." : Math.abs(u) < .05 ? "Loop hätte gleich viel vorgeschlagen." : `Loop hätte ${z(Math.abs(u))} IE ${u < 0 ? "weniger" : "mehr"} vorgeschlagen.`;
@@ -953,7 +953,7 @@ const richteAus = (hoehe, vonSelbst) => {
   // Ist das Feld bei sehr großer Schrift höher als der freie Platz, zählt die Zahl darin
   const zahlFeld = an && an.offsetHeight + 12 > r.clientHeight - oben - unten && an.querySelector("b") || an;
   if (zahlFeld) { const o = zeig(zahlFeld); if (o < r.scrollTop) r.scrollTop = Math.max(0, o - 6); }
-  if (!ganz && S.blatt === "eintragen" && istVerz(S) && ["spaeter", "std"].includes(S.feld)) r.scrollTop = r.scrollHeight;   // Davon später und Verteilt über zusammen zeigen
+  if (!ganz && S.blatt === "eintragen" && istVerz(S) && ["spaeter", "std"].includes(S.feld)) r.scrollTop = Math.min(r.scrollHeight, zahlFeld ? lageVon(zahlFeld) - 6 : Infinity);   // Davon später und Verteilt über zusammen zeigen, aber nie so weit, dass das gewählte Feld unter den Kopf rutscht
   const stoert = S.blatt === "eintragen" && /Überschneidet sich/.test(T.querySelector(".aktion")?.innerText || "") && r.querySelector("[data-tu=zeit]"); if (stoert) zeig(stoert, ganz && an);      // die Zeile Beginn muss zu sehen sein
   const neuZeile = S.blatt === "wert" && S.zeilen.length > (istBereich(S.wert) ? 2 : 1) && +S.feld >= S.zeilen.length - (istBereich(S.wert) ? 2 : 1) && r.querySelector("[data-tu=zeileneu]"); if (neuZeile) zeig(neuZeile, an);      // in der letzten Zeile auch „Uhrzeit hinzufügen“ zeigen
   const artZeile = S.blatt === "notiz" && S.zeigArt && r.querySelector(".liste > *"), artKnopf = r.querySelector(".arten [aria-pressed=true]"); S.zeigArt = false; if (artZeile && artKnopf) zeig(artZeile, artKnopf);      // nach der Auswahl zeigen, was dazugekommen ist
@@ -1047,10 +1047,12 @@ for (const art of ["touchstart", "mousedown"]) document.addEventListener(art, ()
 for (const art of ["touchend", "touchcancel", "mouseup"]) document.addEventListener(art, e => { if (!e.touches?.length) { finger = false; kurzWarten(); } }, { passive: true, capture: true });
 T.addEventListener("focusout", e => { if (e.target.dataset?.eingabe) kurzWarten(); });
 function sagen(t) { S.meldung = t; const s = S; setTimeout(() => { if (S === s && S.meldung === t) { S.meldung = ""; zeichneBald(); } }, 3200); }
+// „0“, „0,“, „0,0“ und „1,“ sind noch nicht fertig. Tippt sie das Feld noch einmal an oder war kurz woanders, geht die Zahl weiter. Sonst würden aus gewollten 0,5 IE 5 IE
+const unfertig = v => /^(?:0|0,0|\d+,)$/.test(v);
 function tippe(w) {
   const k = S.feld, imWert = S.blatt === "wert", ganz = imWert ? WDEF[S.wert].e === "mg/dL" : (k === "finger" || k === "kh" || k === "favg" || (k === "rate" && S.prozent)), lang = ganz || (imWert && WDEF[S.wert].e === "g");
   let v = (imWert ? S.zeilen[+k][1] : S[k]) || "";
-  if (S.frisch && w !== "weg") v = "";
+  if (S.frisch && w !== "weg" && !unfertig(v)) v = "";
   if (w === "weg") v = v.slice(0, -1); else if (w === ",") { if (!ganz && !v.includes(",")) v = (v || "0") + ","; }
   else if (v.includes(",") ? v.split(",")[1].length < 2 : v.length < (lang ? 3 : 2)) v = v === "0" ? w : v + w;
   S.frisch = false; if (imWert) S.zeilen[+k][1] = v; else S[k] = v;
@@ -1401,7 +1403,7 @@ LOS();
 /* Nur in der App, steht hinter regeln.js: Macht aus jeder Aktion den Auftrag an den Kern (bau/bruecke.md, Abschnitt 3), wartet auf die Antwort (3.3 und 4.3)
    und sichert die angefangene Eingabe (6). Was danach dasteht, rechnen die Regeln selbst aus (vorschau). Hier steht keine Regel und kein Satz ein zweites Mal. */
 
-const SEITENFASSUNG = "3ca0364dd8d8";      // setzt bauen.mjs ein
+const SEITENFASSUNG = "8de740c73ddf";      // setzt bauen.mjs ein
 // Diese buchen: Sie haben basis und danach (Vertrag 3.4)
 const BUCHT = ["eintrag_anlegen", "eintrag_aendern", "eintrag_abbrechen", "eintrag_loeschen", "bewerten", "pumpe_anlegen", "pumpe_beenden", "pumpe_loeschen", "fingertest_anlegen", "fingertest_loeschen",
   "wert_setzen", "insulin_setzen", "pumpenuhr_setzen", "besonderer_tag", "notiz_anlegen", "notiz_aendern", "notiz_loeschen", "hinweis_weg", "einrichtung_setzen", "einrichtung_fertig", "kevin_bestaetigt"];

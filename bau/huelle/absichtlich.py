@@ -112,6 +112,8 @@ FEHLER = [
     ("Startzeiten fehlen im Startprotokoll", L, "            melde(messung.startzeile)\n", ""),
     ("weggeworfene Seite verfaelscht die Zeiten", L, "        if nummer == seite {\n            messung.start.merke", "        if true {\n            messung.start.merke"),
     ("Drehbuch zaehlt das Laden als Warten", DR, "&aufDieSeiteGewartet, Self.geduldMitDerSeite", "&gewartet, Self.geduld"),
+    ("unlesbare Rohdatei fehlt ohne ein Wort", T, "                fehlen.append(\"\\(name): \\(fehler.art == .gesperrt", "                _ = (\"\\(name): \\(fehler.art == .gesperrt"),
+    ("unlesbare Rohdatei geht als leere mit", T, "            switch platte.lies(name) {", "            switch platte.lies(name) == .fehlt ? Lesung.fehlt : .inhalt((try? Data(contentsOf: ordner.appendingPathComponent(name))) ?? Data()) {"),
     ("Messung geht verloren", DR, "                self.messungen.append(antwort)\n", ""),
     ("Drehbuch wartet nicht auf die neue Seite", DR, "buehne.gebauteSeiten >= verlangt ?? 0", "true"),
     ("Wahl beim Start wirkt immer wieder", E, "            zettel.setze(0, name)\n            return zahl", "            return zahl"),

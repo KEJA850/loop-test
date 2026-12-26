@@ -53,6 +53,22 @@ export async function starteChrome() {
   };
 }
 
+// Selten scheitert die Verbindung zu Chrome. Wer nur auf „offen“ wartet, wartet dann für immer
+async function verbinde(adresse) {
+  for (let versuch = 0; versuch < 5; versuch++) {
+    const ws = new WebSocket(adresse);
+    const offen = await new Promise(r => {
+      const wecker = setTimeout(() => r(false), 10000);
+      ws.onopen = () => { clearTimeout(wecker); r(true); };
+      ws.onerror = ws.onclose = () => { clearTimeout(wecker); r(false); };
+    });
+    if (offen) return ws;
+    try { ws.close(); } catch { /* war nie offen */ }
+    await warte(300);
+  }
+  throw Error('Chrome nimmt keine Verbindung an');
+}
+
 export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   const eigener = !chrome;
   chrome ??= await starteChrome();
@@ -60,11 +76,17 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   const start = await K.frag({ tu: 'neu', lage, ...mehr });
   if (start.fehler) throw Error('Kern: ' + start.fehler);
   const ziel = await (await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
-  const ws = new WebSocket(ziel.webSocketDebuggerUrl);
-  await new Promise(r => { ws.onopen = r; });
+  const ws = await verbinde(ziel.webSocketDebuggerUrl);
   let n = 0;
-  const offen = {};
-  const send = (method, params = {}) => new Promise(r => { const id = ++n; offen[id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  const offen = {}, wecken = new Set();
+  // Ganz selten antwortet Chrome auf einen Befehl gar nicht. Dann sagt der Test, worauf er gewartet hat, statt für immer zu hängen
+  const send = (method, params = {}, grenze = 60000) => new Promise((gut, schlecht) => {
+    const id = ++n;
+    const wecker = setTimeout(() => { delete offen[id]; wecken.delete(wecker); schlecht(Error(`Chrome antwortet nicht auf ${method}`)); }, grenze);
+    wecken.add(wecker);
+    offen[id] = m => { clearTimeout(wecker); wecken.delete(wecker); gut(m); };
+    ws.send(JSON.stringify({ id, method, params }));
+  });
   const app = {
     K, konsole: [], hin: [], her: [], stoerung: null, stau: [], bilder: [], chrome,
     jetzt: uhr ?? Date.parse(JSON.parse(readFileSync(join(hier, '..', '..', 'beispiele', 'lage', `${lage || 'normal'}.json`), 'utf8')).umgebung.jetzt)
@@ -84,7 +106,7 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   const befehl = async b => { const a = await K.frag(b); if (a.fehler) throw Error(`Kern bei ${b.tu}: ${a.fehler}`); await zurSeite(a.an_seite); return a; };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.id) { offen[m.id](m); return; }
+    if (m.id) { offen[m.id]?.(m); return; }
     if (m.method === 'Runtime.bindingCalled') {
       const text = m.params.payload, a = JSON.parse(text);
       app.hin.push(a);
@@ -104,7 +126,8 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   app.ruhe = async () => { for (let i = 0; i < 3; i++) { await js('await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))'); let r; do { r = reihe; await r; } while (r !== reihe); } };
   app.befehl = async b => { const a = await inReihe(() => befehl(b)); await app.ruhe(); return a; };
   app.kernNur = b => inReihe(() => K.frag(b));      // ohne dass die Seite etwas davon hört
-  app.lade = async () => { await send('Page.navigate', { url: chrome.seite }); for (let i = 0; i < 100 && !await js('typeof vomKern === "function" && document.readyState === "complete"').catch(() => false); i++) await warte(20); await warte(20); await app.ruhe(); };
+  const geh = () => send('Page.navigate', { url: chrome.seite }, 10000);
+  app.lade = async () => { await geh().catch(geh); for (let i = 0; i < 100 && !await js('typeof vomKern === "function" && document.readyState === "complete"').catch(() => false); i++) await warte(20); await warte(20); await app.ruhe(); };
   // Die Uhr von Seite und Kern zugleich
   app.stelleUhr = async ms => { app.jetzt = ms; await app.kernNur({ tu: 'zeit', ms }); await js(`probe.uhr=${ms};probe.seit=performance.timeOrigin+performance.now()`); await js(`sessionStorage.probe=JSON.stringify({uhr:${ms}})`); };
   // Sonst steht die Uhr, damit jede Zeit im Test genau bekannt ist. Zeitgeber, die auf die Uhr schauen, brauchen eine laufende
@@ -127,7 +150,7 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   app.S = () => js('JSON.parse(JSON.stringify(S))');
   app.platte = async () => { const a = await app.kernNur({ tu: 'platte' }); return a; };
   app.letzter = name => app.hin.findLast(a => !name || a.auftrag === name);
-  app.zu = async () => { ws.close(); K.zu(); if (eigener) await chrome.zu(); else await fetch(`http://127.0.0.1:${chrome.port}/json/close/${ziel.id}`); };
+  app.zu = async () => { wecken.forEach(clearTimeout); ws.close(); K.zu(); if (eigener) await chrome.zu(); else await fetch(`http://127.0.0.1:${chrome.port}/json/close/${ziel.id}`); };
   await app.lade();
   return app;
 }

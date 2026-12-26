@@ -44,7 +44,7 @@ while (gemacht < +schritte && !funde.length) {
       const was = await a.js(`(()=>{sperrBis=0;const Z=${JSON.stringify(zufall)},G=${JSON.stringify(GEWICHT)},vorn=T.querySelector(".frage")||T.querySelector(".blatt")||T.querySelector(".teilen")||T;
         const feld=vorn.querySelector("[data-eingabe]");if(feld&&!T.querySelector(".frage")&&Z[0]<.2){feld.value=["Müsli & Obst","Die Kurve war weg.","","a <b>","  Rand  ","4 IE zu spät"][Math.floor(Z[1]*6)];feld.dispatchEvent(new Event("input",{bubbles:true}));return "TEXT:"+feld.value}
         const l=[...vorn.querySelectorAll("[data-tu]")].filter(b=>!b.disabled&&!b.closest("[inert]"));if(!l.length)return "";
-        const g=l.map(b=>G[b.dataset.tu]??1);let r=Z[2]*g.reduce((x,y)=>x+y);const b=l[Math.max(0,g.findIndex(x=>(r-=x)<0))];const t=b.dataset.tu+(b.dataset.w?":"+b.dataset.w:"");const f=S.frage;probe.frage=b.dataset.tu==="ja"&&f?{tu:f.tu,text:f.text}:null;b.click();return t})()`);
+        const g=l.map(b=>G[b.dataset.tu]??1);let r=Z[2]*g.reduce((x,y)=>x+y);const b=l[Math.max(0,g.findIndex(x=>(r-=x)<0))];const t=b.dataset.tu+(b.dataset.w?":"+b.dataset.w:"");const f=S.frage;probe.frage=b.dataset.tu==="ja"&&f?{tu:f.tu,text:S.nochmal&&S.gefragt?S.gefragt.text:f.text}:null;b.click();return t})()`);
       spur.push(was + (wie ? ` (${wie})` : '')); zaehl('tipp'); if (wie) zaehl(wie);
       await a.ruhe();
       if (wie.endsWith('weg')) {

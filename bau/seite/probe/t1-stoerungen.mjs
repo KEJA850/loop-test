@@ -1,5 +1,5 @@
 // Jede Störung aus Abschnitt 7 des Vertrags, soweit sie am PC geht, an der echten Seite
-import { gruppe, GEBUCHT } from './gruppe.mjs';
+import { gruppe, GEBUCHT, fest } from './gruppe.mjs';
 
 await gruppe('Störungen', async ({ p, app, fall }) => {
   const dosis = async (a, kh = '45', d = '4') => { await a.k('eintragen'); await a.tipp(kh); await a.k('feld', 'dosis'); await a.tipp(d); await a.k('fragen'); };
@@ -65,7 +65,7 @@ await gruppe('Störungen', async ({ p, app, fall }) => {
     p('nach dem Neuladen', 'dasselbe Fenster', await a.frage(), /^Nicht gespeichert.*Nochmal speichern/.test(await a.frage()));
     await a.k('ja');
     const b = GEBUCHT(a.hin);
-    p('nochmal', 'dieselbe Nummer, derselbe Inhalt, einmal gespeichert', b.map(x => x.nummer + JSON.stringify(x.inhalt)), b.length === 2 && b[0].nummer === b[1].nummer && JSON.stringify(b[0].inhalt) === JSON.stringify(b[1].inhalt) && (await a.platte()).protokoll.notizen.filter(n => n.text === 'Test eins').length === 1);
+    p('nochmal', 'dieselbe Nummer, derselbe Inhalt, einmal gespeichert', b.map(x => x.nummer + JSON.stringify(x.inhalt)), b.length === 2 && b[0].nummer === b[1].nummer && fest(b[0].inhalt) === fest(b[1].inhalt) && (await a.platte()).protokoll.notizen.filter(n => n.text === 'Test eins').length === 1);
   });
 
   await fall('Bewertung lässt sich nicht speichern', async () => {
@@ -221,6 +221,7 @@ await gruppe('Störungen', async ({ p, app, fall }) => {
 
   await fall('Rückkehr beim Öffnen der Einstellungen', async () => {
     const a = await app({ umgebung: { lagen: ['mitteilungen_aus'] } });
+    await a.befehl({ tu: 'gesendet', mit: 'AirDrop', aus_ende: false });      // sonst steht „Bitte Daten an Kevin senden“ oben, das zählt der Kern aus Swift selbst
     a.stoerung = { her: t => !antwortAuf(a, 'einstellungen_oeffnen')(t) };
     await a.k('iphone');
     a.stoerung = null;

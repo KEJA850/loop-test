@@ -168,6 +168,39 @@ struct TeilablaufTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: ziel.path) == ["protokoll.json"])
         #expect(FileManager.default.fileExists(atPath: ordner.appendingPathComponent("protokoll.json").path))
     }
+
+    /// Kaeme eine unlesbare Datei als leere mit, saehe es fuer Kevin so aus, als waere das Protokoll leer.
+    @Test func unlesbareRohdateienStehenBeimNamen() throws {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let ziel = ordner.appendingPathComponent("teilen")
+        // Ein Ordner statt einer Datei laesst sich nicht lesen, so wie eine gesperrte.
+        try FileManager.default.createDirectory(at: ordner.appendingPathComponent("protokoll.json"), withIntermediateDirectories: true)
+        try Data("heil".utf8).write(to: ordner.appendingPathComponent("protokoll-1.json"))
+        var unlesbar = ["protokoll.json"]
+        // Nur in Linux: Die Datei nennt eine andere Laenge, als sie hat. Data(contentsOf:) merkt davon nichts.
+        if FileManager.default.fileExists(atPath: "/proc/version") {
+            try FileManager.default.createSymbolicLink(atPath: ordner.appendingPathComponent("protokoll-2.json").path, withDestinationPath: "/proc/version")
+            unlesbar.append("protokoll-2.json")
+        }
+        let kopien = Rohdateien.kopiere(["protokoll.json", "protokoll-1.json", "protokoll-2.json", "protokoll-3.json"], von: ordner, nach: ziel)
+        #expect(kopien.map(\.lastPathComponent) == ["protokoll-1.json", "nicht-lesbar.txt"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: ziel.path).sorted() == ["nicht-lesbar.txt", "protokoll-1.json"])
+        let zettel = try String(contentsOf: #require(kopien.last), encoding: .utf8)
+        for name in unlesbar {
+            #expect(zettel.contains("\n\(name): "), "\(name) fehlt")
+        }
+        #expect(!zettel.contains("protokoll-1.json") && !zettel.contains("protokoll-3.json"), "die eine ist da, die andere gibt es nicht")
+        #expect(zettel.contains("nicht leer"))
+    }
+
+    /// Ist gar keine lesbar, geht trotzdem etwas hinaus: der Zettel.
+    @Test func sindAlleUnlesbarKommtDerZettelAllein() throws {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: ordner.appendingPathComponent("protokoll.json"), withIntermediateDirectories: true)
+        let kopien = Rohdateien.kopiere(["protokoll.json"], von: ordner, nach: ordner.appendingPathComponent("teilen"))
+        #expect(kopien.map(\.lastPathComponent) == ["nicht-lesbar.txt"])
+        #expect(Rohdateien.kopiere(["gibt-es-nicht.json"], von: ordner, nach: ordner.appendingPathComponent("teilen")).isEmpty)
+    }
 }
 
 struct SeitenquelleTests {

@@ -46,4 +46,6 @@ export const pruefeVerlauf = a => {
   }
   return null;
 };
+// Als Text, die Felder nach dem Alphabet. Der Kern aus Swift gibt sie in dieser Reihenfolge zurück, das Modell in der gesendeten
+export const fest = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v);
 export const GEBUCHT = a => a.filter(x => x.basis != null);

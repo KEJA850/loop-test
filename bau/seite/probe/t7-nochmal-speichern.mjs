@@ -1,7 +1,7 @@
 // Nach jeder Kette aus gescheitertem Speichern und „Nochmal speichern“ steht im Protokoll genau das, was sie zuerst bestätigt hat, Feld für Feld (Fund „mit dem Pen“ wurde zu „mit der Pumpe“)
 // Das Soll steht hier von Hand, aus dem Getippten. Es kommt nie aus dem, was die Seite schickt
 // node t7-nochmal-speichern.mjs [Fall] [--saat=1] [--ketten=3]
-import { gruppe, GEBUCHT } from './gruppe.mjs';
+import { gruppe, GEBUCHT, fest } from './gruppe.mjs';
 
 const schalter = n => process.argv.find(a => a.startsWith(`--${n}=`))?.split('=')[1];
 let saat = +(schalter('saat') ?? 1) * 7919 % 2147483647;
@@ -80,8 +80,8 @@ await gruppe('Nochmal speichern', async ({ p, app, fall }) => {
       const prot = (await a.platte()).protokoll, l = wo(prot), e = l[0], ist = {};
       for (const k of Object.keys(soll)) ist[k] = !e ? undefined : k === 'frueher' || k === 'bewertungen' ? e[k].length - (davor.eintraege.find(x => x.id === e.id)?.[k].length ?? 0) : k === 'note' ? e.bewertungen.at(-1)?.note : k === 'geloescht' ? !!e.geloescht : k === 'umstand' ? (u => u ? { art: u.art, beginn: u.beginn, ende: u.ende } : null)(prot.umstaende.find(u => u.id === e.umstand && !u.geloescht)) : e[k];
       const b = GEBUCHT(a.hin);
-      p(`${name}: ${spur.join(' > ')}`, `einmal: ${JSON.stringify(soll)}`, `${l.length} Mal: ${JSON.stringify(ist)}`, l.length === 1 && JSON.stringify(ist) === JSON.stringify(soll));
-      p(`${name}: die Nachrichten`, 'immer dieselbe Nummer, derselbe Inhalt', [...new Set(b.map(x => x.nummer + JSON.stringify(x.inhalt)))], new Set(b.map(x => x.nummer + JSON.stringify(x.inhalt))).size === 1);
+      p(`${name}: ${spur.join(' > ')}`, `einmal: ${JSON.stringify(soll)}`, `${l.length} Mal: ${JSON.stringify(ist)}`, l.length === 1 && fest(ist) === fest(soll));
+      p(`${name}: die Nachrichten`, 'immer dieselbe Nummer, derselbe Inhalt', [...new Set(b.map(x => x.nummer + fest(x.inhalt)))], new Set(b.map(x => x.nummer + fest(x.inhalt))).size === 1);
       p(`${name}: sonst ist nichts dazugekommen`, 'eine Buchung', prot.gebucht.length - davor.gebucht.length, prot.gebucht.length - davor.gebucht.length === 1 && !await a.frage().then(f => /^Nicht/.test(f)));
     });
   }
