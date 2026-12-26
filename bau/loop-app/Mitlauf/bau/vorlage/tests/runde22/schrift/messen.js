@@ -4,7 +4,7 @@
 document.getElementById("klein").style.display="none";      // die kleine Galerie auf der PC-Seite würde bei jedem Schriftwechsel mitgerechnet
 const GERAET={klein:[320,568,20,0],normal:[393,852,54,34],"klein, Tastatur":[320,308,20,0],"normal, Tastatur":[393,516,54,0]};
 const stelle=(g,schrift)=>{const [b,h,o,u]=GERAET[g];document.documentElement.style.fontSize=schrift+"px";T.style.cssText=`width:${b}px;height:${h}px;border-radius:0;--oben:${o}px;--unten:${u}px`;S.meldung="";zeichne()};
-const groessen=()=>[...T.querySelectorAll("*")].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&!e.closest(".muster,.aussen,.status")).map(e=>[e.textContent.replace(/\s+/g," ").slice(0,30),Math.round(parseFloat(getComputedStyle(e).fontSize)*10)/10]);let NORMAL=[];
+const groessen=()=>[...T.querySelectorAll("*")].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&!e.closest(".muster,.aussen,.status,.tabs,.titel h3")).map(e=>[e.textContent.replace(/\s+/g," ").slice(0,30),Math.round(parseFloat(getComputedStyle(e).fontSize)*10)/10]);let NORMAL=[];
 const messen=ganz=>{const l=[],R=T.getBoundingClientRect(),sag=(w,e)=>l.push(w+": "+(e?.innerText||e?.ariaLabel||e?.className||"").toString().replace(/\s+/g," ").slice(0,34)),rect=e=>e.getBoundingClientRect(),da=e=>e.getClientRects().length&&!e.closest("[inert]")&&!e.closest(".vorlesen")&&!e.closest(".strich");
  const alle=[...T.querySelectorAll("button,input,textarea,h3,h4,p,b,span,small,label,li")].filter(e=>da(e)&&!e.matches(".deckel,.umschalter"));
  for(const e of alle){const r=rect(e);if(r.width<2)continue;if(r.left<R.left-1||r.right>R.right+1)sag("ragt seitlich hinaus",e);if(!e.matches("textarea,input")&&getComputedStyle(e).display!=="inline"&&e.scrollWidth>e.clientWidth+2&&!e.closest("svg"))sag("Text breiter als sein Feld",e)}
@@ -24,6 +24,6 @@ const messen=ganz=>{const l=[],R=T.getBoundingClientRect(),sag=(w,e)=>l.push(w+"
  const text=T.querySelector("textarea");if(text&&!fr&&T.offsetHeight<560){const [o,u]=frei();if(u-o<text.offsetHeight+4)sag("für den Text nur "+Math.round(u-o)+" px frei",text)}
  if(fr&&(rect(fr).top<R.top-1||rect(fr).bottom>R.bottom+1))sag("Rückfrage ragt hinaus",fr);
  for(const e of [...T.querySelectorAll("button")].filter(da))if(!e.closest(".aussen")&&(rect(e).height<43.5||rect(e).width<43.5)&&!e.matches(".insel"))sag("Knopf unter 44 px",e);
- // „ganz“: Alles folgt der Schriftgröße. Verglichen wird jeder Text mit seiner Größe bei normaler Schrift
+ // „ganz“: Alles folgt der Schriftgröße, außer Überschrift und Reiter. Die wachsen etwas weniger mit, wie bei Apple, sonst passt „Einstellungen“ nicht (geprüft in runde24/schrift/a6). Verglichen wird jeder Text mit seiner Größe bei normaler Schrift
  if(ganz){const f=parseFloat(document.documentElement.style.fontSize)/17,g=groessen();NORMAL.forEach(([n,p],i)=>{if(g[i]&&g[i][0]===n&&g[i][1]<p*f-.3)l.push("wächst nicht mit ("+p+" auf "+g[i][1]+"): "+n)})}
  return [...new Set(l)]};

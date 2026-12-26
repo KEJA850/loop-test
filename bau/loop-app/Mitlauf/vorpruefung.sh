@@ -163,8 +163,6 @@ vorlage() {   # Prüfung 9. Die 90 Tage und die Zeit je Rückfrage stecken in al
     { echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
       local s; for s in sans-serif system-ui "DejaVu Sans"; do echo "<match target=\"pattern\"><test name=\"family\"><string>$s</string></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>Liberation Sans</string></edit></match>"; done
       echo '</fontconfig>'; } > "$echt/schrift.conf"
-    # Unter Linux rundet Chrome jede Buchstabenbreite auf ganze Punkte. Am PC und am iPhone nicht, so auch hier nicht
-    export CHROME_ARGS="--font-render-hinting=none ${CHROME_ARGS:-}"
     export FONTCONFIG_FILE="$echt/schrift.conf"; echo "Schrift: $(fc-match system-ui 2>/dev/null || echo unbekannt)"
   fi
   laufe "Beweise der Vorlage im Winter" node "$echt/mitlauf-design/tests/alle.mjs" || gut=1

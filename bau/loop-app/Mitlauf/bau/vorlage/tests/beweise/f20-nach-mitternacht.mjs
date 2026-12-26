@@ -1,7 +1,7 @@
 // Dieselbe Vorlage, nur die feste Uhr steht auf 00:10 statt 12:41 (die drei Beispieleinträge von heute sind entfernt, sie lägen in der Zukunft).
-import { readFileSync, writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { hier, standard } from './chrome.mjs';
+import { readFileSync, writeFileSync, rmSync } from 'node:fs'; import { join } from 'node:path'; import { hier, standard } from './chrome.mjs';
 const v = readFileSync(process.argv[2] || standard, 'utf8'), alt = 'let JETZT = 12 * 60 + 41'; if (!v.includes(alt)) { console.log('Stelle mit der Uhr nicht gefunden'); process.exit(2); }
-const datei = join(hier, 'vorlage-0010.html'); writeFileSync(datei, v.replace(alt, 'let JETZT = 10')); process.argv[2] = datei;
+const datei = join(hier, 'vorlage-0010.html'); writeFileSync(datei, v.replace(alt, 'let JETZT = 10')); process.argv[2] = datei; process.on('exit', () => rmSync(datei, { force: true }));
 const { beweis } = await import('./lauf.mjs');
 await beweis('Kurz nach Mitternacht verschwindet die letzte Dosis von der Seite Heute', `
 W=welt();W.eintraege=W.eintraege.filter(e=>abs(e)<0);S=start();zeichne();

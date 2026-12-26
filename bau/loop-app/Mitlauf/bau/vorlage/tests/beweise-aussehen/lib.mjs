@@ -1,12 +1,12 @@
 // Chrome ohne Fenster über CDP, PNG lesen, Kontrast
-import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, dirname } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { inflateSync } from 'node:zlib';
+import { verbinde } from '../beweise/verbinde.mjs'; import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, dirname } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { inflateSync } from 'node:zlib';
 export const HIER = dirname(fileURLToPath(import.meta.url));
 export async function chrome(b = 1100, h = 1000, datei = join(HIER, 'vorlage.html')) {
   const o = mkdtempSync(join(tmpdir(), 'ausseh-'));
   const c = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean), '--headless=new', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost', '--disable-background-networking', '--disable-component-update', '--disable-gpu', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${o}`, `--window-size=${b},${h}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const ws0 = await new Promise(r => { let t = ''; c.stderr.on('data', d => { t += d; const m = t.match(/ws:\/\/\S+/); if (m) r(m[0]); }); });
   const port = new URL(ws0).port, ziel = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page');
-  const ws = new WebSocket(ziel.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
+  const ws = await verbinde(ziel.webSocketDebuggerUrl);
   let n = 0; const offen = {}, fehler = []; ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { offen[m.id]?.(m); delete offen[m.id]; } else if (m.method === 'Runtime.exceptionThrown') fehler.push(m.params.exceptionDetails.exception?.description); };
   const send = (method, params = {}) => new Promise(r => { const id = ++n; offen[id] = r; ws.send(JSON.stringify({ id, method, params })); });
   const js = async t => { const r = await send('Runtime.evaluate', { expression: t, awaitPromise: true, returnByValue: true, replMode: true }); if (r.result?.exceptionDetails) throw Error((r.result.exceptionDetails.exception?.description || 'JS') + '\n' + t.slice(0, 200)); return r.result.result.value; };

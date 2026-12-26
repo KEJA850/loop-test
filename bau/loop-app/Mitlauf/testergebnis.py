@@ -1,19 +1,25 @@
-"""T7 und T9: Vergleicht einen Testlauf vom Mac mit der Liste, was herauskommen soll. Aufruf: testergebnis.py <Fassung> <junit.xml> <test.log> [--nochmal <Datei>] [--zweiter <test.log>]
+"""T7 und T9: Vergleicht einen Testlauf vom Mac mit der Liste, was herauskommen soll. Aufruf: testergebnis.py <Fassung> <junit.xml> <test.log> [--berichte <Ordner mit .ips>] [--nochmal <Datei>] [--zweiter <test.log>]
 Mitlauf/erwartet-<Fassung>.txt, eine Zeile je Eintrag (pruef hat dieselben Tests wie test):
   rot Klasse/testName  Grund      muss scheitern
   muss Klasse 5                   so viele Fälle müssen gelaufen sein
   gruen Klasse/testName           muss mit „passed“ dastehen
 Maßgeblich ist test.log, das Protokoll von Xcode selbst. junit.xml verschweigt abgestürzte Tests. Rot ist ein Test, wenn er scheitert, wenn er in Xcodes Liste „Failing tests:“ steht oder wenn er beginnt und nie endet, also abstürzt.
 Loops Tests aus LoopKitTests warten manchmal nur 10 Sekunden, und der Rechner bei GitHub ist langsam. --nochmal schreibt höchstens fünf davon auf, die unerwartet rot und nicht abgestürzt sind. Der Ablauf lässt sie einzeln nochmal laufen und gibt das Protokoll mit --zweiter.
-Für das Bündel LoopTests gilt das nie: Dort liegen unsere eigenen Tests und alles, was unsere Patches berührt. Ein echter Fehler, der nur manchmal kommt, verschwände sonst.
+Für das Bündel LoopTests gilt das nie, denn dort liegen unsere eigenen Tests und alles, was unsere Patches berührt. Ein echter Fehler, der nur manchmal kommt, verschwände sonst.
+Eine Ausnahme: AlertStoreTests (Lauf 51918994861). Diese Tests von Loop warten nur 1,5 Sekunden. Kommt die Antwort später, greift sie auf etwas zu, das der Test schon weggeräumt hat, und das Testprogramm stürzt ab. Unsere Patches ändern AlertStore nicht.
+Auch dort nur, wenn jede Meldung „Exceeded timeout“ heißt oder jeder Absturzbericht von Loop auf AlertStoreTests.swift selbst zeigt (--berichte). Was wiederholt wurde und warum, steht im Ergebnis.
 Bei original wird nur gezählt."""
 import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import abstuerze
+
 FALL = re.compile(r"Test Case '-\[(\w+)\.(\w+) (test\w*)\]' (started|passed|failed|skipped)")
-HOECHSTENS, NUR_AUS = 5, "LoopKitTests"
+MELDUNG = re.compile(r"error: -\[\w+\.(\w+) (test\w*)\] : (.*)")
+HOECHSTENS, NUR_AUS, AUSNAHME = 5, "LoopKitTests", "AlertStoreTests"
+ZU_LANGSAM = "Asynchronous wait failed: Exceeded timeout"
 
 
 def lies_protokoll(p):
@@ -39,6 +45,31 @@ def lies_bericht(p):
         return {}
     faelle = ET.parse(p).iter("testcase")
     return {f"{c.get('classname', '').split('.')[-1]}/{c.get('name').removesuffix('()')}": "failed" if c.find("failure") is not None or c.find("error") is not None else "skipped" if c.find("skipped") is not None else "passed" for c in faelle}
+
+
+def meldungen(bericht, text):
+    """Alles, was zu einem gescheiterten Test dasteht, im Bericht und im Protokoll"""
+    aus = {}
+    for c in ET.parse(bericht).iter("testcase") if bericht.is_file() else ():
+        for f in c.findall("failure"):
+            aus.setdefault(f"{c.get('classname', '').split('.')[-1]}/{c.get('name').removesuffix('()')}", []).append(f.get("message") or f.text or "")
+    for klasse, name, was in MELDUNG.findall(text):
+        aus.setdefault(f"{klasse}/{name}", []).append(was)
+    return aus
+
+
+def warum_nochmal(test, was, buendel, gesagt, ordner):
+    """Der Grund, warum dieser Test noch einmal laufen darf. Leer heißt: darf er nicht."""
+    if buendel == NUR_AUS and was == "failed":
+        return f"Test von Loop aus {NUR_AUS}"
+    if test.split("/")[0] != AUSNAHME:
+        return ""
+    if was == "failed" and gesagt and all(ZU_LANGSAM in m for m in gesagt):
+        return "Test von Loop, wartet nur 1,5 Sekunden, der Rechner war zu langsam"
+    stellen = abstuerze.stellen(ordner) if ordner else []
+    if was == "abgestürzt" and stellen and all(s.split(":")[0] == f"{AUSNAHME}.swift" for s in stellen):
+        return f"Test von Loop, der Absturz liegt im Test selbst ({stellen[0]})"
+    return ""
 
 
 def lies_liste(fassung):
@@ -81,12 +112,14 @@ def main():
 
     soll_rot, zahl, gruen, weg = lies_liste(fassung)
     unerwartet = rot - soll_rot
-    darf_nochmal = {t for t in unerwartet if buendel.get(t) == NUR_AUS and ergebnis[t] == "failed"}
+    gesagt = meldungen(bericht, text)
+    gruende = {t: warum_nochmal(t, ergebnis[t], buendel.get(t), gesagt.get(t, []), wert("--berichte")) for t in unerwartet}
+    darf_nochmal = {t for t, g in gruende.items() if g}
     if wert("--zweiter"):
         zweites = lies_protokoll(Path(wert("--zweiter")))[0]
         wackelig = {t for t in darf_nochmal if zweites.get(t) == "passed"}
-        for t in sorted(wackelig):
-            print(f"::warning::{t} war zuerst rot und beim zweiten Mal grün, das ist ein Test von Loop selbst")
+        for t in sorted(darf_nochmal):
+            print(f"::warning::Einmal wiederholt: {t}, beim zweiten Mal {'grün' if t in wackelig else 'wieder rot'}. Grund: {gruende[t]}")
         unerwartet -= wackelig
     if wert("--nochmal"):
         noch = sorted(darf_nochmal)

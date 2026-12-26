@@ -53,6 +53,22 @@ export async function starteChrome() {
   };
 }
 
+// Selten scheitert die Verbindung zu Chrome. Wer nur auf „offen“ wartet, wartet dann für immer
+async function verbinde(adresse) {
+  for (let versuch = 0; versuch < 5; versuch++) {
+    const ws = new WebSocket(adresse);
+    const offen = await new Promise(r => {
+      const wecker = setTimeout(() => r(false), 10000);
+      ws.onopen = () => { clearTimeout(wecker); r(true); };
+      ws.onerror = ws.onclose = () => { clearTimeout(wecker); r(false); };
+    });
+    if (offen) return ws;
+    try { ws.close(); } catch { /* war nie offen */ }
+    await warte(300);
+  }
+  throw Error('Chrome nimmt keine Verbindung an');
+}
+
 export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   const eigener = !chrome;
   chrome ??= await starteChrome();
@@ -60,8 +76,7 @@ export async function oeffneApp({ lage, chrome, uhr, ...mehr } = {}) {
   const start = await K.frag({ tu: 'neu', lage, ...mehr });
   if (start.fehler) throw Error('Kern: ' + start.fehler);
   const ziel = await (await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
-  const ws = new WebSocket(ziel.webSocketDebuggerUrl);
-  await new Promise(r => { ws.onopen = r; });
+  const ws = await verbinde(ziel.webSocketDebuggerUrl);
   let n = 0;
   const offen = {}, wecken = new Set();
   // Ganz selten antwortet Chrome auf einen Befehl gar nicht. Dann sagt der Test, worauf er gewartet hat, statt für immer zu hängen

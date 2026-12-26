@@ -63,8 +63,8 @@ i.du { background:var(--du); } i.loop { background:var(--loop); }
 .haupt:disabled { background:var(--mulde); color:var(--leise); cursor:default; }
 .haupt:not(:disabled):active { transform:scale(.985); }
 .tabs { display:grid; grid-template-columns:repeat(4,1fr); background:var(--glas); backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4); border-radius:32px; padding:5px; box-shadow:0 1px 0 rgba(255,255,255,.18) inset, 0 6px 18px rgba(12,20,26,.14); }
-.tabs button { border-radius:27px; min-height:52px; font-size:calc(11*var(--k)); font-weight:600; display:grid; justify-items:center; align-content:center; gap:2px; color:var(--text); }
-.tabs button[aria-current=page] { background:var(--mulde); }
+.tabs button { border-radius:27px; min-height:52px; font-weight:600; display:grid; justify-items:center; align-content:center; gap:2px; color:var(--text); }
+.tabs button { padding:0 4px; font-size:min(calc(11*var(--k)), 3.9cqw); } .d-tagebuch .tabs button { font-size:min(calc(11*var(--k)), 3.75cqw); } .tabs button[aria-current=page] { background:var(--mulde); }
 
 /* Blatt */
 .schleier { position:absolute; inset:0; background:var(--schleier); }
@@ -314,7 +314,10 @@ html { font-size:17px; } @supports (font:-apple-system-body) { html { font:-appl
 .telefon { --p:calc(min(1rem, 34px) / 17); --k:calc(min(1rem, 23px) / 17); --kopf:calc(var(--oben) + 38px); --fuss:186px; font-size:calc(17*var(--p)); line-height:1.4; container:telefon / inline-size; }
 .telefon :is(p,h3,h4,span,b,button,small) { overflow-wrap:break-word; }
 .blattkopf { font-size:calc(17*var(--k)); } .blattkopf h3 { min-width:0; line-height:1.2; } .feld > span, .option > span:first-child { min-width:0; }
-.tasten button { min-height:46px; } .zucker { flex-wrap:wrap; } .titel { gap:4px 10px; } .titel h3 { min-width:0; } .titel .rund { flex:none; }
+.tasten button { min-height:46px; } .zucker { flex-wrap:wrap; } .titel { flex-wrap:wrap; gap:4px 10px; } .titel .rund { flex:none; margin-left:auto; }
+/* „Einstellungen“ bricht nie mitten im Wort um: Wird es eng, rutscht „Notiz“ darunter, und bei sehr großer Schrift wächst die Überschrift nicht weiter */
+.titel h3 { flex:none; font-size:min(calc(32*var(--p)), 11.5cqw); hyphens:none; -webkit-hyphens:none; } .d-tagebuch .titel h3 { font-size:min(calc(32*var(--p)), 11cqw); }
+.bild > .inhalt > .titel h3 { font-size:min(calc(25*var(--p)), 10cqw); } .bild.d-tagebuch > .inhalt > .titel h3 { font-size:min(calc(25*var(--p)), 9.6cqw); }
 /* Zu eng neben Ziffern und Knopf: Das ganze Blatt rollt, Kopf und Ziffern bleiben stehen */
 .blatt.rollt { overflow-y:auto; scrollbar-width:none; } .blatt.rollt > * { flex:none; } .blatt.rollt .rumpf { overflow:visible; }
 .blatt.rollt > .blattkopf { position:sticky; top:0; z-index:2; background:var(--grund); border-radius:34px 34px 0 0; } .blatt.rollt > .test { position:sticky; top:var(--blattkopf); z-index:2; } .blatt.rollt > .tasten { position:sticky; bottom:0; z-index:2; margin-top:auto; }
@@ -330,7 +333,6 @@ html { font-size:17px; } @supports (font:-apple-system-body) { html { font:-appl
   .telefon .zeitwahl:not(.zwei) { grid-template-columns:repeat(4,1fr); gap:8px 6px; } .zeitwahl:not(.zwei) > b { grid-area:1 / 1 / 2 / -1; }
   .telefon .khzeile { flex-wrap:wrap; padding:0 0 8px; } .khzeile .feld { flex-basis:100%; } .favknopf { margin-left:16px; }
   .liste > button.reihe-knopf { flex-wrap:wrap; gap:0 12px; } .telefon .liste > .reihe-knopf b { white-space:normal; margin-left:auto; }
-  .titel { flex-wrap:wrap; } .titel .rund { margin-left:auto; }
   .tagkopf, .pumpenstand, .wichtig .reihe, .zeilenknoepfe { flex-wrap:wrap; } .pumpenstand button, .wichtig button, .zeilenknoepfe button { flex:1 1 auto; padding:6px 12px; }
   .geraet { grid-template-columns:auto 1fr; } .geraet .stand { grid-column:2; }
   .frage { left:16px; right:16px; } .haupt { padding:6px 14px; } .frage .zweit { padding:6px 12px; }
@@ -352,7 +354,7 @@ html { font-size:17px; } @supports (font:-apple-system-body) { html { font:-appl
   .punkte { grid-template-columns:minmax(0,1fr); }      /* sonst wächst die Spalte mit dem längsten Wort über den Rand hinaus */
   .blatt .liste > .option { line-height:1.2; }      /* „Teil verzögert abgegeben“ muss ganz zwischen Kopf und Ziffern passen */
   .blattkopf h3 { font-size:min(calc(18*var(--k)), 6.6cqw); }      /* sonst bricht „Fingertest“ mitten im Wort um */
-  .wichtig .reihe { margin-top:10px; } .muster-reihe { grid-template-columns:1fr; } .bildwahl { grid-template-columns:minmax(0,1fr); } .titel { flex-wrap:wrap; }
+  .wichtig .reihe { margin-top:10px; } .muster-reihe { grid-template-columns:1fr; } .bildwahl { grid-template-columns:minmax(0,1fr); }
 }
 /* Nur in der App: Das Telefon ist der ganze Bildschirm, die Ränder kommen vom iPhone. Die Webansicht rollt nie, gerollt wird nur im Blatt (Vertrag 7.1) */
 html, body.app { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }

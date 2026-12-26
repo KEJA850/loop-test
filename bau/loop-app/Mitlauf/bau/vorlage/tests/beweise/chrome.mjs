@@ -1,5 +1,5 @@
 // Eigener Chrome ohne Fenster. fuehreAus(js, seite) lädt die Seite frisch und gibt das Ergebnis von js zurück.
-import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, dirname, resolve } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { verbinde } from './verbinde.mjs'; import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, dirname, resolve } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 export const hier = dirname(fileURLToPath(import.meta.url));
 export const standard = join(hier, '..', '..', 'vorlage.html');
 // Der nächste Ordner loop-auswertung weiter oben. So laufen die Prüfungen auch in einer Kopie, die tiefer liegt
@@ -10,7 +10,7 @@ export async function fuehreAus(code, datei = standard, vorab = '') {
   try {
     const ws0 = await new Promise(r => { let t = ''; c.stderr.on('data', d => { t += d; const m = t.match(/ws:\/\/\S+/); if (m) r(m[0]); }); });
     const ziel = (await (await fetch(`http://127.0.0.1:${new URL(ws0).port}/json`)).json()).find(x => x.type === 'page');
-    const ws = new WebSocket(ziel.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
+    const ws = await verbinde(ziel.webSocketDebuggerUrl);
     let n = 0; const offen = {}, konsole = [];
     ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) offen[m.id](m); else if (m.method === 'Runtime.exceptionThrown') konsole.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) konsole.push(m.params.args.map(a => a.value || a.description).join(' ')); };
     const send = (method, params = {}) => new Promise(r => { const id = ++n; offen[id] = r; ws.send(JSON.stringify({ id, method, params })); });

@@ -1403,7 +1403,7 @@ LOS();
 /* Nur in der App, steht hinter regeln.js: Macht aus jeder Aktion den Auftrag an den Kern (bau/bruecke.md, Abschnitt 3), wartet auf die Antwort (3.3 und 4.3)
    und sichert die angefangene Eingabe (6). Was danach dasteht, rechnen die Regeln selbst aus (vorschau). Hier steht keine Regel und kein Satz ein zweites Mal. */
 
-const SEITENFASSUNG = "8de740c73ddf";      // setzt bauen.mjs ein
+const SEITENFASSUNG = "04160c1da44c";      // setzt bauen.mjs ein
 // Diese buchen: Sie haben basis und danach (Vertrag 3.4)
 const BUCHT = ["eintrag_anlegen", "eintrag_aendern", "eintrag_abbrechen", "eintrag_loeschen", "bewerten", "pumpe_anlegen", "pumpe_beenden", "pumpe_loeschen", "fingertest_anlegen", "fingertest_loeschen",
   "wert_setzen", "insulin_setzen", "pumpenuhr_setzen", "besonderer_tag", "notiz_anlegen", "notiz_aendern", "notiz_loeschen", "hinweis_weg", "einrichtung_setzen", "einrichtung_fertig", "kevin_bestaetigt"];

@@ -1377,5 +1377,20 @@
  ],
  "Vergleich mit „Noch offen“ braucht Rollen": [
   "a4-vergleich-ohne-rollen.mjs"
+ ],
+ "Einstellungen bricht in der Überschrift um": [
+  "a6-einstellungen-als-wort.mjs"
+ ],
+ "Überschrift ragt bei großer Schrift hinaus": [
+  "a6-einstellungen-als-wort.mjs"
+ ],
+ "Einstellungen klebt am Rand der Markierung": [
+  "a6-einstellungen-als-wort.mjs"
+ ],
+ "Reiterleiste ragt hinaus": [
+  "a6-einstellungen-als-wort.mjs"
+ ],
+ "Überschrift wächst gar nicht mit": [
+  "a6-einstellungen-als-wort.mjs"
  ]
 }
