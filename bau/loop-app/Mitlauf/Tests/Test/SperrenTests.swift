@@ -8,6 +8,9 @@ import UserNotifications
 import XCTest
 @testable import Loop
 
+// Loops eigene Tests haben auch eine Klasse MockPumpManager (DoseEnactorTests.swift:24). Gemeint ist hier die gespielte Pumpe aus MockKit.
+private typealias Probepumpe = MockKit.MockPumpManager
+
 /// Kein Weg darf eine Pumpe anlegen, verbinden oder etwas abgeben (Bauplan T9, Abschnitt 5). Jeder Fall nennt seine Sperre.
 ///
 /// Als Pumpe dient Loops gespielte. Sie ist die einzige, die Loop ohne Modul laden kann, und sie nimmt jeden Befehl sofort an.
@@ -72,7 +75,7 @@ final class SperrenTests: XCTestCase {
     // MARK: Keine Pumpe
 
     func testGespeichertePumpeBeimStartErgibtKeine() {
-        gespeichertePumpe.wrappedValue = MockPumpManager().rawValue
+        gespeichertePumpe.wrappedValue = Probepumpe().rawValue
         XCTAssertNil(neueGeraete().pumpManager, "Sperre 04")
         for alte in ["Omnipod", "Omnipod-Dash", "Omni"] {
             gespeichertePumpe.wrappedValue = ["managerIdentifier": alte, "state": [String: Any]()]
@@ -82,19 +85,19 @@ final class SperrenTests: XCTestCase {
 
     func testZugewiesenePumpeWirdVerworfen() {
         let geraete = neueGeraete()
-        geraete.pumpManager = MockPumpManager()
+        geraete.pumpManager = Probepumpe()
         XCTAssertNil(geraete.pumpManager, "Sperre 03")
         XCTAssertNil(geraete.rawPumpManager, "Sperre 03: auch nicht gespeichert")
-        geraete.pumpManagerOnboarding(didCreatePumpManager: MockPumpManager())
+        geraete.pumpManagerOnboarding(didCreatePumpManager: Probepumpe())
         XCTAssertNil(geraete.pumpManager, "Sperre 03, aus der Einrichtung")
     }
 
     func testKeinePumpeZurAuswahlUndKeineLadbar() {
-        let geraete = neueGeraete(), kennung = MockPumpManager.pluginIdentifier
+        let geraete = neueGeraete(), kennung = Probepumpe.pluginIdentifier
         XCTAssertTrue(geraete.availablePumpManagers.isEmpty, "Sperre 02")
         XCTAssertNil(geraete.pluginManager.getPumpManagerTypeByIdentifier(kennung), "Sperre 01")
         XCTAssertNil(geraete.pumpManagerTypeByIdentifier(kennung), "Sperre 16")
-        XCTAssertNil(geraete.pumpManagerFromRawValue(MockPumpManager().rawValue), "Sperre 16")
+        XCTAssertNil(geraete.pumpManagerFromRawValue(Probepumpe().rawValue), "Sperre 16")
         let plan = BasalRateSchedule(dailyItems: [RepeatingScheduleValue(startTime: 0, value: 1.0)])!
         let werte = PumpManagerSetupSettings(maxBasalRateUnitsPerHour: 2, maxBolusUnits: 5, basalSchedule: plan)
         guard case .failure = geraete.setupPumpManagerUI(withIdentifier: kennung, initialSettings: werte, prefersToSkipUserInteraction: true) else {
@@ -107,7 +110,7 @@ final class SperrenTests: XCTestCase {
 
     func testBolusErgibtEinenFehler() async {
         let geraete = neueGeraete()
-        geraete.pumpManager = MockPumpManager()
+        geraete.pumpManager = Probepumpe()
         do {
             try await geraete.enactBolus(units: 1, activationType: .manualNoRecommendation)
             XCTFail("Sperre 05")

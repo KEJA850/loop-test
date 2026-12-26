@@ -52,7 +52,16 @@ jobs:
           cd bau/kern
           liste=$(xcodebuild -list 2>/dev/null); echo "$liste"
           ziel=Kern; grep -q 'Kern-Package' <<< "$liste" && ziel=Kern-Package
-          xcodebuild -scheme "$ziel" -destination 'platform=iOS Simulator,name=iPhone 17' test 2>&1 | tee ../../iphone.log | grep -vE "Test Case.*(started|passed)" | tail -60
+          xcodebuild -scheme "$ziel" -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath ../../iphone.xcresult test 2>&1 | tee ../../iphone.log | grep -vE "Test Case.*(started|passed)" | tail -60
       - if: always()
         shell: bash
         run: grep -E "Executed|error:|warning:|failed|skipped" iphone.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        shell: bash
+        run: xcrun xcresulttool get test-results summary --path iphone.xcresult 2>&1 | head -120 || true
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: iphone-protokoll
+          retention-days: 5
+          path: iphone.log
