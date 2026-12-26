@@ -157,6 +157,14 @@ vorlage() {   # Prüfung 9. Die 90 Tage und die Zeit je Rückfrage stecken in al
   export GRENZE="${GRENZE:-3600}"      # Sekunden für alle Prüfrunden zusammen. Ist der Rechner voll, reichen die 400 aus alle.mjs nicht, am 26.12.2026 auch 1800 nicht. Wird abgebrochen, ist es trotzdem rot
   if [ "$(id -u)" = 0 ]; then export CHROME_ARGS="--no-sandbox ${CHROME_ARGS:-}"; fi   # In Ubuntu auf Kevins PC läuft alles als root, da startet Chrome sonst nicht
   [ -n "$CHROME" ] || { echo "::error::Chrome fehlt, ohne Chrome laufen die Beweise der Vorlage nicht. Wo er liegt, sagst du mit CHROME=…"; return 1; }
+  # Die Beweise sind für die Schrift am PC gemacht (Segoe UI) und verbreitern sie selbst um 15 %, wo das iPhone breiter schreibt. Die Schrift, die Linux sonst nimmt (DejaVu Sans), ist von sich aus schon so viel breiter,
+  # zusammen wäre das doppelt. Liberation Sans ist so breit wie die am PC und kommt mit Chrome mit. Fehlt sie, bleibt es bei der breiten, und die Beweise sind eher rot als grün
+  if [ "$(uname -s)" = Linux ]; then
+    { echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
+      local s; for s in sans-serif system-ui "DejaVu Sans"; do echo "<match target=\"pattern\"><test name=\"family\"><string>$s</string></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>Liberation Sans</string></edit></match>"; done
+      echo '</fontconfig>'; } > "$echt/schrift.conf"
+    export FONTCONFIG_FILE="$echt/schrift.conf"; echo "Schrift: $(fc-match system-ui 2>/dev/null || echo unbekannt)"
+  fi
   laufe "Beweise der Vorlage im Winter" node "$echt/mitlauf-design/tests/alle.mjs" || gut=1
   ABSTAND=120 laufe "Beweise der Vorlage im Sommer" node "$echt/mitlauf-design/tests/alle.mjs" || gut=1
   # In der Sammelmeldung fehlt, welcher Bildschirm und welcher Text es ist. Darum jeden roten Beweis noch einmal für sich, höchstens zwölf. Rot bleibt es in jedem Fall

@@ -181,7 +181,9 @@ extension Plattenfehler {
     init(aus fehler: any Error) {
         let aussen = fehler as NSError
         let innen = aussen.domain == NSPOSIXErrorDomain ? aussen : aussen.userInfo[NSUnderlyingErrorKey] as? NSError
-        self.init(nummer: innen.flatMap { $0.domain == NSPOSIXErrorDomain ? Int32(exactly: $0.code) : nil } ?? EIO)
+        let nummer = innen.flatMap { $0.domain == NSPOSIXErrorDomain ? Int32(exactly: $0.code) : nil } ?? 0
+        // Am iPhone steht dort manchmal 0. Dann weiss niemand, was es war.
+        self.init(nummer: nummer == 0 ? EIO : nummer)
     }
 
     /// Aus der Fehlernummer des Systems. Vor dem ersten Entsperren meldet iOS EPERM.

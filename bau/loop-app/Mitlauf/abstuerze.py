@@ -22,13 +22,15 @@ def grund(p):
 
 def main():
     gruende = {}
-    for p in sorted(Path(sys.argv[1]).glob("*.ips")):
+    alle = sorted(Path(sys.argv[1]).glob("*.ips"))
+    # Auf dem Rechner bei GitHub stürzt immer irgendein Dienst von Apple ab. Uns gehen nur Loop und das Testprogramm etwas an
+    for p in [p for p in alle if p.name.startswith(("Loop", "xctest"))]:
         try:
             g = grund(p)
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
             g = f"{p.name}: nicht lesbar, {type(e).__name__}"
         gruende.setdefault(g, []).append(p.name)
-    text = "\n\n".join(f"{len(n)}-mal, zuerst {n[0]}\n{g}" for g, n in gruende.items()) or "Kein Absturzbericht gefunden"
+    text = "\n\n".join(f"{len(n)}-mal, zuerst {n[0]}\n{g}" for g, n in gruende.items()) or f"Kein Absturzbericht von Loop gefunden, {len(alle)} von anderen Programmen"
     print(text)
     if len(sys.argv) > 2:
         Path(sys.argv[2]).write_text(text + "\n", encoding="utf-8")

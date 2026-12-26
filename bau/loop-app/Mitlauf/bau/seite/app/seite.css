@@ -335,6 +335,8 @@ html { font-size:17px; } @supports (font:-apple-system-body) { html { font:-appl
   .geraet { grid-template-columns:auto 1fr; } .geraet .stand { grid-column:2; }
   .frage { left:16px; right:16px; } .haupt { padding:6px 14px; } .frage .zweit { padding:6px 12px; }
 }
+/* Vergleich gleich nach dem Speichern, wenn noch etwas offen ist: weniger Abstand, damit auch mit breiterer Schrift alles ohne Rollen zu sehen ist */
+.rumpf:has(> .nochoffen) > .gesichert { margin-bottom:6px; } .rumpf:has(> .nochoffen) > .hinweis.mit { margin:6px 0 10px; } .rumpf:has(> .nochoffen) > .vergleich { padding:10px 16px; gap:10px; } .rumpf:has(> .nochoffen) > .satz { margin:10px 0 2px; }
 /* Schmales iPhone, große Schrift: Zwischen zwei Knöpfen hat der Titel keinen Platz und würde mitten im Wort umbrechen. Er bekommt seine eigene Zeile */
 @container telefon (max-width:16em) and (max-width:360px) {
   .blattkopf:has(> .rechts) { grid-template-columns:auto auto; } .blattkopf:has(> .rechts) > h3 { grid-area:2 / 1 / 3 / -1; } .blattkopf > .rechts { grid-area:1 / 2; }
@@ -345,6 +347,8 @@ html { font-size:17px; } @supports (font:-apple-system-body) { html { font:-appl
   .telefon .zucker:not(.wort,.fehlt) b { font-size:min(calc(68*var(--p)), 38cqw); } .d-zitrone .zucker:not(.wort,.fehlt) b { font-size:min(calc(76*var(--p)), 38cqw); } .d-kontrast .zucker:not(.wort,.fehlt) b { font-size:min(calc(88*var(--p)), 38cqw); }
   .telefon { hyphens:auto; -webkit-hyphens:auto; } .reihe-knopf > span, .option > span, .feld > span { min-width:0; overflow-wrap:anywhere; }
   .punkte li, .hinweis.mit, .telefon .wichtig, .schrittliste li { display:block; } .punkte .kreis, .hinweis.mit svg, .wichtig > svg, .schrittliste li > i { margin-bottom:6px; }
+  /* Hier braucht der Text die ganze Breite, sonst wird die Zeile höher als der Platz über den Ziffern */
+  .liste > button.reihe-knopf:not([data-tu=essen],[data-tu=favnehmen],[data-tu=favoeffne]) > span:first-child { flex:0 1 auto; min-width:0; }
   .punkte { grid-template-columns:minmax(0,1fr); }      /* sonst wächst die Spalte mit dem längsten Wort über den Rand hinaus */
   .blatt .liste > .option { line-height:1.2; }      /* „Teil verzögert abgegeben“ muss ganz zwischen Kopf und Ziffern passen */
   .blattkopf h3 { font-size:min(calc(18*var(--k)), 6.6cqw); }      /* sonst bricht „Fingertest“ mitten im Wort um */

@@ -347,12 +347,14 @@ final class StandTests: XCTestCase {
             wirkung.insulinKurve[0] = 1.23456
             wirkung.insulinKurve[1] = -0.004
             wirkung.essenKurve[0] = 17.999
+            wirkung.essenKurve[1] = 12.3456
             let post = try stand(bau(wirkung: wirkung))
             XCTAssertEqual(post["wirkt.insulin"], .zahl(gerundet.0), "\(insulin)")
             XCTAssertEqual(post["wirkt.essen"], .zahl(gerundet.1), "\(essen)")
             XCTAssertEqual(post["wirkt.insulin_kurve.0"], .zahl(1.23))
             XCTAssertEqual(post["wirkt.insulin_kurve.1"]?.festerText, "0", "nie „-0“")
             XCTAssertEqual(post["wirkt.essen_kurve.0"], .zahl(18))
+            XCTAssertEqual(post["wirkt.essen_kurve.1"], .zahl(12.35))
             XCTAssertFalse(post["wirkt"]?.festerText.contains("-0,") ?? true)
         }
     }

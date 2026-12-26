@@ -9,11 +9,13 @@ let n=0; const offen={}, fehler=[]; ws.onmessage = e => { const m=JSON.parse(e.d
 const send=(method,params={})=>new Promise(r=>{const id=++n;offen[id]=r;ws.send(JSON.stringify({id,method,params}))});
 const js=async t=>{const r=await send('Runtime.evaluate',{expression:t,awaitPromise:true,returnByValue:true,replMode:true}); if(r.result.exceptionDetails) throw Error(r.result.exceptionDetails.exception?.description||'JS'); return r.result.result.value};
 const w=ms=>new Promise(r=>setTimeout(r,ms));
-await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Page.navigate',{url:seite+(process.env.ABSTAND ? '#abstand=' + process.env.ABSTAND : '')}); await w(900); await js('if (typeof RECHENZEIT !== "undefined") RECHENZEIT = 0');
+const geladen=async()=>{for(let i=0;i<200&&!await js('document.readyState==="complete"&&typeof zeichne==="function"&&!!T?.children.length').catch(()=>false);i++)await w(50)};      // auf einem vollen Rechner reichen 900 ms nicht
+process.on('exit',()=>c.kill());      // auch wenn die Prüfung abbricht
+await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Page.navigate',{url:seite+(process.env.ABSTAND ? '#abstand=' + process.env.ABSTAND : '')}); await w(900); await geladen(); await js('if (typeof RECHENZEIT !== "undefined") RECHENZEIT = 0');
 // Testbilder erzeugen
 const bild=async(name,typ,b,h,farbe)=>{const d=await js(`(()=>{const c=document.createElement('canvas');c.width=${b};c.height=${h};const x=c.getContext('2d');x.fillStyle='${farbe}';x.fillRect(0,0,${b},${h});return c.toDataURL('${typ}').split(',')[1]})()`);writeFileSync(`${ordner}/${name}`,Buffer.from(d,'base64'));};
 await bild('weiss.png','image/png',4032,3024,'#fff'); await bild('schwarz.jpg','image/jpeg',3024,4032,'#000'); writeFileSync(`${ordner}/kaputt.heic`,'kein bild');
-const waehle=async f=>{const {result:{root}}=await send('DOM.getDocument');const {result:{nodeId}}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#galerie'});await send('DOM.setFileInputFiles',{nodeId,files:[`${ordner}/${f}`.replaceAll('/','\\')]});await w(700)};
+const waehle=async f=>{const {result:{root}}=await send('DOM.getDocument');const {result:{nodeId}}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'#galerie'});await send('DOM.setFileInputFiles',{nodeId,files:[process.platform==='win32'?`${ordner}/${f}`.replaceAll('/','\\'):`${ordner}/${f}`]});await w(700)};
 const aus={};
 await js(`S=start({ansicht:'einstellungen'});zeichne();sperrBis=0;T.querySelector('[data-tu=aussehen]').click()`);
 aus.vorher=await js(`({knopf:!!T.querySelector('[data-tu=bildwahl]'),weg:!!T.querySelector('[data-tu=bildweg]')})`);
@@ -22,7 +24,7 @@ const messen=`(()=>{const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12
  const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});const rgb=s=>{cv.clearRect(0,0,1,1);cv.fillStyle='#000';cv.fillStyle=s;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255]};
  const erg={};for(const d of Object.keys(DESIGNS))for(const m of ['hell','dunkel']){A.design=d;A.modus=m;anziehen();let min=99,wo='';document.querySelectorAll('#klein .telefon > .inhalt *').forEach(e=>{if(e.closest('svg')||![...e.childNodes].some(x=>x.nodeType===3&&x.data.trim())||e.closest(':disabled'))return;let schicht=[],p=e;for(;p&&!p.classList.contains('telefon');p=p.parentElement){const c=rgb(getComputedStyle(p).backgroundColor);if(c[3]>0)schicht.push(c);if(c[3]>.995)break}let g=FOTO.map(x=>m==='dunkel'?x*.65:x);for(const c of schicht.reverse())g=g.map((x,i)=>c[i]*c[3]+x*(1-c[3]));const a=lum(rgb(getComputedStyle(e).color).slice(0,3)),b=lum(g),q=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(q<min){min=q;wo=e.innerText.slice(0,25)}});erg[d+' '+m]=min.toFixed(2)+' '+wo}return erg})()`;
 for (const [f,foto] of [['weiss.png','[255,255,255]'],['schwarz.jpg','[0,0,0]']]) { await waehle(f); aus[f]=await js(`(()=>{const i=new Image();i.src=A.bild;return i.decode().then(()=>({b:i.width,h:i.height,kb:Math.round(A.bild.length/1024),klasse:T.className}))})()`); await js(`globalThis.FOTO=${foto}`); aus[f].kontrast=await js(messen); }
-await js(`A.design='zitrone';A.modus='dunkel';anziehen()`); await send('Page.reload'); await w(900); await js('if (typeof RECHENZEIT !== "undefined") RECHENZEIT = 0');
+await js(`A.design='zitrone';A.modus='dunkel';anziehen()`); await send('Page.reload'); await w(900); await geladen(); await js('if (typeof RECHENZEIT !== "undefined") RECHENZEIT = 0');
 aus.nachNeustart=await js(`({klasse:T.className,bild:!!A.bild})`);
 await js(`S=start({ansicht:'einstellungen'});zeichne();sperrBis=0;T.querySelector('[data-tu=aussehen]').click();sperrBis=0;T.querySelector('[data-tu=bildweg]').click()`); aus.entfernt=await js(`({klasse:T.className,blatt:S.blatt,var:getComputedStyle(document.documentElement).getPropertyValue('--bild')})`);
 // Kernweg mit Foto

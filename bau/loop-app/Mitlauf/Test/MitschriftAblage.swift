@@ -37,7 +37,7 @@ struct MitschriftAblage: Durchgangsablage {
 
     /// Geht auf, laesst sich aber nicht lesen. Geht sie gar nicht erst auf, ist sie nur gesperrt und bleibt liegen (T13).
     ///
-    /// Selbst nachgesehen, denn bei Apple sagt `FileHandle` nichts von einem Lesefehler: Die Datei sieht dann nur leer aus.
+    /// Selbst nachgesehen: Im ersten Mac-Lauf ging eine unlesbare hier als leer durch. Warum, ist offen (`bau/loop/abstimmung.md`).
     private func istKaputt(_ name: String) -> Bool {
         let griff = open(ordner.appendingPathComponent(name).path, O_RDONLY)
         guard griff >= 0 else {

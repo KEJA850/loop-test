@@ -9,6 +9,7 @@ let n=0; const offen={}, fehler=[]; ws.onmessage = e => { const m=JSON.parse(e.d
 const send=(method,params={})=>new Promise(r=>{const id=++n;offen[id]=r;ws.send(JSON.stringify({id,method,params}))});
 const js=async t=>{const r=await send('Runtime.evaluate',{expression:t,awaitPromise:true,returnByValue:true,replMode:true}); if(r.result.exceptionDetails) throw Error(r.result.exceptionDetails.exception?.description||'JS'); return r.result.result.value};
 const w=ms=>new Promise(r=>setTimeout(r,ms));
-await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Page.navigate',{url:seite+(process.env.ABSTAND ? '#abstand=' + process.env.ABSTAND : '')}); await w(900);
+const geladen=async()=>{for(let i=0;i<200&&!await js('document.readyState==="complete"&&typeof zeichne==="function"&&!!T?.children.length').catch(()=>false);i++)await w(50)};      // auf einem vollen Rechner reichen 900 ms nicht
+await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Page.navigate',{url:seite+(process.env.ABSTAND ? '#abstand=' + process.env.ABSTAND : '')}); await w(900); await geladen();
 const aus={}; await js('if (typeof RECHENZEIT !== "undefined") RECHENZEIT = 0'); if (process.env.AUFNAHME) await js(readFileSync(process.env.AUFNAHME_JS, "utf8")); aus.wege=await js(readFileSync(ordner+"/wege.js","utf8").trim()); if (process.env.AUFNAHME) writeFileSync(process.env.AUFNAHME, JSON.stringify(await js("AUFNAHME.hol()")));
 aus.fehler=fehler; console.log(JSON.stringify(aus,null,1)); ws.close(); c.kill();

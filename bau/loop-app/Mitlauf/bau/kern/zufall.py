@@ -49,6 +49,15 @@ class Vorbild(m.Kern):
             self.pruefe_zeitzone()
         return x
 
+    def _form(self, a):
+        """Ein Auftrag ohne bekannten Namen bucht auch nichts, also kommt eine neue Zeitzone wie sonst für sich (2.3). Das Modell schreibt sie nur bei den Namen, die es kennt. Die Seite schickt so etwas nie."""
+        try:
+            return super()._form(a)
+        except m.Abgelehnt:
+            if a.get("auftrag") not in m.SCHEMA["x-auftraege"] and not self.unlesbar:
+                self.pruefe_zeitzone()
+            raise
+
     # Hielt iOS die App lange an, sind mehrere Fristen auf einmal um, und eine Zahl kommt vor dem Wecker. Der Vertrag (5) sagt dann „keiner“ für jede,
     # die über 10 Sekunden rechnet oder über 30 wartet. Das Modell prüft nur in `pruefe_fristen` und lässt die zweite danach noch rechnen, mit dem Zucker von jetzt.
 

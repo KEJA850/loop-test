@@ -179,6 +179,9 @@ final class EchtePlatteTests: XCTestCase {
         XCTAssertEqual(Plattenfehler(aus: innen), Plattenfehler(art: .voll, nummer: ENOSPC))
         XCTAssertEqual(Plattenfehler(aus: NSError(domain: "x", code: 1, userInfo: [NSUnderlyingErrorKey: innen])), Plattenfehler(art: .voll, nummer: ENOSPC))
         XCTAssertEqual(Plattenfehler(aus: NSError(domain: "x", code: Int(ENOSPC))), Plattenfehler(art: .anderer, nummer: EIO), "eine fremde Nummer zaehlt nicht")
+        // So kommt es vom iPhone: ein Fehler, darunter die Nummer 0. Im Startprotokoll stuende dann „0“, als waere nichts gewesen.
+        let ohneNummer = NSError(domain: NSCocoaErrorDomain, code: 256, userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: 0)])
+        XCTAssertEqual(Plattenfehler(aus: ohneNummer), Plattenfehler(art: .anderer, nummer: EIO))
     }
 
     /// Wirkliche Lesefehler, die es nur unter Linux gibt. Am Mac prueft das der Ordner unter dem Namen einer Datei.

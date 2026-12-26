@@ -16,6 +16,8 @@ export async function fuehreAus(code, datei = standard, vorab = '') {
     const send = (method, params = {}) => new Promise(r => { const id = ++n; offen[id] = r; ws.send(JSON.stringify({ id, method, params })); });
     await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); await send('Page.navigate', { url: pathToFileURL(resolve(datei)).href + (process.env.ABSTAND ? '#abstand=' + process.env.ABSTAND : '') }); await new Promise(r => setTimeout(r, 900));
     const js = async t => { const r = await send('Runtime.evaluate', { expression: t, awaitPromise: true, returnByValue: true, replMode: true }); if (r.result.exceptionDetails) throw Error(r.result.exceptionDetails.exception?.description || 'JS'); return r.result.result.value; };
+    // Auf einem vollen Rechner reichen die 900 ms oben nicht
+    for (let i = 0; i < 200 && !await js('document.readyState === "complete" && typeof zeichne === "function" && !!T?.children.length').catch(() => false); i++) await new Promise(r => setTimeout(r, 50));
     await js('if (typeof RECHENZEIT !== "undefined") RECHENZEIT = 0');      // Loop rechnet in den Prüfungen sofort, außer eine steuert das Warten selbst
     if (vorab) await js(vorab);
     // AUFNAHME=<Datei>: jeden Klickweg mitschreiben, damit ihn bau/seite/probe über die Brücke nachspielen kann

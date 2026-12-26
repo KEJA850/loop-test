@@ -86,18 +86,19 @@ struct Dateiblick: Sendable {
         case felder([String: Any])
     }
 
+    /// Gelesen wird wie im Kern: Kommt nicht alles an, ist das ein Fehler und keine kaputte Datei.
     private func lies(_ name: String) -> Inhalt {
-        let datei = ordner.appendingPathComponent(name)
-        guard FileManager.default.fileExists(atPath: datei.path) else {
+        switch EchtePlatte(ordner: ordner).lies(name) {
+        case .fehlt:
             return .fehlt
-        }
-        guard let daten = try? Data(contentsOf: datei) else {
+        case .fehler:
             return .gesperrt
+        case .inhalt(let daten):
+            guard let felder = try? JSONSerialization.jsonObject(with: daten) as? [String: Any] else {
+                return .kaputt
+            }
+            return .felder(felder)
         }
-        guard let felder = try? JSONSerialization.jsonObject(with: daten) as? [String: Any] else {
-            return .kaputt
-        }
-        return .felder(felder)
     }
 }
 

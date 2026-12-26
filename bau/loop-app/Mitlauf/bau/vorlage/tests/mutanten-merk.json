@@ -1371,5 +1371,11 @@
  "Eintrag bricht im Titel mitten im Wort um": [
   "a1-klein.mjs",
   "a2-normal.mjs"
+ ],
+ "Davon später rutscht unter den Kopf": [
+  "a5-davon-spaeter-zu-sehen.mjs"
+ ],
+ "Vergleich mit „Noch offen“ braucht Rollen": [
+  "a4-vergleich-ohne-rollen.mjs"
  ]
 }

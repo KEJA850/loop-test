@@ -213,16 +213,40 @@ final class Teilablauf {
 
 /// Die vier Protokolldateien so, wie sie sind (T10). Geteilt werden Kopien, die echten fasst hier niemand an.
 enum Rohdateien {
+    static let zettel = "nicht-lesbar.txt"
+
+    /// Gelesen wird wie im Kern: Was sich nicht ganz lesen laesst, ist ein Fehler und nie eine leere Datei. Sonst saehe es fuer
+    /// Kevin so aus, als waere das Protokoll leer. Was es gibt und trotzdem fehlt, steht beim Namen auf einem Zettel daneben.
     static func kopiere(_ namen: [String], von ordner: URL, nach ziel: URL) -> [URL] {
         leere(ziel)
-        return namen.compactMap { name in
-            let kopie = ziel.appendingPathComponent(name)
-            // Was gesperrt oder nicht da ist, bleibt weg.
-            guard let inhalt = try? Data(contentsOf: ordner.appendingPathComponent(name)), (try? inhalt.write(to: kopie)) != nil else {
-                return nil
+        let platte = EchtePlatte(ordner: ordner)
+        var kopien: [URL] = []
+        var fehlen: [String] = []
+        for name in namen {
+            switch platte.lies(name) {
+            case .inhalt(let inhalt):
+                if let kopie = lege(inhalt, name, ziel) {
+                    kopien.append(kopie)
+                } else {
+                    fehlen.append("\(name): lesbar, aber die Kopie ließ sich nicht schreiben")
+                }
+            case .fehlt:
+                break
+            case .fehler(let fehler):
+                fehlen.append("\(name): \(fehler.art == .gesperrt ? "gesperrt" : "nicht lesbar"), Fehler \(fehler.nummer)")
             }
-            return kopie
         }
+        if !fehlen.isEmpty {
+            let text = "Diese Dateien sind auf dem iPhone und fehlen hier. Sie sind nicht leer, sie ließen sich nur gerade nicht mitschicken:\n"
+                + fehlen.joined(separator: "\n") + "\n"
+            kopien += [lege(Data(text.utf8), zettel, ziel)].compactMap { $0 }
+        }
+        return kopien
+    }
+
+    private static func lege(_ inhalt: Data, _ name: String, _ ziel: URL) -> URL? {
+        let kopie = ziel.appendingPathComponent(name)
+        return (try? inhalt.write(to: kopie)) == nil ? nil : kopie
     }
 
     /// Ein leerer Ordner nur fuers Teilen. Alte Kopien verschwinden erst beim naechsten Mal, denn AirDrop liest sie noch.
