@@ -1,0 +1,56 @@
+name: 1. Loop im Original
+run-name: Loop im Original bauen und testen
+# Baut das unveraenderte Loop 3.14.15 im Simulator und laesst Loops eigene Tests laufen.
+# Keine Schluessel, keine Unterschrift, nichts wird zu Apple geschickt. Startet nur von Hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  original:
+    name: Bauen und testen
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - name: Xcode waehlen
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+          xcrun simctl list devices available | grep -E "iOS|iPhone" | head -20
+          which xcbeautify || echo "xcbeautify fehlt"
+      - name: Loop holen (oeffentlich, Stand 3.14.15)
+        uses: actions/checkout@v5
+        with:
+          repository: LoopKit/LoopWorkspace
+          ref: c35bca46311e1a1f5b587168b0524614a970404a
+          submodules: recursive
+          persist-credentials: false
+      - name: Uebersetzen
+        shell: bash
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme LoopWorkspace -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation build-for-testing 2>&1 | tee bauen.log | (xcbeautify --quiet || cat)
+          echo "Uebersetzen: $(( ($(date +%s) - start) / 60 )) Minuten" >> "$GITHUB_STEP_SUMMARY"
+      - name: Testen
+        shell: bash
+        run: |
+          set +e -o pipefail
+          start=$(date +%s)
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme LoopWorkspace -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation -resultBundlePath ergebnis.xcresult test-without-building 2>&1 | tee testen.log | (xcbeautify --report junit --report-path bericht || cat)
+          echo "Testen: $(( ($(date +%s) - start) / 60 )) Minuten" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Executed [0-9]+ tests|error:|failed" testen.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Protokolle aufheben
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: protokolle
+          retention-days: 5
+          path: |
+            bauen.log
+            testen.log
+            bericht
