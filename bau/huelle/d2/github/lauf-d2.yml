@@ -41,11 +41,13 @@ jobs:
           xcrun simctl list runtimes
           geraet=$(xcrun simctl list devices available --json | python3 -c '
           import json, re, sys
-          alle = [(tuple(map(int, re.findall(r"\d+", r.split("iOS-")[1]))), g["name"], g["udid"])
-                  for r, l in json.load(sys.stdin)["devices"].items() if "iOS-" in r for g in l if g["name"].startswith("iPhone")]
+          # Nur allgemeine iOS-Fassungen. Manche gehoeren einem einzigen Geraet (iOS-27-2-iPhone19-4), das war beim ersten Mal ein Klapphandy
+          alle = [(tuple(map(int, m[1].split("-"))), g["name"], g["udid"])
+                  for r, l in json.load(sys.stdin)["devices"].items() if (m := re.search(r"iOS-(\d+(?:-\d+)+)$", r))
+                  for g in l if re.fullmatch(r"iPhone \d+", g["name"])]
           neueste = max(a[0] for a in alle)
-          wahl = sorted(a for a in alle if a[0] == neueste)
-          print(next((a for a in wahl if a[1] == "iPhone 17"), wahl[0])[2])')
+          wahl = sorted((a for a in alle if a[0] == neueste), key=lambda a: a[1])
+          print(next((a for a in wahl if a[1] == "iPhone 17"), wahl[-1])[2])')
           echo "GERAET=$geraet" >> "$GITHUB_ENV"
           xcrun simctl boot "$geraet" || true
           xcrun simctl bootstatus "$geraet"

@@ -23,6 +23,9 @@ Der Swift-Teil von „Loop Test“ zwischen Seite, Kern und iOS. Vertrag: `bau/b
 | `Hintergrundzeit` | Zeit im Hintergrund holen und immer beenden | Foundation |
 | `Teilablauf` | Dateien bauen, Menü, was als gesendet zählt | Foundation |
 | `Fotoablage`, `Seitenquelle` | Foto unter neuer Kennung ablegen; was es unter `seite://app/` gibt; Höhe unter der Tastatur | Foundation |
+| `TestDatei` | sammelt für „Daten an Kevin senden“ alles ein, lässt den Kern die zwei Dateien schreiben und legt sie ab (T26) | Foundation |
+| `Tagesdateien` | Loops Durchgänge, je Tag eine Datei unter `durchgaenge/` (T10) | Foundation |
+| `Appangaben` | Fassung, Baunummer, iPhone und iOS für die Datendatei | Foundation |
 | `Notseitenlauf` | was auf der Notseite steht und was ihre Knöpfe tun | Foundation |
 | `Apphuelle` | verbindet alles mit dem Kern. Hier stehen auch die Protokolle für die anderen Teile | Foundation |
 | `Webansicht`, `Notseite`, `Geraet`, `Bildrechner` | dünne Schicht: WebKit, UIKit, Fotos | iOS |
@@ -42,6 +45,6 @@ Der Swift-Teil von „Loop Test“ zwischen Seite, Kern und iOS. Vertrag: `bau/b
 | `python d2/projekt_machen.py --nur-sehen` | passt die Projektdatei noch zu den Dateien? |
 
 ## Lauf D2 am Mac
-`xcodebuild -project d2/LoopTestKlein.xcodeproj -scheme LoopTestKlein -destination 'platform=iOS Simulator,name=iPhone 17' test`. Es braucht kein weiteres Programm. Kommt eine Swift-Datei dazu, zuerst `python3 d2/projekt_machen.py`. `d2/github/lauf-d2.yml` gehört im öffentlichen Projekt nach `.github/workflows/`. Er startet nur von Hand und ist noch nie gelaufen.
+`xcodebuild -project d2/LoopTestKlein.xcodeproj -scheme LoopTestKlein -destination 'platform=iOS Simulator,name=iPhone 17' test`. Es braucht kein weiteres Programm. Kommt eine Swift-Datei dazu, zuerst `python3 d2/projekt_machen.py`, sonst bricht der Ablauf gleich am Anfang ab.
 
-Dort liegt die Hülle dann zweimal: `Mitlauf/Test/` für Loop und `Mitlauf/bau/huelle/` für D2. Wer das nicht will, ruft `projekt_machen.py --huelle=../../../Test` auf, dann nimmt das kleine Projekt die Dateien von dort. `TestTexte.swift` muss dabei nur einmal vorkommen, darauf achtet das Skript.
+Im öffentlichen Projekt läuft es als „3. Kleine App ohne Loop“ (`3-kleine-app.yml`), die Vorlage dafür ist `d2/github/lauf-d2.yml`. **Hülle und Kern gehören immer zusammen hinauf:** Ändert der Kern etwas in `Anschluss.swift`, übersetzt die eine ohne den anderen nicht.

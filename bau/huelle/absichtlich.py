@@ -122,7 +122,7 @@ def main():
     liste = [f for i, f in enumerate(FEHLER) if nur.lower() in f[0].lower() and i % von == teil - 1]
     ziel = ZIEL.with_name(ZIEL.name + f"-{teil}")
     ziel.mkdir(parents=True, exist_ok=True)
-    for ordner in ("huelle", "kern"):
+    for ordner in ("huelle", "kern", "beispiele"):
         subprocess.run(["rsync", "-a", "--delete", "--exclude", ".build", f"{HIER.parent / ordner}/", f"{ziel / ordner}/"], check=True)
     umgebung = {**os.environ, "PRUEFBAU": "1", "LAEUFE": "400"}
 
@@ -132,7 +132,7 @@ def main():
 
     code, aus = teste()
     if code:
-        print(aus[-3000:])
+        print("\n".join(z for z in aus.splitlines() if "error:" in z or "recorded an issue" in z)[:3000])
         raise SystemExit("Schon ohne Fehler rot")
     still = []
     for name, datei, alt, neu in liste:

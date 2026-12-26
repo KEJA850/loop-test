@@ -195,10 +195,11 @@ struct SeitenlaufTests {
 
     @Test func konnteSieDenStandNieNehmenWirdNeuGebaut() {
         let w = Spielwelt()
-        w.fehler = [.kannDenStandNichtNehmen]
+        // Zweimal, denn erst beim dritten Laden legt der Kern die Eingabe weg
+        w.fehler = [.kannDenStandNichtNehmen, .kannDenStandNichtNehmen]
         w.lauf.starte(.vorne)
-        w.uhr.vor(1)
-        #expect(w.gebaut.count == 2)
+        w.uhr.vor(2)
+        #expect(w.gebaut.count == 3)
         #expect(w.lauf.zustand == .steht)
     }
 

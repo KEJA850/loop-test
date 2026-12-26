@@ -37,11 +37,13 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {
     await wirfWeg();
     const ziel = await (await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
     const ws = new WebSocket(ziel.webSocketDebuggerUrl);
-    await new Promise(r => { ws.onopen = r; });
+    await hoechstens(20, 'Verbindung zum Tab', new Promise(r => { ws.onopen = r; }));
     let n = 0;
     const offen = {};
-    const send = (method, params = {}) => new Promise(r => { const id = ++n; offen[id] = r; ws.send(JSON.stringify({ id, method, params })); });
-    const s = { nummer, ziel, ws, send, tot: false };
+    const send = (method, params = {}) => hoechstens(20, method, new Promise((r, nein) => { if (s.tot) return nein(Error('Seite ist weg')); const id = ++n; offen[id] = r; absagen.add(nein); ws.send(JSON.stringify({ id, method, params })); }));
+    // Wer noch auf eine Antwort dieser Seite wartet, erfährt, dass sie weg ist. Sonst wartet er für immer
+    const absagen = new Set();
+    const s = { nummer, ziel, ws, send, tot: false, sageAb: () => absagen.forEach(nein => nein(Error('Seite ist weg'))) };
     ws.onmessage = e => {
       const m = JSON.parse(e.data);
       if (m.id) return offen[m.id]?.(m);
@@ -62,6 +64,7 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {
     app.seite = null;
     if (!s) return;
     s.tot = true;
+    s.sageAb();
     s.ws.close();
     await fetch(`http://127.0.0.1:${chrome.port}/json/close/${s.ziel.id}`).catch(() => {});
   };
@@ -87,7 +90,8 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {
   };
   const starteProgramm = async mit => {
     app.tot = false;
-    prozess = spawn('wsl.exe', wsl('env', 'TZ=Europe/Zurich', PROGRAMM, ordner, mit), { env: umgebung, stdio: ['pipe', 'pipe', 'inherit'] });
+    // HOME: Die Merker des Prüfbaus (UserDefaults) gehören zu diesem Ordner. Sonst nähme ein zweiter Lauf daneben sie weg
+    prozess = spawn('wsl.exe', wsl('env', 'TZ=Europe/Zurich', `HOME=${ordner}`, PROGRAMM, ordner, mit), { env: umgebung, stdio: ['pipe', 'pipe', 'inherit'] });
     prozess.stdin.on('error', () => {});
     app.ende = new Promise(r => prozess.on('exit', () => { app.tot = true; r(); }));
     const da = new Promise(r => { app.istDa = r; });
@@ -111,6 +115,9 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {
     offeneFragen = [];
     await starteProgramm('voll');
   };
+
+  /** Schalter für den nächsten App-Start. Erst wenn die App geantwortet hat, ist er festgehalten und sie darf enden. */
+  app.beimStart = async was => { await app.sage('beimStart', was); await app.wie(); };
 
   // ---------- Tippen ----------
   app.schritt = async (art, tu, w, sekunden = 15) => {

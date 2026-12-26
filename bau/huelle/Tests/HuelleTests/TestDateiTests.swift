@@ -188,7 +188,8 @@ struct TestDateiTests {
         datei.brichAb()
         alte([])
         datei.baue { [post] in post.ergebnisse.append($0) }
-        alte([])
+        // Der alte Lauf sagt zu spaet, dass es nicht ging. Den neuen darf das nicht beenden
+        alte(nil)
         try await Task.sleep(nanoseconds: 200_000_000)
         #expect(post.ergebnisse.isEmpty)
         quelle.antworte!([])

@@ -148,8 +148,7 @@ await gruppe('Hülle mit echter Seite', {
     await a.bis('„Nicht gespeichert“ gesichert', () => a.sicherung()?.frage?.nicht_gespeichert);
     await a.neustart();
     await a.sieht('Nicht gespeichert');
-    // Die UserDefaults gibt es hier je Rechner, nicht je Ordner. Darum hier noch einmal von Hand
-    await a.sage('scheitert', { zahl: 2 });
+    // Eines von drei Malen ist verbraucht. Der Schalter gilt nach dem Neustart weiter
     await a.k('ja');
     await warte(800);
     p('noch nichts gebucht', neue(a, davor) === 0);
@@ -306,7 +305,7 @@ await gruppe('Hülle mit echter Seite', {
     const a = await oeffne();
     await a.dosis();
     await a.bis('gesichert', () => a.sicherung()?.felder?.dosis === '4');
-    await a.sage('beimStart', { was: 'eingabe_beim_start', zahl });
+    await a.beimStart({ was: 'eingabe_beim_start', zahl });
     await a.neustart();
     await a.steht(20);
     const z = await a.zeige();
@@ -317,7 +316,7 @@ await gruppe('Hülle mit echter Seite', {
     const davor = a.protokoll().eintraege.length;
     for (const kh of ['20', '30']) { await a.k('eintragen'); await a.k('art', 'Nur Essen'); await a.tipp(kh); await a.k('hypo'); await a.k('fragen'); await a.sieht('Gespeichert'); await warte(500); }
     p('zwei gebucht', neue(a, davor) === 2);
-    await a.sage('beimStart', { was: 'protokoll_beim_start', zahl: 1 });
+    await a.beimStart({ was: 'protokoll_beim_start', zahl: 1 });
     await a.neustart();
     await a.steht(20);
     p('mit dem Satz', /Deine letzte Änderung fehlt vielleicht/.test(await a.text()), await a.text());
@@ -325,7 +324,7 @@ await gruppe('Hülle mit echter Seite', {
   },
   'Protokoll ganz unlesbar': async ({ p, oeffne }) => {
     const a = await oeffne();
-    await a.sage('beimStart', { was: 'protokoll_beim_start', zahl: 2 });
+    await a.beimStart({ was: 'protokoll_beim_start', zahl: 2 });
     await a.neustart();
     await a.steht(20);
     await a.sieht('Deine Einträge lassen sich gerade nicht lesen');
