@@ -35,6 +35,7 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
 @MainActor open class XCUIElement: NSObject, XCUIElementTypeQueryProvider {
     open var exists: Bool { false }
     open var label: String { "" }
+    open var frame: CGRect { .zero }
     open var firstMatch: XCUIElement { self }
     open func tap() {}
     open func doubleTap() {}
@@ -65,6 +66,9 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
 }
 extension NSPredicate {
     public convenience init(format: String, _ args: any CVarArg...) { self.init(value: true) }
+}
+public struct XCTSkip: Error {
+    public init(_ message: @autoclosure () -> String? = nil, file: StaticString = #filePath, line: UInt = #line) {}
 }
 public func XCTFail(_ m: String = "", file: StaticString = #filePath, line: UInt = #line) {}
 public func XCTAssertTrue(_ e: @autoclosure () throws -> Bool, _ m: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) {}

@@ -35,5 +35,9 @@ baue XCTest -swift-version 5 quelle/huelle/attrappen/XCTest.swift
 swiftc -frontend -parse quelle/huelle/d2/UITests/Bildrand.swift
 echo 'import XCTest
 @MainActor enum Bildrand { static func lies(_ foto: XCUIScreenshot) -> [Marke.Farbe] { [] } }' > Bildrand.swift
+"$(dirname "$(readlink -f "$(command -v swiftc)")")/clang" -x objective-c -fobjc-arc -fblocks -fobjc-runtime=macosx -fobjc-exceptions -fsyntax-only -Wall -Wextra -Werror \
+  -I quelle/huelle/attrappen/objc quelle/huelle/d2/UITests/Fingerspiel.m
+echo 'import Foundation
+enum Fingerspiel { static func tippe(_ finger: [[NSNumber]]) -> String? { nil } }' > Fingerspiel.swift
 uitests=(); for d in quelle/huelle/d2/UITests/*.swift; do [ "$(basename "$d")" = Bildrand.swift ] || uitests+=("$d"); done
-pruefe -module-name LoopTestKleinUITests "${uitests[@]}" Bildrand.swift && echo "Simulator-Tests: uebersetzt"
+pruefe -module-name LoopTestKleinUITests "${uitests[@]}" Bildrand.swift Fingerspiel.swift && echo "Simulator-Tests: uebersetzt"

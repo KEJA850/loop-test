@@ -15,7 +15,7 @@ TESTS = NAME + "UITests"
 KENNUNG = "test.mitlauf.klein"
 AELTESTES_IOS = "17.6"      # Vertrag 7.1
 SEITE = ["index.html", "seite.css", "seite.js"]
-ARTEN = {".swift": "sourcecode.swift", ".html": "text.html", ".css": "text.css", ".js": "sourcecode.javascript"}
+ARTEN = {".swift": "sourcecode.swift", ".m": "sourcecode.c.objc", ".html": "text.html", ".css": "text.css", ".js": "sourcecode.javascript"}
 
 huelle = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--huelle=")), "../Mitlauf/Test")
 nur_sehen = "--nur-sehen" in sys.argv
@@ -75,7 +75,7 @@ def einstellungen(name, gemeinsam, debug=None, release=None):
 # In Loop liegt TestTexte.swift bei den anderen Dateien in Mitlauf/Test, hier eine Kopie davon. Doppelt darf sie nicht hinein.
 eigene_texte = (HIER / huelle / "TestTexte.swift").exists()
 quellen = swift_in(huelle) + swift_in("App", ohne=["TestTexte.swift"] if eigene_texte else []) + swift_in("Gespielt")
-testquellen = swift_in("UITests")
+testquellen = swift_in("UITests") + ["UITests/Fingerspiel.m"]
 beilagen = [f"../../seite/app/{n}" for n in SEITE] + ["App/Drehbuch.js"]
 for pfad in quellen + testquellen + beilagen + ["../../kern/Package.swift"]:
     if not (HIER / pfad).is_file():
@@ -108,7 +108,9 @@ appliste = einstellungen("app", {
     "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"], "PRODUCT_BUNDLE_IDENTIFIER": KENNUNG, "PRODUCT_NAME": "$(TARGET_NAME)"})
 testliste = einstellungen("tests", {
     "GENERATE_INFOPLIST_FILE": "YES", "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks"],
-    "PRODUCT_BUNDLE_IDENTIFIER": KENNUNG + ".uitests", "PRODUCT_NAME": "$(TARGET_NAME)", "TEST_TARGET_NAME": NAME})
+    "PRODUCT_BUNDLE_IDENTIFIER": KENNUNG + ".uitests", "PRODUCT_NAME": "$(TARGET_NAME)", "TEST_TARGET_NAME": NAME,
+    # Damit die Tests in Swift Fingerspiel.m kennen
+    "SWIFT_OBJC_BRIDGING_HEADER": "UITests/Fingerspiel.h"})
 
 wurzel = kennung("PBXProject", "projekt")
 appziel = neu(

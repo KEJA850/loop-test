@@ -153,6 +153,10 @@
 			isa = PBXBuildFile;
 			fileRef = BD68C4852A6075D0845876F3;
 		};
+		FCC1E31EAF5CE8BBE295466A = {
+			isa = PBXBuildFile;
+			fileRef = 3AD44E9C1BB9091FAD7829A9;
+		};
 		FEAE3E47C6DA8ECB8DA26324 = {
 			isa = PBXBuildFile;
 			fileRef = 619643C64ADEF15BA776AFD5;
@@ -215,6 +219,13 @@
 			lastKnownFileType = sourcecode.swift;
 			name = Standanzeige.swift;
 			path = App/Standanzeige.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		3AD44E9C1BB9091FAD7829A9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = Fingerspiel.m;
+			path = UITests/Fingerspiel.m;
 			sourceTree = SOURCE_ROOT;
 		};
 		42392A29C36532A129719703 = {
@@ -511,6 +522,7 @@
 				E514A4E4F70AA7982A4BE977,
 				47C44AD4BB46AF669AF929BB,
 				B808CF1D85B048A4AA5EACA2,
+				3AD44E9C1BB9091FAD7829A9,
 			);
 			name = UITests;
 			sourceTree = "<group>";
@@ -650,6 +662,7 @@
 				DA47B70B50126F576F003049,
 				4DDDD9DF263DB03EFC3366A7,
 				601E9AFCFC705E3D4584A431,
+				FCC1E31EAF5CE8BBE295466A,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -706,6 +719,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = test.mitlauf.klein.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = LoopTestKlein;
+				SWIFT_OBJC_BRIDGING_HEADER = UITests/Fingerspiel.h;
 			};
 			name = Debug;
 		};
@@ -785,6 +799,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = test.mitlauf.klein.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = LoopTestKlein;
+				SWIFT_OBJC_BRIDGING_HEADER = UITests/Fingerspiel.h;
 			};
 			name = Release;
 		};

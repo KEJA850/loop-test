@@ -188,33 +188,101 @@ final class D2Tests: Simulatorfall {
         bild("willkommen", marke: 1)
     }
 
-    /// Schnelle Paare und Dreier mit echten Tipps, dabei springt staendig die Minute um, neuer Zucker kommt, und Antworten
-    /// kommen zu spaet. Jede Zahl muss stimmen. In Lauf 51922349852 wurde aus 55 eine 5: Der erste Tipp malte die Tasten neu,
-    /// waehrend der zweite Finger schon auflag.
-    ///
-    /// XCTest tippt nur dieselbe Taste so schnell. Verschiedene Ziffern mit zwei Daumen prueft `probe/tipps.mjs` in Chrome.
+    // MARK: Schnell getippte Zahlen
+    //
+    // Dabei springt staendig die Minute um, neuer Zucker kommt, und Antworten kommen zu spaet. Jede Zahl muss stimmen.
+    // In Lauf 51922349852 wurde aus 55 eine 5: Der erste Tipp malte die Tasten neu, waehrend der zweite schon begann.
+
+    private func feld(_ name: String) -> XCUIElement {
+        app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    /// Die Zahl im Feld, so wie sie dasteht. „nichts“, wenn keine dasteht.
+    private func zahl(_ feld: XCUIElement) -> String {
+        let teile = feld.label.split(whereSeparator: { !$0.isNumber && $0 != "," })
+        return teile.last { $0.contains(where: \.isNumber) }.map(String.init) ?? "nichts"
+    }
+
+    /// `nil`, wenn sie stimmt, sonst was dasteht. Danach ist das Feld leer, damit ein Fehler nicht den naechsten macht.
+    private func falsch(_ feld: XCUIElement, _ soll: String) -> String? {
+        let ende = Date().addingTimeInterval(4)
+        var ist = zahl(feld)
+        while ist != soll, Date() < ende {
+            ist = zahl(feld)
+        }
+        guard ist != soll else {
+            return nil
+        }
+        for _ in 0..<5 where zahl(feld) != "nichts" {
+            app.webViews.buttons["Löschen"].firstMatch.tap()
+        }
+        return "\(ist) statt \(soll)"
+    }
+
+    private func melde(_ was: String, _ anzahl: Int, _ falsche: [String]) {
+        print("D2-TIPPS \(was): \(anzahl) Zahlen, \(falsche.count) falsch\(falsche.isEmpty ? "" : ": " + falsche.joined(separator: " | "))")
+        XCTAssertEqual(falsche, [], was)
+    }
+
+    /// Paare und Dreier derselben Ziffer, so schnell XCTest einzelne Tipps kann.
     func test17SchnelleZiffern() throws {
         starte(neu: "4", drehbuch: "eintragen;stoere:250")
         try bisFertig()
-        let feld = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Kohlenhydrate")).firstMatch
-        XCTAssertTrue(feld.waitForExistence(timeout: 20))
-        var falsch: [String] = []
+        let gramm = feld("Kohlenhydrate")
+        XCTAssertTrue(gramm.waitForExistence(timeout: 20))
+        var falsche: [String] = []
         for nummer in 0..<30 {
             let ziffer = "\(nummer % 9 + 1)", anzahl = nummer.isMultiple(of: 2) ? 2 : 3
             // Noch einmal auf das Feld: Die naechste Ziffer beginnt eine neue Zahl.
-            feld.tap()
+            gramm.tap()
             app.webViews.buttons[ziffer].firstMatch.tap(withNumberOfTaps: anzahl, numberOfTouches: 1)
-            let soll = String(repeating: ziffer, count: anzahl), ende = Date().addingTimeInterval(5)
-            var ist = ""
-            repeat {
-                ist = feld.label.filter(\.isNumber)
-            } while ist != soll && Date() < ende
-            if ist != soll {
-                falsch.append("\(ist.isEmpty ? "nichts" : ist) statt \(soll)")
-            }
+            falsch(gramm, String(repeating: ziffer, count: anzahl)).map { falsche.append($0) }
         }
-        print("D2-TIPPS 30 Zahlen, \(falsch.count) falsch\(falsch.isEmpty ? "" : ": " + falsch.joined(separator: ", "))")
-        XCTAssertEqual(falsch, [])
+        melde("ein Finger", 30, falsche)
+    }
+
+    /// Zwei Daumen: Der naechste Finger liegt schon, bevor der vorige loslaesst. Mit Ziffern und Komma.
+    func test18ZweiFinger() throws {
+        starte(neu: "4", drehbuch: "eintragen;stoere:250")
+        try bisFertig()
+        // Alle Zeiten sollen drankommen, auch wenn eine falsch ist.
+        continueAfterFailure = true
+        // Alle wie viel Sekunden ein Finger aufsetzt, und wie lange er liegt. Beim letzten ueberlappt nichts, es ist nur schnell.
+        for (abstand, liegt) in [(0.08, 0.12), (0.05, 0.11), (0.12, 0.16), (0.06, 0.04)] {
+            var falsche: [String] = [], anzahl = 0
+            for (name, zahlen) in [("Kohlenhydrate", ["12", "105", "47", "258", "90", "36"]), ("Deine Dosis", ["4,5", "0,55", "12", "3,25", "10,5", "0,05", "7,5"])] {
+                let feld = feld(name)
+                XCTAssertTrue(feld.waitForExistence(timeout: 20))
+                feld.tap()
+                var orte: [Character: CGPoint] = [:]
+                for zeichen in Set(zahlen.joined()) {
+                    let taste = app.webViews.buttons[String(zeichen)].firstMatch
+                    XCTAssertTrue(taste.waitForExistence(timeout: 10), "Taste \(zeichen)")
+                    orte[zeichen] = CGPoint(x: taste.frame.midX, y: taste.frame.midY)
+                }
+                for soll in zahlen {
+                    feld.tap()
+                    if let grund = Fingerspiel.tippe(Self.finger(soll, orte, abstand, liegt)) {
+                        print("D2-TIPPS zwei Finger: NICHT GEPRUEFT, \(grund)")
+                        throw XCTSkip("Zwei Finger gehen hier nicht: \(grund)")
+                    }
+                    anzahl += 1
+                    falsch(feld, soll).map { falsche.append($0) }
+                }
+            }
+            melde("\(abstand < liegt ? "zwei Finger ueberlappt" : "Finger nacheinander"), alle \(abstand) s, je \(liegt) s", anzahl, falsche)
+        }
+    }
+
+    /// Je Zeichen ein Finger: x, y, aufsetzen, loslassen. Auf derselben Taste liegen nie zwei zugleich.
+    private static func finger(_ zahl: String, _ orte: [Character: CGPoint], _ abstand: Double, _ liegt: Double) -> [[NSNumber]] {
+        var beginn = 0.05, frei: [Character: Double] = [:]
+        return zahl.map { zeichen in
+            let ort = orte[zeichen] ?? .zero, runter = max(beginn, frei[zeichen] ?? 0)
+            beginn = runter + abstand
+            frei[zeichen] = runter + liegt + 0.03
+            return [ort.x, ort.y, runter, runter + liegt].map { NSNumber(value: Double($0)) }
+        }
     }
 
     /// Mit echten Tipps statt dem Drehbuch. Steht hinten, weil es an WebKits Bedienungshilfen haengt.

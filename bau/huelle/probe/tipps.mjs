@@ -16,6 +16,7 @@ const ARTEN = {
   'ein Finger, das iPhone kommt nicht nach': z => [['runter', 0], ...z.flatMap((_, i) => [['hoch', i], ...(i + 1 < z.length ? [['runter', i + 1]] : []), ['klick', i]])],
   'zwei Daumen': z => [['runter', 0], ...z.flatMap((_, i) => [...(i + 1 < z.length ? [['runter', i + 1]] : []), ['hoch', i], ['klick', i]])],
 };
+const DOSEN = ['4,5', '0,55', '12', '3,25', '10,5', '0,05', '7,5', '1,05', '11', '20,5'];
 const faelle = {};
 for (const [art, folge] of Object.entries(ARTEN)) for (const gestoert of [false, true]) faelle[`${art}, ${gestoert ? 'mit' : 'ohne'} Störung`] = async ({ p, oeffne }) => {
   const a = await oeffne();
@@ -25,15 +26,16 @@ for (const [art, folge] of Object.entries(ARTEN)) for (const gestoert of [false,
   await a.seite.js(FINGER + '0');
   const falsch = [];
   for (let n = 0; n < 30; n++) {
-    // Immer dieselben Zahlen: 14, 258, 36, 471 … Die erste Ziffer ist nie 0
-    const zahl = Array.from({ length: n % 2 ? 3 : 2 }, (_, i) => (n * 7 + i * 3 + 1) % 9 + (i ? 0 : 1)).join('');
-    await a.k('feld', 'kh');
+    // Abwechselnd Gramm (24, 925 …, immer dieselben) und Dosen mit Komma
+    const feld = n % 3 === 2 ? 'dosis' : 'kh';
+    const zahl = feld === 'dosis' ? DOSEN[(n - 2) / 3] : Array.from({ length: n % 2 ? 3 : 2 }, (_, i) => (n * 7 + i * 3 + 1) % 9 + (i ? 0 : 1)).join('');
+    await a.k('feld', feld);
     for (const [was, i] of folge([...zahl])) {
       await a.seite.js(`d2Finger.tu(${JSON.stringify(was)}, ${i}, ${JSON.stringify(zahl[i])})`);
       if (gestoert) await warte((n * 13 + i * 29) % 70);
     }
-    const ist = await a.seite.js('S.kh');
-    const steht = await a.seite.js('T.querySelector(\'[data-tu="feld"][data-w="kh"] b\').innerText.replace(/\\D/g, "")');
+    const ist = await a.seite.js('S.' + feld);
+    const steht = await a.seite.js(`T.querySelector('[data-tu="feld"][data-w="${feld}"] b').innerText.replace(/[^\\d,]/g, "")`);
     if (ist !== zahl || !gestoert && steht !== zahl) falsch.push(`${ist || 'nichts'} statt ${zahl}`);
   }
   p('30 Zahlen, jede stimmt', !falsch.length, `${falsch.length} falsch: ${falsch.slice(0, 8).join(', ')}`);
