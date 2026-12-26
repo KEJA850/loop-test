@@ -142,6 +142,17 @@ switch (schritt.art) {
     window.d2Stoerung = setInterval(() => { vor = 60000 - vor; stelleUhr(); zeichneBald(); }, +schritt.w);
     return "";
   }
+  // Für die Tests mit echten Fingern: Wo liegen Tasten und Felder, und was steht darin? Orte sind Mitten, gemessen ab der linken oberen Ecke der Webansicht
+  // Über die Bedienungshilfen fand XCTest die Felder nicht (Lauf 51927861612)
+  case "tasten": {
+    const orte = {};
+    for (const e of T.querySelectorAll('[data-tu="taste"], [data-tu="feld"]')) {
+      const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      // Nur was dort wirklich obenauf liegt, trifft auch der Finger
+      if (document.elementFromPoint(x, y)?.closest("[data-tu]") === e) orte[e.dataset.w] = [x, y];
+    }
+    return JSON.stringify({ kh: S.kh ?? "", dosis: S.dosis ?? "", orte });
+  }
   case "marke": {
     const nein = steht(...window.d2Steht ?? []);
     if (!nein) setzeMarke(+schritt.w);

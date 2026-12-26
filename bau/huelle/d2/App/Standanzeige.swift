@@ -78,6 +78,7 @@ final class Standanzeige {
     private weak var ansicht: Webansicht?
     private let buehne: Simulatorbuehne
     private let drehbuch: Drehbuch
+    private var tasten: String?
 
     init(_ fenster: UIWindow, _ aufbau: Aufbau, _ ansicht: Webansicht) {
         self.aufbau = aufbau
@@ -94,6 +95,9 @@ final class Standanzeige {
     }
 
     private func erneuere() {
+        if aufbau.vorgaben.zeigtTasten {
+            buehne.frage(#"{"art":"tasten"}"#) { [weak self] in self?.tasten = $0 }
+        }
         schild.accessibilityLabel = text()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
             MainActor.assumeIsolated {
@@ -111,6 +115,11 @@ final class Standanzeige {
             "darueber": ansicht?.presentedViewController.map { "\(type(of: $0))" } ?? "",
             "startzeile": lauf.messung.startzeile, "messungen": drehbuch.messungen, "bis_bild": lauf.messung.bisBild ?? -1, "laengstes_bild": lauf.messung.laengstesBild,
         ]
+        if let tasten, let rahmen = ansicht?.seitenrahmen {
+            felder["tasten"] = tasten
+            felder["seite_links"] = Double(rahmen.minX)
+            felder["seite_oben"] = Double(rahmen.minY)
+        }
         if case .bereit(let protokoll) = aufbau.huelle.kern.zustand {
             let gebucht = protokoll.eintraege.filter { $0.jetzt.geloescht == nil }
             felder["eintraege"] = gebucht.count

@@ -23,7 +23,7 @@ for (const zeile of (swift + tests('SchriftTests.swift')).split('\n')) {
   const text = rechne(m[2]);
   const inhalt = m[1] ?? '4';
   for (const ansicht of text.includes('\\(ansicht)') ? ['heute', 'verlauf', 'daten', 'einstellungen'] : ['']) {
-    const buch = text.replace('\\(ansicht)', ansicht).replace('\\(titel)', ansicht.charAt(0).toUpperCase() + ansicht.slice(1));
+    const buch = text.replace('\\(ansicht)', ansicht).replace('\\(titel)', ansicht.charAt(0).toUpperCase() + ansicht.slice(1)).replace('\\(feld)', 'dosis');
     faelle[`${test}${ansicht && ' ' + ansicht}: ${buch.length > 70 ? '…' + buch.slice(-70) : buch}`] = async ({ oeffne }) => {
       const a = await oeffne({ inhalt });
       // Ohne „neu“ läuft es nach einer beendeten Buchung weiter. Hier zuerst eine Dosis mit offener Frage
@@ -94,6 +94,29 @@ faelle['Messung nur auf dem richtigen Bildschirm, Schrift'] = async ({ oeffne, p
   await a.k('ja');
   const vergleich = JSON.parse(await a.schritt('messen', null, 'x', 15, { titel: 'Vergleich', inhalt: 'Loops Vorschlag' }));
   p('der Vergleich erst, wenn Loop gerechnet hat', vergleich.titel === 'Vergleich' && !/Loop rechnet noch/.test(await a.text()));
+};
+// Mitten der Tasten am iPhone 17, im Lauf 51927861612 von iOS gemeldet: 1 bei 70 | 658,5, 5 bei 201 | 711,6, 0 bei 201 | 817,7. Verglichen werden die Abstände, denn den Rand unten kennt Chrome nicht
+faelle['Tasten liegen, wo die Seite es sagt, mit echten Berührungen'] = async ({ oeffne, p }) => {
+  const a = await oeffne({ flaeche: [402, 750] }), lies = async () => JSON.parse(await a.schritt('tasten'));
+  await a.seite.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const finger = (art, ...orte) => a.seite.send('Input.dispatchTouchEvent', { type: art, touchPoints: orte.map(([id, [x, y]]) => ({ id, x, y })) });
+  await a.k('eintragen');
+  await a.k('feld', 'dosis');
+  const erst = (await lies()).orte;
+  p('alle zwölf Tasten und beide Felder', Object.keys(erst).sort().join(' ') === ', 0 1 2 3 4 5 6 7 8 9 dosis kh weg', Object.keys(erst));
+  const weit = (von, nach) => [0, 1].map(i => Math.round(erst[nach][i] - erst[von][i])).join('|');
+  p('die Tasten liegen zueinander wie am iPhone', Math.round(erst['1'][0]) === 70 && weit('1', '5') === '131|53' && weit('5', '0') === '0|106', [erst['1'], weit('1', '5'), weit('5', '0')]);
+  const falsch = [];
+  for (const [feld, zahl] of [['kh', '55'], ['dosis', '4,5'], ['kh', '105'], ['dosis', '0,55'], ['kh', '47'], ['dosis', '12']]) {
+    const o = (await lies()).orte[feld];
+    await finger('touchStart', [0, o]); await finger('touchEnd'); await warte(60);
+    const orte = (await lies()).orte;
+    for (const z of zahl) { await finger('touchStart', [1, orte[z]]); await finger('touchEnd'); await warte(30); }
+    await warte(100);
+    const ist = (await lies())[feld];
+    if (ist !== zahl) falsch.push(`${ist} statt ${zahl}`);
+  }
+  p('getippt, wo sie liegen, kommt jede Zahl an', !falsch.length, falsch);
 };
 console.log(`${Object.keys(faelle).length} Drehbücher aus D2Tests.swift und SchriftTests.swift`);
 await gruppe('Drehbücher', faelle);

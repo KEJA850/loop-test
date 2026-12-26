@@ -42,6 +42,7 @@ Der Swift-Teil von „Loop Test“ zwischen Seite, Kern und iOS. Vertrag: `bau/b
 | `… bash "<bau>/huelle/attrappen/pruefen.sh"` | übersetzt die dünne Schicht, das Mac-Projekt und die Simulator-Tests gegen Attrappen |
 | `… bash "<bau>/huelle/werkzeug/ubuntu.sh" bauen`, dann `node probe/d2.mjs [Fall]` | dieselben Fälle wie Lauf D2, mit der echten Seite in Chrome |
 | `… bash "<bau>/huelle/werkzeug/teste_pruefen.sh"` | was der Ablauf wiederholt und was rot bleibt, mit gespieltem xcodebuild |
+| `node probe/tipps.mjs` | schnelle Zahlen mit Komma, auch mit zwei Daumen. Eine andere Seite mit `APP_SEITE=<Ordner>` davor |
 | `node probe/drehbuch.mjs` | jedes Drehbuch aus den Simulator-Tests |
 | `… python3 "<bau>/huelle/absichtlich.py" [--teil=1/3]` | absichtliche Fehler |
 | `python d2/projekt_machen.py --nur-sehen` | passt die Projektdatei noch zu den Dateien? |

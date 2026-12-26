@@ -51,6 +51,8 @@ struct Vorgaben {
     let stumm: Bool
     let drehbuch: String
     let ohneStreifen: Bool
+    /// Das Schild sagt, wo die Tasten liegen und was in den Feldern steht.
+    let zeigtTasten: Bool
 
     init(_ umgebung: [String: String]) {
         func zahl(_ name: String) -> Int {
@@ -63,6 +65,7 @@ struct Vorgaben {
         stumm = umgebung["D2_STUMM"] == "1"
         drehbuch = umgebung["D2_DREHBUCH"] ?? ""
         ohneStreifen = umgebung["D2_OHNE_STREIFEN"] == "1"
+        zeigtTasten = umgebung["D2_TASTEN"] == "1"
     }
 }
 

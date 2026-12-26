@@ -36,6 +36,7 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
     open var exists: Bool { false }
     open var label: String { "" }
     open var frame: CGRect { .zero }
+    open func coordinate(withNormalizedOffset normalizedOffset: CGVector) -> XCUICoordinate { XCUICoordinate() }
     open var firstMatch: XCUIElement { self }
     open func tap() {}
     open func doubleTap() {}
@@ -45,6 +46,17 @@ extension XCUIElement { public enum ElementType: UInt, Sendable { case any = 0 }
     open var buttons: XCUIElementQuery { XCUIElementQuery() }
     open var staticTexts: XCUIElementQuery { XCUIElementQuery() }
     open var webViews: XCUIElementQuery { XCUIElementQuery() }
+}
+/// Kommt am Mac aus CoreGraphics.
+public struct CGVector: Sendable {
+    public var dx: CGFloat, dy: CGFloat
+    public init(dx: CGFloat, dy: CGFloat) { (self.dx, self.dy) = (dx, dy) }
+    public static let zero = CGVector(dx: 0, dy: 0)
+}
+@MainActor open class XCUICoordinate: NSObject {
+    open func withOffset(_ offsetVector: CGVector) -> XCUICoordinate { self }
+    open func tap() {}
+    open func doubleTap() {}
 }
 @MainActor open class XCUIElementQuery: NSObject, XCUIElementTypeQueryProvider {
     open var firstMatch: XCUIElement { XCUIElement() }

@@ -23,6 +23,10 @@ class Simulatorfall: XCTestCase {
         let startzeile: String
         /// Je `messen` im Drehbuch ein JSON.
         let messungen: [String]
+        /// Nur mit `D2_TASTEN`: ein JSON mit dem, was in den Feldern steht, und wo die Tasten in der Seite liegen.
+        let tasten: String?
+        let seiteLinks: Double?
+        let seiteOben: Double?
         let eintraege: Int?
         let kennungen: Int?
         let letzteDosis: Double?

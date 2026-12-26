@@ -23,7 +23,7 @@ jobs:
   d2:
     name: Kleine App im Simulator
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 130
     steps:
       - name: Select Xcode version
         run: "sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer"
@@ -61,6 +61,12 @@ jobs:
           set -o pipefail
           defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
           xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner build-for-testing 2>&1 | tee bau.log | grep -E "error:|warning:|BUILD|TEST BUILD" || { tail -80 bau.log; exit 1; }
+      - name: Warten, bis der Mac ruhig ist
+        if: (success() || failure()) && steps.bau.outcome == 'success'
+        # Es wartet selbst hoechstens 12 Minuten. Haengt es, geht es trotzdem weiter
+        timeout-minutes: 16
+        continue-on-error: true
+        run: bash "$D2/beruhige.sh" "$GERAET"
       - name: Tests im Simulator
         if: (success() || failure()) && steps.bau.outcome == 'success'
         run: bash "$D2/teste.sh" test "$GERAET" D2Tests
@@ -75,6 +81,11 @@ jobs:
           echo "KLEIN=$klein" >> "$GITHUB_ENV"
           xcrun simctl boot "$klein"
           xcrun simctl bootstatus "$klein"
+      - name: Warten, bis auch das kleinste iPhone ruhig ist
+        if: (success() || failure()) && steps.klein.outcome == 'success'
+        timeout-minutes: 16
+        continue-on-error: true
+        run: bash "$D2/beruhige.sh" "$KLEIN"
       - name: Kleinstes iPhone, normale Schrift
         if: (success() || failure()) && steps.klein.outcome == 'success'
         env:

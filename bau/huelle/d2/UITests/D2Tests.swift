@@ -192,31 +192,99 @@ final class D2Tests: Simulatorfall {
     //
     // Dabei springt staendig die Minute um, neuer Zucker kommt, und Antworten kommen zu spaet. Jede Zahl muss stimmen.
     // In Lauf 51922349852 wurde aus 55 eine 5: Der erste Tipp malte die Tasten neu, waehrend der zweite schon begann.
+    // Wo die Tasten liegen und was in den Feldern steht, sagt die Seite selbst (`tasten` in App/Drehbuch.js).
 
-    private func feld(_ name: String) -> XCUIElement {
-        app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    /// Was die Seite gerade sagt.
+    private struct Tasten: Decodable {
+        let kh: String
+        let dosis: String
+        /// Mitte jeder Taste und jedes Felds: `5`, `,`, `weg`, `kh`, `dosis`. In Punkten, ab der Ecke der Seite.
+        let orte: [String: [Double]]
+        var ecke = CGPoint.zero
+
+        private enum CodingKeys: String, CodingKey {
+            case kh, dosis, orte
+        }
+
+        func ort(_ name: String) -> CGPoint? {
+            orte[name].map { CGPoint(x: ecke.x + $0[0], y: ecke.y + $0[1]) }
+        }
+
+        func zahl(_ feld: String) -> String {
+            feld == "kh" ? kh : dosis
+        }
     }
 
-    /// Die Zahl im Feld, so wie sie dasteht. „nichts“, wenn keine dasteht.
-    private func zahl(_ feld: XCUIElement) -> String {
-        let teile = feld.label.split(whereSeparator: { !$0.isNumber && $0 != "," })
-        return teile.last { $0.contains(where: \.isNumber) }.map(String.init) ?? "nichts"
+    private enum Tippfehler: Error {
+        case tasteFehlt(String)
+    }
+
+    private func oeffneEintragen(feld: String) throws {
+        starte(neu: "4", drehbuch: "eintragen;feld=\(feld);stoere:250", ["D2_TASTEN": "1"])
+        try bisFertig()
+        try bis("Tasten", 20) { $0.tasten != nil }
+        // Alles soll drankommen, auch wenn eine Zahl falsch ist.
+        continueAfterFailure = true
+    }
+
+    private func tasten() -> Tasten? {
+        guard let stand = stand(), let text = stand.tasten, var tasten = try? JSONDecoder().decode(Tasten.self, from: Data(text.utf8)) else {
+            return nil
+        }
+        tasten.ecke = CGPoint(x: stand.seiteLinks ?? 0, y: stand.seiteOben ?? 0)
+        return tasten
+    }
+
+    /// Die Orte dieser Tasten und Felder, auf dem Bildschirm.
+    private func orte(_ namen: Set<String>) throws -> [String: CGPoint] {
+        var fehlt = ""
+        for _ in 0..<20 {
+            if let tasten = tasten() {
+                let orte = namen.reduce(into: [String: CGPoint]()) { $0[$1] = tasten.ort($1) }
+                if orte.count == namen.count {
+                    return orte
+                }
+                fehlt = namen.subtracting(orte.keys).sorted().joined(separator: " ")
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        throw Tippfehler.tasteFehlt(fehlt)
+    }
+
+    private func tippeAuf(_ ort: CGPoint) {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: ort.x, dy: ort.y)).tap()
+    }
+
+    /// Waehlt das Feld. Die naechste Ziffer beginnt dann eine neue Zahl.
+    private func waehle(_ feld: String) throws {
+        tippeAuf(try orte([feld])[feld] ?? .zero)
     }
 
     /// `nil`, wenn sie stimmt, sonst was dasteht. Danach ist das Feld leer, damit ein Fehler nicht den naechsten macht.
-    private func falsch(_ feld: XCUIElement, _ soll: String) -> String? {
+    private func falsch(_ feld: String, _ soll: String) throws -> String? {
         let ende = Date().addingTimeInterval(4)
-        var ist = zahl(feld)
-        while ist != soll, Date() < ende {
-            ist = zahl(feld)
+        var ist = ""
+        repeat {
+            ist = tasten()?.zahl(feld) ?? "unbekannt"
+        } while ist != soll && Date() < ende
+        if ist == soll {
+            // Kaeme zu einer Beruehrung verspaetet noch ein Klick, staende die Ziffer erst jetzt doppelt da.
+            RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+            ist = tasten()?.zahl(feld) ?? "unbekannt"
         }
         guard ist != soll else {
             return nil
         }
-        for _ in 0..<5 where zahl(feld) != "nichts" {
-            app.webViews.buttons["Löschen"].firstMatch.tap()
+        try leere(feld)
+        return "\(ist.isEmpty ? "nichts" : ist) statt \(soll)"
+    }
+
+    private func leere(_ feld: String) throws {
+        try waehle(feld)
+        let weg = try orte(["weg"])["weg"] ?? .zero
+        for _ in 0..<5 {
+            tippeAuf(weg)
         }
-        return "\(ist) statt \(soll)"
     }
 
     private func melde(_ was: String, _ anzahl: Int, _ falsche: [String]) {
@@ -224,64 +292,78 @@ final class D2Tests: Simulatorfall {
         XCTAssertEqual(falsche, [], was)
     }
 
-    /// Paare und Dreier derselben Ziffer, so schnell XCTest einzelne Tipps kann.
+    /// Paare derselben Ziffer, so schnell XCTest einzelne Tipps kann.
     func test17SchnelleZiffern() throws {
-        starte(neu: "4", drehbuch: "eintragen;stoere:250")
-        try bisFertig()
-        let gramm = feld("Kohlenhydrate")
-        XCTAssertTrue(gramm.waitForExistence(timeout: 20))
+        try oeffneEintragen(feld: "kh")
         var falsche: [String] = []
-        for nummer in 0..<30 {
-            let ziffer = "\(nummer % 9 + 1)", anzahl = nummer.isMultiple(of: 2) ? 2 : 3
-            // Noch einmal auf das Feld: Die naechste Ziffer beginnt eine neue Zahl.
-            gramm.tap()
-            app.webViews.buttons[ziffer].firstMatch.tap(withNumberOfTaps: anzahl, numberOfTouches: 1)
-            falsch(gramm, String(repeating: ziffer, count: anzahl)).map { falsche.append($0) }
+        for nummer in 0..<27 {
+            let ziffer = "\(nummer % 9 + 1)"
+            try waehle("kh")
+            let ort = try orte([ziffer])[ziffer] ?? .zero
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: ort.x, dy: ort.y)).doubleTap()
+            try falsch("kh", ziffer + ziffer).map { falsche.append($0) }
         }
-        melde("ein Finger", 30, falsche)
+        melde("ein Finger", 27, falsche)
     }
 
     /// Zwei Daumen: Der naechste Finger liegt schon, bevor der vorige loslaesst. Mit Ziffern und Komma.
     func test18ZweiFinger() throws {
-        starte(neu: "4", drehbuch: "eintragen;stoere:250")
-        try bisFertig()
-        // Alle Zeiten sollen drankommen, auch wenn eine falsch ist.
-        continueAfterFailure = true
+        try oeffneEintragen(feld: "kh")
         // Alle wie viel Sekunden ein Finger aufsetzt, und wie lange er liegt. Beim letzten ueberlappt nichts, es ist nur schnell.
         for (abstand, liegt) in [(0.08, 0.12), (0.05, 0.11), (0.12, 0.16), (0.06, 0.04)] {
             var falsche: [String] = [], anzahl = 0
-            for (name, zahlen) in [("Kohlenhydrate", ["12", "105", "47", "258", "90", "36"]), ("Deine Dosis", ["4,5", "0,55", "12", "3,25", "10,5", "0,05", "7,5"])] {
-                let feld = feld(name)
-                XCTAssertTrue(feld.waitForExistence(timeout: 20))
-                feld.tap()
-                var orte: [Character: CGPoint] = [:]
-                for zeichen in Set(zahlen.joined()) {
-                    let taste = app.webViews.buttons[String(zeichen)].firstMatch
-                    XCTAssertTrue(taste.waitForExistence(timeout: 10), "Taste \(zeichen)")
-                    orte[zeichen] = CGPoint(x: taste.frame.midX, y: taste.frame.midY)
-                }
+            for (feld, zahlen) in [("kh", ["12", "105", "47", "258", "90", "36"]), ("dosis", ["4,5", "0,55", "12", "3,25", "10,5", "0,05", "7,5"])] {
+                try waehle(feld)
+                let orte = try orte(Set(zahlen.joined().map { String($0) }))
                 for soll in zahlen {
-                    feld.tap()
-                    if let grund = Fingerspiel.tippe(Self.finger(soll, orte, abstand, liegt)) {
-                        print("D2-TIPPS zwei Finger: NICHT GEPRUEFT, \(grund)")
-                        throw XCTSkip("Zwei Finger gehen hier nicht: \(grund)")
-                    }
+                    try waehle(feld)
+                    try tippe(Self.finger(soll.map { String($0) }, orte, abstand, liegt))
                     anzahl += 1
-                    falsch(feld, soll).map { falsche.append($0) }
+                    try falsch(feld, soll).map { falsche.append($0) }
                 }
             }
             melde("\(abstand < liegt ? "zwei Finger ueberlappt" : "Finger nacheinander"), alle \(abstand) s, je \(liegt) s", anzahl, falsche)
         }
     }
 
-    /// Je Zeichen ein Finger: x, y, aufsetzen, loslassen. Auf derselben Taste liegen nie zwei zugleich.
-    private static func finger(_ zahl: String, _ orte: [Character: CGPoint], _ abstand: Double, _ liegt: Double) -> [[NSNumber]] {
-        var beginn = 0.05, frei: [Character: Double] = [:]
-        return zahl.map { zeichen in
-            let ort = orte[zeichen] ?? .zero, runter = max(beginn, frei[zeichen] ?? 0)
+    /// Der eine Daumen waehlt noch das Feld, der andere tippt schon. Die Ziffer darf nie im Feld davor landen.
+    func test19FeldUndZiffer() throws {
+        try oeffneEintragen(feld: "dosis")
+        // Das Komma gibt es nur bei der Dosis, darum merkt sich der Test die Orte vorher.
+        let tastenorte = try orte(["1", "2", "4", "5", "7", ","])
+        var falsche: [String] = [], anzahl = 0
+        for (abstand, liegt) in [(0.08, 0.12), (0.05, 0.11), (0.12, 0.16)] {
+            for (feld, soll) in [("kh", "45"), ("dosis", "4,5"), ("kh", "127"), ("dosis", "12"), ("kh", "52"), ("dosis", "7,5")] {
+                let anderes = feld == "kh" ? "dosis" : "kh", davor = tasten()?.zahl(anderes) ?? ""
+                let alle = tastenorte.merging(try orte([feld])) { $1 }
+                try tippe(Self.finger([feld] + soll.map { String($0) }, alle, abstand, liegt))
+                anzahl += 1
+                try falsch(feld, soll).map { falsche.append($0) }
+                let danach = tasten()?.zahl(anderes) ?? ""
+                if danach != davor {
+                    falsche.append("im falschen Feld: \(davor.isEmpty ? "nichts" : davor) -> \(danach)")
+                    try leere(anderes)
+                }
+            }
+        }
+        melde("Feld und Ziffern ueberlappt", anzahl, falsche)
+    }
+
+    private func tippe(_ finger: [[NSNumber]]) throws {
+        if let grund = Fingerspiel.tippe(finger) {
+            print("D2-TIPPS zwei Finger: NICHT GEPRUEFT, \(grund)")
+            throw XCTSkip("Zwei Finger gehen hier nicht: \(grund)")
+        }
+    }
+
+    /// Je Taste ein Finger: x, y, aufsetzen, loslassen. Auf derselben Taste liegen nie zwei zugleich.
+    private static func finger(_ tasten: [String], _ orte: [String: CGPoint], _ abstand: Double, _ liegt: Double) -> [[NSNumber]] {
+        var beginn = 0.05, frei: [String: Double] = [:]
+        return tasten.map { taste in
+            let ort = orte[taste] ?? .zero, runter = max(beginn, frei[taste] ?? 0)
             beginn = runter + abstand
-            frei[zeichen] = runter + liegt + 0.03
-            return [ort.x, ort.y, runter, runter + liegt].map { NSNumber(value: Double($0)) }
+            frei[taste] = runter + liegt + 0.03
+            return [Double(ort.x), Double(ort.y), runter, runter + liegt].map { NSNumber(value: $0) }
         }
     }
 
