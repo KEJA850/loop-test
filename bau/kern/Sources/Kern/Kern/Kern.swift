@@ -22,12 +22,17 @@ public final class Kern: @unchecked Sendable {
     private(set) var laufend = 0
     private var eigenesAblage: Ablage<Eigenes>
     private var gesendetAblage: Ablage<Gesendet>
-    private var eigenes: Eigenes?
+    private var eigenes: Eigenes? {
+        didSet {
+            gewaehlt.inhalt = eigenes?.aussehen
+        }
+    }
+    private let gewaehlt = Kasten<Aussehen>()
     private var gesendet: Gesendet?
     /// Der teuerste Teil des Stands, darum nur einmal je Standnummer.
     private var sendestand: (stand: Int, inhalt: Sendestand)?
     /// Was die Huelle gerade in Dateien schreibt. Es zaehlt als gesendet, nicht was bis dahin dazukommt.
-    private var wirdGeteilt: Sendestand?
+    private let wirdGeteilt = Kasten<Festgehalten>()
     /// Solange gebaut wird, faengt kein zweites Teilen an.
     private var baut = false
     /// Die Nummer des letzten `laden`. Dieselbe noch einmal ist dieselbe Seite.
@@ -137,6 +142,22 @@ public final class Kern: @unchecked Sendable {
     /// Diese Dateien teilt „Dateien an Kevin senden“.
     public var dateinamen: [String] {
         buch.dateinamen
+    }
+
+    /// Datendatei und Notizen, so wie alles bei „teilen“ dastand (T26). Nach `Wunsch.datenTeilen` aufrufen, sobald die
+    /// Angaben beisammen sind. Das dauert nach drei Monaten ein wenig, darum nicht auf dem Hauptfaden.
+    /// `nil`: Es wird gerade nichts geteilt.
+    public func teildateien(_ angaben: Dateiangaben) -> [Teildatei]? {
+        guard let fest = wirdGeteilt.inhalt, let jetzt = uhr.lage?.jetzt else {
+            return nil
+        }
+        return fest.dateien(angaben, erstellt: jetzt)
+    }
+
+    /// Was sie im Blatt „Aussehen“ gewaehlt hat. Neu nach `Wunsch.aussehenGeaendert`, lesen darf man es von ueberall.
+    /// `nil`: noch nicht gelesen oder gerade gesperrt. Dann bleibt die Live-Anzeige, wie sie steht (T13).
+    public var aussehen: Aussehen? {
+        gewaehlt.inhalt
     }
 
     /// Das Protokoll, wie es auf der Platte steht. Fuer Mitteilungen und Dateien der Huelle.
@@ -404,8 +425,9 @@ public final class Kern: @unchecked Sendable {
         guard case .bereit(let p) = zustand else {
             return .rohdateienTeilen(dateien: buch.dateinamen)
         }
-        wirdGeteilt = jetzigerSendestand(p)
-        return .datenTeilen
+        wirdGeteilt.inhalt = Festgehalten(
+            protokoll: p.ohneHaengende(reihe.rechnende), sendestand: jetzigerSendestand(p), zuletzt: liesGesendet().zuletzt)
+        return .datenTeilen(ausEnde: teilen.ausEnde)
     }
 
     private func verarbeite(_ ereignis: Ereignis) {
@@ -417,7 +439,7 @@ public final class Kern: @unchecked Sendable {
                 merkeGesendet(ausEnde: ausEnde)
             }
             if ergebnis != .menueOffen {
-                wirdGeteilt = nil
+                wirdGeteilt.inhalt = nil
             }
         case .fotoDa(let kennung):
             var neu = liesEigenes()
@@ -440,7 +462,7 @@ public final class Kern: @unchecked Sendable {
         guard case .bereit(let p) = buch.zustand, let jetzt = uhr.lage?.jetzt else {
             return
         }
-        let inhalt = wirdGeteilt ?? jetzigerSendestand(p)
+        let inhalt = wirdGeteilt.inhalt?.sendestand ?? jetzigerSendestand(p)
         var neu = liesGesendet()
         neu.zuletzt = Gesendet.Zuletzt(um: jetzt, inhalt: inhalt.inhalt)
         if ausEnde {
@@ -772,6 +794,25 @@ public enum Umweltanlass: Sendable {
         case .mitternacht: return .mitternacht
         case .zeitzone: return .zeitzone
         case .eigene: return .eigene
+        }
+    }
+}
+
+/// Etwas, das auch ausserhalb der Warteschlange gelesen wird.
+private final class Kasten<Inhalt: Sendable>: @unchecked Sendable {
+    private let schloss = NSLock()
+    private var bisher: Inhalt?
+
+    var inhalt: Inhalt? {
+        get {
+            schloss.lock()
+            defer { schloss.unlock() }
+            return bisher
+        }
+        set {
+            schloss.lock()
+            defer { schloss.unlock() }
+            bisher = newValue
         }
     }
 }

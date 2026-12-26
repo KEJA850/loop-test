@@ -41,9 +41,11 @@ private final class Aufbau: Seitenflaeche, Iphone {
         let welt = GespielteWelt()
         self.welt = welt
         loop = GespielterLoop(platte: platte, rechnet: 0.05, gleicht: 0.02) { welt.melde($0) }
+        let teilordner = self.ordner.appendingPathComponent("teilen")
+        let dateien = TestDatei(quelle: welt, ordner: teilordner, durchgaenge: Tagesdateien(ordner: self.ordner), uhr: uhr) { welt.melde($0) }
         huelle = Apphuelle(
-            ordner: self.ordner, teilordner: self.ordner.appendingPathComponent("teilen"), platte: platte, uhr: .iPhone, loop: loop,
-            welt: welt, dateibau: GespielterDateibau(ordner: self.ordner.appendingPathComponent("teilen")), iphone: self,
+            ordner: self.ordner, teilordner: teilordner, platte: platte, uhr: .iPhone, loop: loop,
+            welt: welt, dateibau: dateien, iphone: self,
             huellenuhr: uhr, seite: { _ in nil })
         huelle.lauf.flaeche = self
         welt.beiZucker = { [weak huelle] in huelle?.meldeZucker() }

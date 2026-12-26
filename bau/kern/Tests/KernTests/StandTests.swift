@@ -138,6 +138,28 @@ final class StandTests: XCTestCase {
         XCTAssertEqual(try stand(bau { $0.uhrFalsch = true })["hinweis"], .text("uhr_falsch"))
     }
 
+    /// Bitte Daten senden: drei Tage nach dem letzten Senden, vorher drei Tage nach Testbeginn (Entscheidung 39).
+    func testSendenKommtNachDreiTagen() throws {
+        var p = try protokoll()
+        func lagen(_ zuletzt: String?, _ p: Protokoll) throws -> JSONWert? {
+            let gesendet = Gesendet(zuletzt: try zuletzt.map { Gesendet.Zuletzt(um: try zeit($0), inhalt: [:]) }, ende: nil)
+            let roh = try bau()
+            return try stand(Standbau(lage: roh.lage, eigenes: roh.eigenes, gesendet: gesendet, sendestand: nil, wirkung: nil), p)["lagen"]
+        }
+        let ja = JSONWert.liste([.text("senden")])
+        p.testBeginn = try zeit("2027-01-31T12:41:33.412+01:00")
+        XCTAssertEqual(try lagen(nil, p), ja, "genau drei Tage nach Testbeginn")
+        p.testBeginn = try zeit("2027-01-31T12:41:33.413+01:00")
+        XCTAssertEqual(try lagen(nil, p), .liste([]))
+        XCTAssertEqual(try lagen("2027-01-31T17:11:33.412+05:30", p), ja, "die Zeitzone zaehlt nicht, nur der Moment")
+        XCTAssertEqual(try lagen("2027-01-31T12:41:33.413+01:00", p), .liste([]))
+        p.testBeginn = try zeit("2026-12-01T12:00:00.000+01:00")
+        XCTAssertEqual(try lagen("2027-02-03T12:00:00.000+01:00", p), .liste([]), "nach dem Senden ist es weg")
+        // Was die Huelle dazu sagt, zaehlt nicht mehr.
+        p.testBeginn = try zeit("2027-02-01T12:00:00.000+01:00")
+        XCTAssertEqual(try stand(bau { $0.lagen = [.senden] }, p)["lagen"], .liste([]))
+    }
+
     func testInDerEinrichtung() throws {
         let post = try stand(bau {
             $0.lagen = [.bluetoothAus]
@@ -202,6 +224,11 @@ final class StandTests: XCTestCase {
         alter.zeit = try zeitUm("07:00:00.000")
         p.eintraege[2].frueher = [FruehererStand(bis: alter.eingabe, stand: alter)]
         XCTAssertEqual(try zeile(2)?.stelle("alte_staende"), .zahl(1))
+        XCTAssertEqual(try zeile(2)?.stelle("vergleich_zeit"), .text("2027-02-03T07:00:00.000+01:00"))
+        // Bei mehreren zaehlt der allererste, fuer den hat Loop gerechnet.
+        var noch = alter
+        noch.zeit = try zeitUm("08:00:00.000")
+        p.eintraege[2].frueher.append(FruehererStand(bis: noch.eingabe, stand: noch))
         XCTAssertEqual(try zeile(2)?.stelle("vergleich_zeit"), .text("2027-02-03T07:00:00.000+01:00"))
         XCTAssertEqual(try zeile(3)?.stelle("loop.fingertest_id"), .text("00000301-7A52-4C0B-9A57-0D1E5B7C2A11"))
         XCTAssertNil(try zeile(2)?.stelle("loop.ie_genau"))
@@ -298,19 +325,24 @@ final class StandTests: XCTestCase {
         XCTAssertFalse(umwelt.sensorVerbunden)
         XCTAssertFalse(umwelt.uhrFalsch)
         XCTAssertEqual(umwelt.zucker, .alt(letzter: nil))
+        XCTAssertEqual(umwelt.zuckerwerte, 0)
     }
 
     func testLaufzeitLaeuftGleichmaessig() {
-        let beginn = DispatchTime.now().uptimeNanoseconds
-        let erste = Uhr.seitDemEinschalten()
-        var letzte = erste
-        while DispatchTime.now().uptimeNanoseconds - beginn < 1_200_000_000 {
-            let jetzt = Uhr.seitDemEinschalten()
-            XCTAssertGreaterThanOrEqual(jetzt, letzte)
-            letzte = jetzt
+        // Dieselbe Uhr davor und danach gelesen. So darf der Rechner dazwischen stehenbleiben, so lange er will.
+        func tausendstel() -> Int {
+            var zeit = timespec()
+            XCTAssertEqual(clock_gettime(CLOCK_MONOTONIC, &zeit), 0)
+            return Int((Double(zeit.tv_sec) + Double(zeit.tv_nsec) / 1_000_000_000) * 1000)
         }
-        let vergangen = Double(DispatchTime.now().uptimeNanoseconds - beginn) / 1_000_000
-        XCTAssertEqual(Double(letzte.tausendstel - erste.tausendstel), vergangen, accuracy: 50)
+        let beginn = tausendstel()
+        // Ueber eine volle Sekunde hinaus, dort springen die Bruchteile auf 0 zurueck.
+        while tausendstel() - beginn < 1_200 {
+            let davor = tausendstel()
+            let gelesen = Uhr.seitDemEinschalten().tausendstel
+            XCTAssertGreaterThanOrEqual(gelesen, davor - 1)
+            XCTAssertLessThanOrEqual(gelesen, tausendstel() + 1)
+        }
     }
 
     func testReihenfolgeUndFensterDerZonen() throws {

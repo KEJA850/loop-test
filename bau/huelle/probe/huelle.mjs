@@ -131,6 +131,7 @@ export async function oeffne({ inhalt = '4', chrome, ordner, starte = true } = {
   app.text = async () => (await app.zeige()).text;
   app.bis = async (was, f, sekunden = 15) => { for (const bis = Date.now() + sekunden * 1000; Date.now() < bis; await warte(60)) if (await f()) return; throw Error('Kam nie: ' + was + ' | ' + JSON.stringify(await app.wie())); };
   app.steht = (sekunden = 15) => app.bis('Seite steht', async () => !app.tot && (await app.wie()).wie === 'steht' && await app.seite?.js('BEREIT').catch(() => false), sekunden);
+  app.lies = name => inUbuntu('cat', ordner + '/' + name);
   app.sicherung = () => { try { return JSON.parse(inUbuntu('cat', ordner + '/sicherung.json')).inhalt; } catch { return null; } };
   app.protokoll = () => JSON.parse(inUbuntu('cat', ordner + '/protokoll.json'));
   app.dosis = async (kh = '45', d = '4') => { await app.k('eintragen'); await app.tipp(kh); await app.k('feld', 'dosis'); await app.tipp(d); };

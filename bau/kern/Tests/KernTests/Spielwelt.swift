@@ -11,6 +11,7 @@ final class Spielhuelle: Huelle, @unchecked Sendable {
     private var _wuensche: [Wunsch] = []
     /// Was schon hinaus war, als der Wunsch kam.
     private var _postBeimWunsch: [Int] = []
+    private var _beiWunsch: (@Sendable (Wunsch) -> Void)?
 
     init(_ umwelt: Umwelt) {
         _umwelt = umwelt
@@ -36,10 +37,18 @@ final class Spielhuelle: Huelle, @unchecked Sendable {
     }
 
     func erfuelle(_ wunsch: Wunsch) {
-        sicher {
+        let tu = sicher {
             _wuensche.append(wunsch)
             _postBeimWunsch.append(_post.count)
+            return _beiWunsch
         }
+        tu?(wunsch)
+    }
+
+    /// Was die Huelle gleich mitten im Wunsch tut, noch in der Warteschlange des Kerns.
+    var beiWunsch: (@Sendable (Wunsch) -> Void)? {
+        get { sicher { _beiWunsch } }
+        set { sicher { _beiWunsch = newValue } }
     }
 
     var zeilen: [String] {

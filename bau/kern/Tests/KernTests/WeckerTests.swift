@@ -33,6 +33,19 @@ final class WeckerTests: XCTestCase {
         XCTAssertLessThan(gefragt.zahl, 100, "er schlaeft bis zur Frist, statt dauernd nachzusehen")
     }
 
+    func testDieNaechsteFristIstDieFrueheste() {
+        var reihe = Rechenreihe()
+        XCTAssertNil(reihe.naechsteFrist)
+        reihe.merke(Beispiel.kennung(1), jetzt: .null)
+        reihe.merke(Beispiel.kennung(2), jetzt: .null)
+        reihe.stelleAn(.rechnung(Beispiel.kennung(1)))
+        reihe.stelleAn(.rechnung(Beispiel.kennung(2)))
+        XCTAssertEqual(reihe.beginne(jetzt: .minuten(0)), .rechnung(Beispiel.kennung(1), nummer: 1))
+        XCTAssertEqual(reihe.naechsteFrist, .tausendstel(10_000), "die erste rechnet, die zweite wartet bis 30 Sekunden")
+        reihe.rechnungVorbei(Beispiel.kennung(1), jetzt: .tausendstel(2_000))
+        XCTAssertEqual(reihe.naechsteFrist, .tausendstel(7_000), "die Zahl wartet 5 Sekunden auf den Abgleich")
+    }
+
     /// Nach Loops Antwort laeuft keine Rechnung mehr. Kommt dieselbe Antwort noch einmal, gehoert sie nicht zum naechsten Abgleich.
     func testAntwortEinesFrueherenAbgleichsGiltNicht() {
         var reihe = Rechenreihe()

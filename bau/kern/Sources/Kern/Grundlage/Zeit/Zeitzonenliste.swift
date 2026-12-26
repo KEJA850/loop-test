@@ -44,7 +44,7 @@ public struct Zeitzonenliste: Equatable, Sendable {
     }
 
     /// Alle, die es je hatte, die juengste zuerst.
-    var alleZonen: [TimeZone] {
+    public var alleZonen: [TimeZone] {
         staende.reversed().compactMap(\.zeitzone)
     }
 

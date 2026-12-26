@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+@testable import Grundlage
 @testable import Kern
 
 /// Dieselben Regeln auf einer wirklichen Platte.

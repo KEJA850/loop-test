@@ -352,8 +352,51 @@ func ruhe(_ kern: Kern) {
     }
 }
 
+/// Datendatei und Notizen aus einem Protokoll, ohne laufenden Kern. Fuer `datendatei.py`.
+func dateien(_ befehl: Felder) -> JSONWert {
+    guard case .felder(let felder)? = befehl["p"], let erstellt = zeitpunkt(befehl["erstellt"]),
+          case .lesbar(let p, _) = Befund<Protokoll>(Data(JSONWert.felder(felder).festerText.utf8)) else {
+        return .text("Protokoll nicht lesbar")
+    }
+    func texte(_ name: String) -> [String] {
+        liste(befehl[name]).compactMap(\.wort)
+    }
+    let sensorwerte = liste(befehl["sensorwerte"]).compactMap { zeile -> Sensorwert? in
+        guard case .liste(let teile) = zeile, teile.count == 3, case .zahl(let um) = teile[0], case .zahl(let wert) = teile[1] else {
+            return nil
+        }
+        let art: Sensorwert.Art
+        switch teile[2].wort {
+        case "k": art = .kalibriert(Int(wert))
+        case "tief": art = .tief
+        case "hoch": art = .hoch
+        default: art = .zahl(Int(wert))
+        }
+        return Sensorwert(zeit: Date(timeIntervalSince1970: um / 1000), art: art)
+    }
+    let app = befehl["app"]
+    let angaben = Dateiangaben(
+        app: Dateiangaben.App(
+            fassung: app?.feld("fassung")?.wort ?? "", loopVersion: app?.feld("loop_version")?.wort ?? "", bau: app?.feld("bau")?.wort ?? "",
+            iphone: app?.feld("iphone")?.wort ?? "", ios: app?.feld("ios")?.wort ?? ""),
+        sensorwerte: sensorwerte, durchgaenge: texte("durchgaenge"), startprotokoll: texte("startprotokoll"))
+    var zuletzt: Gesendet.Zuletzt?
+    if case .felder(let inhalt)? = befehl["zuletzt"] {
+        zuletzt = Gesendet.Zuletzt(um: erstellt, inhalt: inhalt)
+    }
+    let fest = Festgehalten(
+        protokoll: p.ohneHaengende(Set(texte("rechnungen").compactMap { UUID(uuidString: $0) })), sendestand: Sendestand(p), zuletzt: zuletzt)
+    guard let beide = fest.dateien(angaben, erstellt: erstellt) else {
+        return .null
+    }
+    return .liste(beide.map { .liste([.text($0.name), .text(String(decoding: $0.inhalt, as: UTF8.self))]) })
+}
+
 func tue(_ befehl: Felder) -> JSONWert {
     let was = befehl["tu"]?.wort ?? ""
+    if was == "dateien" {
+        return dateien(befehl)
+    }
     if was == "neu" {
         rohr.ende = false
         let neueHuelle = RohrHuelle(rohr, gespielt)

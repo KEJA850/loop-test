@@ -1,6 +1,6 @@
 /// Vergangene Zeit zwischen zwei Zeitpunkten. Keine Uhrzeit und keine nackte Zahl.
 public struct Dauer: Hashable, Comparable, Sendable {
-    let tausendstel: Int
+    public let tausendstel: Int
 
     /// Mehr als jede Zeit in der App, aber weit weg vom Ueberlauf. Groesseres wird darauf gekuerzt.
     private static let grenze = 1_000_000_000_000_000
@@ -63,7 +63,7 @@ public struct Dauer: Hashable, Comparable, Sendable {
 }
 
 extension Dauer {
-    func plus(_ andere: Dauer) -> Dauer {
+    public func plus(_ andere: Dauer) -> Dauer {
         .tausendstel(tausendstel + andere.tausendstel)
     }
 }

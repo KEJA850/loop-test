@@ -13,6 +13,10 @@
 			isa = PBXBuildFile;
 			fileRef = 70384394114D0BAD2CBE5CB3;
 		};
+		0BBF0296D7D8714184F61AA0 = {
+			isa = PBXBuildFile;
+			fileRef = E287FC220E28B1B93F65A593;
+		};
 		1770AA82E70F109D4F7672A7 = {
 			isa = PBXBuildFile;
 			fileRef = 1FC62B663BF8DFE2AFD953D9;
@@ -65,6 +69,10 @@
 			isa = PBXBuildFile;
 			fileRef = B2DD41EEC5ABB48AFF7B7A25;
 		};
+		5046586CE04E34263033710F = {
+			isa = PBXBuildFile;
+			fileRef = 886755D2B7D229885DF792EE;
+		};
 		5BDCA2B9DCE67782C12E656B = {
 			isa = PBXBuildFile;
 			productRef = C904549AD693F87EB643CD59;
@@ -104,6 +112,10 @@
 		CEC51505FEBFED1EAD3AB8B8 = {
 			isa = PBXBuildFile;
 			fileRef = B1A46A2C49F2114CB05FBF9E;
+		};
+		D3B8B6212DF4338C65C4D6DD = {
+			isa = PBXBuildFile;
+			fileRef = 52853DB8F14E711A9AD34FED;
 		};
 		DFA38C14219FBAA26A848D77 = {
 			isa = PBXBuildFile;
@@ -202,6 +214,13 @@
 			path = ../Mitlauf/Test/Pruefschalter.swift;
 			sourceTree = SOURCE_ROOT;
 		};
+		52853DB8F14E711A9AD34FED = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = TestDatei.swift;
+			path = ../Mitlauf/Test/TestDatei.swift;
+			sourceTree = SOURCE_ROOT;
+		};
 		57F7B9F7B057DF9359A2CDCF = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -263,6 +282,13 @@
 			lastKnownFileType = sourcecode.swift;
 			name = Seitenlauf.swift;
 			path = ../Mitlauf/Test/Seitenlauf.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		886755D2B7D229885DF792EE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Tagesdateien.swift;
+			path = ../Mitlauf/Test/Tagesdateien.swift;
 			sourceTree = SOURCE_ROOT;
 		};
 		8A59CC7B8159877233C79667 = {
@@ -328,6 +354,13 @@
 			path = ../Mitlauf/Test/Hintergrundzeit.swift;
 			sourceTree = SOURCE_ROOT;
 		};
+		E287FC220E28B1B93F65A593 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Appangaben.swift;
+			path = ../Mitlauf/Test/Appangaben.swift;
+			sourceTree = SOURCE_ROOT;
+		};
 		F2634FEEF57446819D66FBB9 = {
 			isa = PBXFileReference;
 			explicitFileType = wrapper.application;
@@ -378,6 +411,7 @@
 		188A7B3A3F075A4707913274 = {
 			isa = PBXGroup;
 			children = (
+				E287FC220E28B1B93F65A593,
 				224D7D1AD0B495646462BCE4,
 				479A71A5B4021925C6D9AFFA,
 				BD68C4852A6075D0845876F3,
@@ -394,7 +428,9 @@
 				F33B26C7AAEC91FA4C6C54A8,
 				828D031EDEBBA12BBF881B92,
 				57F7B9F7B057DF9359A2CDCF,
+				886755D2B7D229885DF792EE,
 				B9443F8D571E253DDFE96DE6,
+				52853DB8F14E711A9AD34FED,
 				42392A29C36532A129719703,
 			);
 			name = Huelle;
@@ -545,6 +581,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0BBF0296D7D8714184F61AA0,
 				E5A37716CAED948E9B690977,
 				00E66EAE9090FB0F88B23432,
 				F1177B5466F6D7694CE984E7,
@@ -561,7 +598,9 @@
 				398FE1833A69D0C10C7FD2F1,
 				33A558BB248930E5D1741551,
 				39A2585CEE918F93BBE70654,
+				5046586CE04E34263033710F,
 				AACB660EE5E0FA953E8F03D5,
+				D3B8B6212DF4338C65C4D6DD,
 				695ED4DE484F5B375DE8669E,
 				CEC51505FEBFED1EAD3AB8B8,
 				1E725BE39A46954DAFD7366E,

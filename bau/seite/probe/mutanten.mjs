@@ -121,7 +121,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url).toLowerCase() === process.
     const uhr = setTimeout(() => p.kill(), 60000), code = await new Promise(r => p.on('close', r)); clearTimeout(uhr);
     rmSync(ordner, { recursive: true, force: true });
     const lief = /(\d+) bestanden, (\d+) Fehler/.exec(t);
-    if (code && lief) merk[name] = t.split('\n').find(z => /FEHLER/.test(z))?.trim() ?? 'rot'; else { schlecht++; console.log(`NICHT BEMERKT ${name}: ${lief?.[0] ?? t.slice(-200)}`); }
+    // Es zählt, was die Prüfung sagt. Der Ausgang fehlt, wenn sie am Ende an der Zeitgrenze hing
+    if (lief && +lief[2] > 0) merk[name] = t.split('\n').find(z => /FEHLER/.test(z))?.trim() ?? 'rot'; else { schlecht++; console.log(`NICHT BEMERKT ${name}: ${lief?.[0] ?? t.slice(-200)}`); }
     if (merkdatei) writeFileSync(merkdatei, JSON.stringify(merk, null, 1));
   }
   console.log(`${Object.keys(merk).length} von ${M.length} bemerkt`);

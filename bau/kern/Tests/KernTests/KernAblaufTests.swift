@@ -679,6 +679,13 @@ final class KernAblaufTests: XCTestCase {
         XCTAssertEqual(versuche(welt), 3)
         try tu(welt, "gezeichnet", #"{"laufend":5,"ok":true,"zeichen":100}"#)
         XCTAssertNil(versuche(welt))
+        // Laesst er sich nicht schreiben, laedt sie trotzdem. Kevin sieht es im Startprotokoll.
+        welt.platte.beiSchritt = { [weak welt] _ in welt?.platte.stoere(bei: 0, mit: .scheitertVorher) }
+        XCTAssertEqual(try tu(welt, "laden", #"{"seite":"1"}"#).last?.anlass, "laden")
+        welt.platte.beiSchritt = nil
+        XCTAssertTrue(welt.huelle.zeilen.contains { $0.hasPrefix("start.json nicht geschrieben") })
+        welt.platte.ohneStoerung()
+        XCTAssertNil(versuche(welt))
         let schreibend = welt.platte.schreibende
         try tu(welt, "gezeichnet", #"{"laufend":6,"ok":true,"zeichen":100}"#)
         XCTAssertEqual(welt.platte.schreibende, schreibend, "kommt nach jedem Stand und schreibt sonst nichts")
@@ -969,6 +976,42 @@ final class KernAblaufTests: XCTestCase {
         }
         welt.ruhe()
         XCTAssertEqual(kasten.alles.last, "c")
+        // Ohne Protokoll faengt er mit Loop nichts an. Dann darf iOS die App auch anhalten.
+        let zu = try Spielwelt(lage: "normal")
+        zu.platte.gesperrt = ["protokoll.json"]
+        zu.neuerKern()
+        try zu.tu { $0.neueMinute() }
+        zu.kern.wennFertig { kasten.rein("d") }
+        zu.ruhe()
+        XCTAssertEqual(kasten.alles.last, "d")
+    }
+
+    /// Fuer Live-Anzeige und Startfenster, ohne dass jemand die Datei des Kerns liest.
+    func testDieWahlUnterAussehenIstLesbar() throws {
+        let welt = try Spielwelt(lage: "normal")
+        XCTAssertEqual(welt.kern.aussehen, Eigenes.abWerk(aussen: true).aussehen, "gleich nach dem Start")
+        // Mitten im Wunsch gilt schon das Neue, und nichts haengt.
+        let kasten = Zettelkasten()
+        welt.huelle.beiWunsch = { [weak welt] wunsch in
+            if wunsch == .aussehenGeaendert, let aussehen = welt?.kern.aussehen {
+                kasten.rein("\(aussehen.design.rawValue) \(aussehen.modus.rawValue) \(aussehen.aussen)")
+            }
+        }
+        try tu(welt, "aussehen_setzen", #"{"design":"zitrone"}"#)
+        try tu(welt, "aussehen_setzen", #"{"modus":"dunkel"}"#)
+        try tu(welt, "aussehen_setzen", #"{"aussen":false}"#)
+        XCTAssertEqual(kasten.alles, ["zitrone auto true", "zitrone dunkel true", "zitrone dunkel false"])
+        welt.neuerKern()
+        welt.ruhe()
+        XCTAssertEqual(welt.kern.aussehen?.aussen, false)
+        // Gesperrt: Niemand weiss es, die Live-Anzeige bleibt, wie sie steht. Danach geht es wieder.
+        welt.platte.gesperrt = ["eigenes.json"]
+        welt.neuerKern()
+        welt.ruhe()
+        XCTAssertNil(welt.kern.aussehen)
+        welt.platte.gesperrt = []
+        try welt.tu { $0.neueMinute() }
+        XCTAssertEqual(welt.kern.aussehen?.aussen, false)
     }
 
     func testEigenesNichtGespeichert() throws {
@@ -1024,7 +1067,7 @@ final class KernAblaufTests: XCTestCase {
         XCTAssertEqual(daten(post), [.wahrheit(true), .zahl(9), .zahl(2), .wahrheit(false), .zahl(0)])
         post = try tu(welt, "teilen", #"{"was":"daten","aus_ende":true}"#).last
         XCTAssertEqual(post?["antwort.ok"], .wahrheit(true))
-        XCTAssertEqual(welt.huelle.wuensche, [.datenTeilen])
+        XCTAssertEqual(welt.huelle.wuensche, [.datenTeilen(ausEnde: true)])
         XCTAssertEqual(try tu(welt, "teilen", #"{"was":"daten","aus_ende":true}"#).last?["antwort.grund"], .text("beschaeftigt"))
         // Was dazukommt, waehrend das Menue offen ist, steht nicht in der Datei.
         XCTAssertEqual(try welt.tu { $0.melde(.teilen(.menueOffen)) }.last?["ereignis.ergebnis"], .text("menue_offen"))
@@ -1036,6 +1079,7 @@ final class KernAblaufTests: XCTestCase {
         XCTAssertEqual(post?["protokoll.notizen.0.gesendet"], .text("ja"))
         // Noch einmal, jetzt mit allem.
         try tu(welt, "teilen", #"{"was":"daten","aus_ende":true}"#)
+        XCTAssertEqual(welt.huelle.wuensche.last, .datenTeilen(ausEnde: true), "kommt aus „Test beenden“")
         post = try welt.tu { $0.melde(.teilen(.gesendet(mit: .nachrichten, ausEnde: true))) }.last
         XCTAssertEqual(daten(post), [.wahrheit(false), .zahl(0), .zahl(0), .wahrheit(false), .zahl(1)])
         XCTAssertEqual(try tu(welt, "kevin_bestaetigt").last?["daten.test_ende"], .zahl(2))
@@ -1071,7 +1115,7 @@ final class KernAblaufTests: XCTestCase {
         let welt = try Spielwelt(lage: "normal")
         try tu(welt, "teilen", #"{"was":"daten","aus_ende":false}"#)
         XCTAssertEqual(try tu(welt, "teilen_abbrechen").last?["antwort.ok"], .wahrheit(true))
-        XCTAssertEqual(welt.huelle.wuensche, [.datenTeilen, .teilenAbbrechen])
+        XCTAssertEqual(welt.huelle.wuensche, [.datenTeilen(ausEnde: false), .teilenAbbrechen])
         XCTAssertEqual(try tu(welt, "teilen", #"{"was":"daten","aus_ende":false}"#).last?["antwort.ok"], .wahrheit(true))
         XCTAssertEqual(try tu(welt, "teilen", #"{"was":"rohdateien","aus_ende":false}"#).last?["antwort.was"], .text("was"))
     }
@@ -1087,7 +1131,9 @@ final class KernAblaufTests: XCTestCase {
         // Kevins Ja laesst sich nicht merken.
         let ja = try auftrag(welt, "kevin_bestaetigt", "{}")
         welt.platte.beiSchritt = { [weak welt] _ in welt?.platte.stoere(bei: 0, mit: .scheitertVorher) }
-        XCTAssertEqual(try welt.schicke(ja).last?["antwort.grund"], .text("speichern"))
+        let nein = try welt.schicke(ja).last
+        XCTAssertEqual(nein?["antwort.grund"], .text("speichern"))
+        XCTAssertEqual(nein?["antwort.geschrieben"], .wahrheit(false))
         welt.platte.beiSchritt = nil
         welt.platte.ohneStoerung()
         XCTAssertEqual(try tu(welt, "kevin_bestaetigt").last?["antwort.geschrieben"], .wahrheit(true))

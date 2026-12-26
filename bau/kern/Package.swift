@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// Der Kern braucht nur Foundation. Er laeuft am PC (Linux) und spaeter unveraendert in der App.
+// Der Kern braucht nur Foundation. Er laeuft am PC (Linux) und unveraendert in der App.
 let package = Package(
     name: "Kern",
     platforms: [
@@ -10,9 +10,13 @@ let package = Package(
     ],
     products: [
         .library(name: "Kern", targets: ["Kern"]),
+        // Zeiten, Zeitzonen, sicheres Schreiben und Loops Durchgaenge. Die fertige App bekommt nur diesen Teil.
+        .library(name: "Grundlage", targets: ["Grundlage"]),
     ],
     targets: [
-        .target(name: "Kern"),
-        .testTarget(name: "KernTests", dependencies: ["Kern"], exclude: ["Felder", "Folgen"]),
+        // Liegt im Ordner des Kerns. So laesst sich auch alles zusammen in einem Modul uebersetzen.
+        .target(name: "Grundlage", path: "Sources/Kern/Grundlage"),
+        .target(name: "Kern", dependencies: ["Grundlage"], exclude: ["Grundlage"]),
+        .testTarget(name: "KernTests", dependencies: ["Kern", "Grundlage"], exclude: ["Felder", "Folgen"]),
     ]
 )

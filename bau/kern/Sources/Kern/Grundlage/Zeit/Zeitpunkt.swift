@@ -8,7 +8,7 @@ import Foundation
 ///   „Minuten seit heute“ rechnen, das geht bei Zeitumstellung, Mitternacht und auf Reisen schief.
 public struct Zeitpunkt: Hashable, Sendable {
     /// Ganze Tausendstelsekunden seit dem 1.1.1970, Weltzeit. Genauer steht es auch in der Datei nicht.
-    let tausendstel: Int
+    public let tausendstel: Int
     public let abstand: Abstand
 
     private static let tausendstelJeTag = 86_400_000
@@ -17,7 +17,7 @@ public struct Zeitpunkt: Hashable, Sendable {
     private static let tausendstelBis2001 = 978_307_200_000
 
     /// Der einzige Weg zu einem Zeitpunkt. Er muss am Ort zwischen 1970 und 2099 liegen.
-    init?(tausendstel: Int, abstand: Abstand) {
+    public init?(tausendstel: Int, abstand: Abstand) {
         let amOrt = tausendstel + abstand.sekunden * 1000
         guard (0..<(Tag.letzteNummer + 1) * Self.tausendstelJeTag).contains(amOrt) else {
             return nil
@@ -68,7 +68,7 @@ public struct Zeitpunkt: Hashable, Sendable {
     }
 
     /// Grenzen zaehlen in ganzen Minuten, Sekunden vorher bei beiden abgeschnitten, genau wie auf dem Bildschirm.
-    func ganzeMinuten(bis spaeter: Zeitpunkt) -> Int {
+    public func ganzeMinuten(bis spaeter: Zeitpunkt) -> Int {
         spaeter.minute - minute
     }
 
@@ -77,13 +77,13 @@ public struct Zeitpunkt: Hashable, Sendable {
         amOrt / 60_000 - abstand.sekunden / 60
     }
 
-    func istInDerselbenMinute(wie anderer: Zeitpunkt) -> Bool {
+    public func istInDerselbenMinute(wie anderer: Zeitpunkt) -> Bool {
         ganzeMinuten(bis: anderer) == 0
     }
 
     /// Eine gewaehlte Uhrzeit ist die volle Minute. Bezieht sie sich auf `anderer` in derselben Minute und laege davor,
     /// ist genau die gemeint. Sonst laege ein Ende manchmal 33 Sekunden vor dem Beginn (bruecke.md 2.1, Angleichen).
-    func nichtVorInDerselbenMinute(_ anderer: Zeitpunkt) -> Zeitpunkt {
+    public func nichtVorInDerselbenMinute(_ anderer: Zeitpunkt) -> Zeitpunkt {
         istInDerselbenMinute(wie: anderer) && istVor(anderer) ? anderer : self
     }
 
@@ -96,7 +96,7 @@ public struct Zeitpunkt: Hashable, Sendable {
     }
 
     /// Mit demselben Abstand. Nur fuer Loop und fuer Grenzen, dort zaehlt allein der Moment.
-    func spaeter(um dauer: Dauer) -> Zeitpunkt? {
+    public func spaeter(um dauer: Dauer) -> Zeitpunkt? {
         Zeitpunkt(tausendstel: tausendstel + dauer.tausendstel, abstand: abstand)
     }
 

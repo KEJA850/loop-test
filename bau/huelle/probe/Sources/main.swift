@@ -105,15 +105,18 @@ final class Programm {
         if let tage = Int(inhalt), let daten = Erfundenes.protokoll(tage: tage, jetzt: Date(), zone: .current) {
             _ = Erfundenes.lege(daten, in: platte)
         }
+        Pruefseite.bereiteVor(platte)
         #endif
         let welt = GespielteWelt(verbunden: inhalt != "leer")
         self.welt = welt
         loop = GespielterLoop(platte: platte) { zeile in
             welt.melde(zeile)
         }
+        let teilordner = ordner.appendingPathComponent("teilen")
+        let dateien = TestDatei(quelle: welt, ordner: teilordner, durchgaenge: Tagesdateien(ordner: ordner), uhr: Echtuhr()) { welt.melde($0) }
         huelle = Apphuelle(
-            ordner: ordner, teilordner: ordner.appendingPathComponent("teilen"), platte: platte, uhr: .iPhone, loop: loop,
-            welt: welt, dateibau: GespielterDateibau(ordner: ordner.appendingPathComponent("teilen")), iphone: fenster,
+            ordner: ordner, teilordner: teilordner, platte: platte, uhr: .iPhone, loop: loop,
+            welt: welt, dateibau: dateien, iphone: fenster,
             huellenuhr: Echtuhr(), seite: { _ in nil })
         huelle.lauf.flaeche = fenster
         welt.beiZucker = { [weak huelle] in huelle?.meldeZucker() }
@@ -152,6 +155,10 @@ final class Programm {
         case "verschlucke": huelle.pruefschalter.verschluckeAntworten = zahl
         case "zeichnenScheitert": huelle.pruefschalter.zeichnenScheitert = zahl
         case "stumm": huelle.pruefschalter.stummNachRueckkehr = true
+        case "waechter": huelle.pruefschalter.waechterGreift = zahl
+        case "dateiScheitert": huelle.pruefschalter.dateiScheitert = zahl
+        case "sucheEndetHinten": huelle.pruefschalter.sucheEndetHinten = true
+        case "beimStart": Merkzettelblock().setze(zahl, b["was"] as? String ?? "")
         case "veraltet": huelle.pruefschalter.veraltet = zahl
         case "beende":
             huelle.pruefschalter.platte.beendeBei(Plattenschalter.Ende(rawValue: zahl) ?? .nie, nach: b["davor"] as? Int ?? 0)

@@ -50,7 +50,9 @@ jobs:
         run: |
           set -o pipefail
           cd bau/kern
-          xcodebuild -scheme Kern -destination 'platform=iOS Simulator,name=iPhone 17' test 2>&1 | tee ../../iphone.log | grep -vE "Test Case.*(started|passed)" | tail -60
+          liste=$(xcodebuild -list 2>/dev/null); echo "$liste"
+          ziel=Kern; grep -q 'Kern-Package' <<< "$liste" && ziel=Kern-Package
+          xcodebuild -scheme "$ziel" -destination 'platform=iOS Simulator,name=iPhone 17' test 2>&1 | tee ../../iphone.log | grep -vE "Test Case.*(started|passed)" | tail -60
       - if: always()
         shell: bash
         run: grep -E "Executed|error:|warning:|failed|skipped" iphone.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true

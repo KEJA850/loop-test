@@ -101,9 +101,10 @@ final class Aufbau {
         loop = GespielterLoop(platte: platte) { zeile in
             welt.melde(zeile)
         }
+        let dateien = TestDatei(quelle: welt, ordner: teilordner, durchgaenge: Tagesdateien(ordner: ordner), uhr: Echtuhr()) { welt.melde($0) }
         huelle = Apphuelle(
             ordner: ordner, teilordner: teilordner, platte: platte, uhr: .iPhone, loop: loop, welt: welt,
-            dateibau: GespielterDateibau(ordner: teilordner), iphone: geraet, huellenuhr: Echtuhr(),
+            dateibau: dateien, iphone: geraet, huellenuhr: Echtuhr(),
             seite: { name in
                 Bundle.main.url(forResource: name, withExtension: nil).flatMap { try? Data(contentsOf: $0) }
             })

@@ -20,6 +20,8 @@ final class D2Tests: XCTestCase {
         let bisLaden: Double
         let bisBild: Double
         let laengstesBild: Double
+        /// Was iOS ueber der Seite zeigt, zum Beispiel das Teilen-Menue.
+        let darueber: String
         let eintraege: Int?
         let kennungen: Int?
         let letzteDosis: Double?
@@ -207,6 +209,20 @@ final class D2Tests: XCTestCase {
         bild("notseite")
         app.buttons["Nochmal versuchen"].tap()
         try bis("Seite steht") { $0.zustand == "steht" }
+    }
+
+    // MARK: Was iOS darueber zeigt
+
+    func test15TeilenMenueMitBeidenDateien() throws {
+        starte(neu: "4", drehbuch: "tab=daten;vorbereiten")
+        try bis("Teilen-Menue") { $0.darueber.contains("UIActivityViewController") }
+        RunLoop.current.run(until: Date().addingTimeInterval(2))
+        bild("teilen")
+    }
+
+    func test16Fotowahl() throws {
+        starte(neu: "4", drehbuch: "tab=einstellungen;aussehen;bildwahl")
+        try bis("Fotowahl") { $0.darueber.contains("PHPickerViewController") }
     }
 
     // MARK: Messen und ansehen

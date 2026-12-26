@@ -19,8 +19,9 @@ public enum Wunsch: Equatable, Sendable {
     /// Die Einrichtung ist fertig: Fragen von iOS (T20), dann den Sensor suchen (T21).
     case einrichtungFertig
     case sensorSuchen
-    /// Beide Dateien bauen und das Menue oeffnen (T26).
-    case datenTeilen
+    /// Beide Dateien mit `Kern.teildateien` bauen und das Menue oeffnen (T26). `ausEnde`: Es kommt aus „Test beenden“
+    /// und gehoert so auch in `Ereignis.Teilen.gesendet`.
+    case datenTeilen(ausEnde: Bool)
     /// Nichts ist lesbar: die Protokolldateien so teilen, wie sie sind.
     case rohdateienTeilen(dateien: [String])
     case teilenAbbrechen

@@ -72,7 +72,7 @@ public struct Tag: Hashable, Comparable, Sendable {
         self.init(jahr: jahr, monat: monat, tag: tag)
     }
 
-    var nummer: Int {
+    public var nummer: Int {
         let schalttageDavor = (jahr - 1969) / 4
         let monateDavor = Self.monatslaengen(jahr).prefix(monat - 1).reduce(0, +)
         return (jahr - 1970) * 365 + schalttageDavor + monateDavor + tag - 1

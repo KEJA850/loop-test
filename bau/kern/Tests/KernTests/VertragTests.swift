@@ -36,6 +36,8 @@ final class VertragTests: XCTestCase {
         XCTAssertEqual(JSONLeser.lies(Data(#""\ud83d\udfff""#.utf8)), .text("\u{1F7FF}"))
         XCTAssertEqual(JSONLeser.lies(Data(#""\ud83d\udc00""#.utf8)), .text("\u{1F400}"))
         XCTAssertNil(JSONLeser.lies(Data(#""\ud83d\udbff""#.utf8)))
+        XCTAssertEqual(JSONLeser.lies(Data(#""\ud800\udc00""#.utf8)), .text("\u{10000}"))
+        XCTAssertEqual(JSONLeser.lies(Data(#""\udbff\udfff""#.utf8)), .text("\u{10FFFF}"))
         XCTAssertNil(JSONLeser.lies(Data("\"\u{1F}\"".utf8)))
         XCTAssertEqual(JSONLeser.lies(Data("\r\t[\r\n\t1\r]\t".utf8)), .liste([.zahl(1)]))
     }
@@ -110,6 +112,7 @@ final class VertragTests: XCTestCase {
         try pruefe(liste, "[]", Verstoss(grund: .feld, stelle: ""))
         try pruefe(liste, "[1,2,3]", Verstoss(grund: .feld, stelle: ""))
         try pruefe(#"{"type":"array","items":{"type":"integer"}}"#, "[]", nil)
+        try pruefe(#"{"type":"string","maxLength":3}"#, #""""#, nil)
         try pruefe(liste, "[1,0]", Verstoss(grund: .grenze, stelle: "[1]"))
         let stellen = #"{"type":"array","prefixItems":[{"type":"string"},{"type":"integer"}],"minItems":2,"maxItems":2}"#
         try pruefe(stellen, #"["a",1]"#, nil)

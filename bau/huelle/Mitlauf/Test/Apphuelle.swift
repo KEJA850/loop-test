@@ -62,6 +62,8 @@ final class Apphuelle {
     ) {
         self.ordner = ordner
         self.teilordner = teilordner
+        // Kopien vom letzten Mal. Beim App-Start liest sie niemand mehr.
+        try? FileManager.default.removeItem(at: teilordner)
         self.welt = welt
         self.iphone = iphone
         let fotos = Fotoablage(ordner: ordner.appendingPathComponent("bild", isDirectory: true))
@@ -73,6 +75,8 @@ final class Apphuelle {
         let pruefschalter = Pruefschalter(uhr: huellenuhr)
         self.pruefschalter = pruefschalter
         platte = Stoerplatte(platte, pruefschalter.platte)
+        let dateibau: any Dateibau = Stoerbau(dateibau, pruefschalter)
+        empfang.suche = pruefschalter.suche
         #endif
         let kern = Kern(platte: platte, uhr: uhr, loop: loop, huelle: empfang)
         self.kern = kern
@@ -155,7 +159,23 @@ final class Apphuelle {
     func gehtNachHinten() {
         teilablauf.istVorne(false)
         lauf.gehtNachHinten()
+        #if PRUEFBAU
+        beendeSuche()
+        #endif
     }
+
+    #if PRUEFBAU
+    /// „Suche endet im Hintergrund“: Die Seite erfaehrt es erst nach der Rueckkehr.
+    private func beendeSuche() {
+        let umwelt = welt.umwelt
+        guard pruefschalter.sucheEndetHinten, let beginn = umwelt.sucheSeit else {
+            return
+        }
+        pruefschalter.sucheEndetHinten = false
+        pruefschalter.suche.lassAblaufen(beginn)
+        melde(.sensorNichtGefunden(erst: !umwelt.sensorVerbunden))
+    }
+    #endif
 
     /// „Dateien an Kevin senden“ auf der Notseite.
     func sendeDateien() {
@@ -208,6 +228,10 @@ final class Apphuelle {
 final class Kernempfang: Huelle, @unchecked Sendable {
     private let welt: any Testwelt
     private let fotos: Fotoablage
+    #if PRUEFBAU
+    /// Steht, bevor es den Kern gibt.
+    var suche: Suchschalter?
+    #endif
     @MainActor private weak var ziel: Apphuelle?
 
     init(welt: any Testwelt, fotos: Fotoablage) {
@@ -224,6 +248,9 @@ final class Kernempfang: Huelle, @unchecked Sendable {
         var umwelt = welt.umwelt
         let fotos = fotos
         umwelt.bildDa = { fotos.istDa($0) }
+        #if PRUEFBAU
+        umwelt.sucheSeit = suche?.beginn(umwelt.sucheSeit) ?? umwelt.sucheSeit
+        #endif
         return umwelt
     }
 
@@ -232,6 +259,7 @@ final class Kernempfang: Huelle, @unchecked Sendable {
         let kopf = Standkopf(text)
         aufDemHauptthread { ziel in
             #if PRUEFBAU
+            let (text, kopf) = ziel.pruefschalter.umgeschrieben(text, kopf)
             ziel.pruefschalter.mitleser?(text)
             ziel.pruefschalter.zurSeite(kopf) { [weak ziel] in
                 ziel?.lauf.nimmStand(text, kopf)

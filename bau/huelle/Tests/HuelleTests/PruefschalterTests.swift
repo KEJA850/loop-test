@@ -93,6 +93,35 @@ struct PruefschalterTests {
         #expect(schalter.vonDerSeite(buchung) == buchung)
     }
 
+    @Test func waechterFaengtDieBuchungAbUndAntwortetWieDerKern() throws {
+        let schalter = schalter
+        let nummer = "5F0C3B1E-7A52-4C0B-9A57-0D1E5B7C2A11"
+        let buchung = #"{"bruecke":1,"auftrag":"eintrag_anlegen","nummer":"\#(nummer)","jetzt":"x","basis":12,"danach":{"folge":1,"inhalt":null},"inhalt":{"id":"y"}}"#
+        let sichern = #"{"bruecke":1,"auftrag":"sichern","nummer":"\#(nummer)","jetzt":"x","inhalt":{"folge":1,"inhalt":null}}"#
+        schalter.waechterGreift = 1
+        #expect(schalter.vonDerSeite(sichern) == sichern)
+        let hinein = try #require(try JSONSerialization.jsonObject(with: Data(schalter.vonDerSeite(buchung)!.utf8)) as? [String: Any])
+        #expect(hinein["auftrag"] as? String == "stand_holen")
+        #expect(Set(hinein.keys) == ["bruecke", "auftrag", "nummer", "jetzt", "inhalt"])
+        #expect(schalter.vonDerSeite(buchung) == buchung)
+        let antwort = SpielKern.stand(9, "antwort", nummer: UUID(uuidString: nummer), auftrag: "stand_holen")
+        let (text, kopf) = schalter.umgeschrieben(antwort, Standkopf(antwort))
+        #expect(kopf?.antwort == .init(nummer: UUID(uuidString: nummer)!, auftrag: "eintrag_anlegen", ok: false, grund: "speichern"))
+        #expect(text.contains("waechter: "))
+        #expect(kopf?.laufend == 9)
+        #expect(schalter.umgeschrieben(antwort, Standkopf(antwort)).0 == antwort)
+    }
+
+    @Test func sucheLaeuftNurFuerIhrenBeginnAb() {
+        let suche = Suchschalter()
+        let beginn = Date(timeIntervalSince1970: 1_801_654_893)
+        #expect(suche.beginn(beginn) == beginn)
+        suche.lassAblaufen(beginn)
+        #expect(suche.beginn(beginn) == beginn - 960)
+        #expect(suche.beginn(beginn + 1) == beginn + 1)
+        #expect(suche.beginn(nil) == nil)
+    }
+
     @Test func stummErstNachDerRueckkehrUndNurFuerDieseSeite() {
         let w = Spielwelt()
         let schalter = Pruefschalter(uhr: w.uhr, zettel: zettel, beende: {})

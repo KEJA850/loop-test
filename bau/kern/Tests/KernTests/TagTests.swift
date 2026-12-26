@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+@testable import Grundlage
 @testable import Kern
 
 final class TagTests: XCTestCase {

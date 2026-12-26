@@ -1,4 +1,5 @@
 #if canImport(CoreGraphics)
+// Auf Linux steckt CGRect in Foundation, bei Apple nur der Name davon.
 import CoreGraphics
 #endif
 import Foundation

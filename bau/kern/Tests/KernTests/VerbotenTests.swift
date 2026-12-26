@@ -128,11 +128,14 @@ final class VerbotenTests: XCTestCase {
     }
 
     func testNurFoundation() throws {
-        for (datei, zeilen) in try quellen() {
+        for (datei, zeilen) in try quellen() where datei != "Einfuhr.swift" {
             for zeile in zeilen where zeile.contains("import ") {
                 XCTAssertEqual(zeile, "import Foundation", datei)
             }
         }
+        // Nur hier haengt der Kern an seinem eigenen kleinen Teil.
+        let einfuhr = try quellen().filter { $0.name == "Einfuhr.swift" }.flatMap(\.zeilen).filter { $0.contains("import ") }
+        XCTAssertEqual(einfuhr, ["@_exported import Grundlage"])
     }
 
     /// Die Suche selbst muss anschlagen, sonst beweist sie nichts.

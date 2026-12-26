@@ -8,6 +8,8 @@ struct Standbau {
     /// Was Loop fuer TIEF und HOCH speichert, und die Grenzen des Sensors.
     private static let messbereich = 40...400
     private static let laengsteKurve = 100
+    /// Nach so langer Zeit bittet die App, wieder Daten zu senden (T23).
+    private static let sendenNach = Dauer.tage(3)
 
     /// Was von allem, das gerade gilt, oben auf „Heute“ steht (T23). Das Oberste gewinnt.
     private static let rang = [
@@ -83,7 +85,11 @@ struct Standbau {
     // MARK: Lagen
 
     private func lagen(_ p: Protokoll) -> [String] {
-        var gelten = Set(umwelt.lagen.map(\.rawValue))
+        // Wann zuletzt gesendet wurde, weiss nur der Kern.
+        var gelten = Set(umwelt.lagen.subtracting([.senden]).map(\.rawValue))
+        if let zuletzt = gesendet.zuletzt?.um ?? p.testBeginn, zuletzt.dauer(bis: lage.jetzt) >= Self.sendenNach {
+            gelten.insert("senden")
+        }
         if umwelt.uhrFalsch {
             gelten.insert("uhr_falsch")
         }

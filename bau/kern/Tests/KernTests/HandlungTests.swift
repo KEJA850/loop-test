@@ -375,9 +375,31 @@ final class HandlungTests: XCTestCase {
         XCTAssertEqual(try danach(um("11:59:00.000"), 6)?.abgebrochen?.text, um("11:59:00.000"))
         XCTAssertEqual(try danach(um("12:00:00.000"), 6, lage(um("12:00:05.000")))?.abgebrochen?.text, um("12:00:05.000"), "nie in der Zukunft")
         try pruefe(.grenze, "menge", name, abbrechen(um("11:00:00.000"), 6.05), p)
+        try pruefe(.grenze, "menge", name, abbrechen(um("12:00:00.000"), 6.05), p)
         try pruefe(.passtNicht, "beim_oeffnen", name, abbrechen(um("11:00:00.000"), 4, staende: 1), p)
         try pruefe(.passtNicht, "id", name, abbrechen(um("11:00:00.000"), 4), try mitVergleich())
         try pruefe(.zukunft, "abgebrochen", name, abbrechen(um("12:43:00.000"), 6), p)
+    }
+
+    /// Waehrend Loop rechnete, hat sie den Eintrag geloescht, oder es gibt keinen Vergleich mehr.
+    func testEineZahlDieNiemandMehrBrauchtAendertNichts() throws {
+        let zahl = Spielloop.zahl(3, um: try zeit(um("10:42:20.000")))
+        let rechnet = try mitVergleich {
+            $0.vergleich = .rechnet
+            $0.ohneVergleich = .unklar
+            $0.loop = nil
+            $0.bewertungen = []
+        }
+        var geloescht = rechnet
+        geloescht.eintraege[0].jetzt.geloescht = try zeit(um("11:00:00.000"))
+        var geaendert = rechnet
+        geaendert.eintraege[0].jetzt.vergleich = .keiner
+        geaendert.eintraege[0].jetzt.ohneVergleich = .geaendert
+        for (davor, aendert) in [(rechnet, true), (geloescht, false), (geaendert, false), (try mitVergleich(), false)] {
+            var p = davor
+            XCTAssertEqual(try ZahlEintragen(id: Beispiel.kennung(1), zahl).wende(auf: &p, lage: lage(um("12:00:00.000"))), Beispiel.kennung(1))
+            XCTAssertEqual(p != davor, aendert)
+        }
     }
 
     func testAbbruchBerichtigenRechnetAusDemGeplanten() throws {

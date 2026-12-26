@@ -12,7 +12,7 @@ final class GespielteWelt: Testwelt, @unchecked Sendable {
     private var wort: String?
     private var verbunden: Bool
     private var sucheSeit: Date?
-    private var startzeilen: [String] = []
+    private var gemeldet: [String] = []
     private let fassung: String
     private let jetzt: @Sendable () -> Date
     /// Sagt der Huelle Bescheid. Setzt, wer beide anlegt.
@@ -63,17 +63,23 @@ final class GespielteWelt: Testwelt, @unchecked Sendable {
 
     func melde(_ zeile: String) {
         schloss.lock()
-        startzeilen.append(zeile)
+        gemeldet.append(zeile)
         schloss.unlock()
         #if canImport(Darwin)
         NSLog("Startprotokoll: %@", zeile)
         #endif
     }
 
+    private var alleWerte: [Messwert] {
+        schloss.lock()
+        defer { schloss.unlock() }
+        return kurve
+    }
+
     var zeilen: [String] {
         schloss.lock()
         defer { schloss.unlock() }
-        return startzeilen
+        return gemeldet
     }
 
     @MainActor
@@ -135,33 +141,24 @@ final class GespielteWelt: Testwelt, @unchecked Sendable {
     }
 }
 
-/// Zwei kleine Dateien statt Datendatei und Notizen. Die echten kommen mit T26.
-@MainActor
-final class GespielterDateibau: Dateibau {
-    private let ordner: URL
-    private var lauf = 0
+// MARK: Fuer die Datendatei (T26)
 
-    init(ordner: URL) {
-        self.ordner = ordner
-    }
-
-    func baue(_ fertig: @escaping @MainActor ([URL]?) -> Void) {
-        lauf += 1
-        let dieser = lauf
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self, dieser == self.lauf else {
-                    return
-                }
-                Rohdateien.leere(self.ordner)
-                let dateien = ["loop-test-erfunden.json", "notizen-erfunden.txt"].map(self.ordner.appendingPathComponent)
-                let geschrieben = dateien.allSatisfy { (try? Data("Erfunden, aus Lauf D2\n".utf8).write(to: $0)) != nil }
-                fertig(geschrieben ? dateien : nil)
+extension GespielteWelt: Dateiquelle {
+    func sensorwerte(ab beginn: Date, _ fertig: @escaping @Sendable ([Sensorwert]?) -> Void) {
+        let werte = alleWerte.filter { $0.zeit.datum >= beginn }.map { wert -> Sensorwert in
+            switch wert.art {
+            case .zahl(let zahl): return Sensorwert(zeit: wert.zeit.datum, art: .zahl(zahl))
+            case .tief: return Sensorwert(zeit: wert.zeit.datum, art: .tief)
+            case .hoch: return Sensorwert(zeit: wert.zeit.datum, art: .hoch)
             }
+        }
+        // Loops Speicher antwortet auch nie sofort und nie auf dem Hauptthread.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) {
+            fertig(werte)
         }
     }
 
-    func brichAb() {
-        lauf += 1
+    func startzeilen() -> [String] {
+        zeilen
     }
 }

@@ -24,6 +24,8 @@ final class Merkzettelblock: Merkzettel, @unchecked Sendable {
 
     func setze(_ zahl: Int, _ name: String) {
         ablage.set(zahl, forKey: "pruefbau." + name)
+        // Gleich danach wird die App vielleicht weggewischt oder beendet sich selbst.
+        ablage.synchronize()
     }
 }
 
@@ -113,6 +115,31 @@ final class Plattenschalter: @unchecked Sendable {
     }
 }
 
+/// Laesst eine Suche nach dem Sensor als abgelaufen gelten. Der Kern fragt aus seiner eigenen Warteschlange.
+final class Suchschalter: @unchecked Sendable {
+    /// Etwas laenger als die 15 Minuten, nach denen „Kein Sensor gefunden“ dasteht (bruecke.md 4.1).
+    private static let vorbei: TimeInterval = 16 * 60
+
+    private let schloss = NSLock()
+    private var abgelaufen: Date?
+
+    func lassAblaufen(_ beginn: Date) {
+        schloss.lock()
+        defer { schloss.unlock() }
+        abgelaufen = beginn
+    }
+
+    /// Nur genau diese Suche. „Nochmal suchen“ hat einen neuen Beginn.
+    func beginn(_ seit: Date?) -> Date? {
+        schloss.lock()
+        defer { schloss.unlock() }
+        guard let seit, seit == abgelaufen else {
+            return seit
+        }
+        return seit.addingTimeInterval(-Self.vorbei)
+    }
+}
+
 /// Die Platte des Kerns, mit Fehlern nur beim Protokoll. Die angefangene Eingabe wird weiter gesichert.
 final class Stoerplatte: Platte {
     static let entwurf = "protokoll.neu"
@@ -167,10 +194,40 @@ final class Stoerplatte: Platte {
     }
 }
 
+/// Baut die Dateien, ausser sie sollen scheitern.
+@MainActor
+final class Stoerbau: Dateibau {
+    private let bau: any Dateibau
+    private let schalter: Pruefschalter
+
+    init(_ bau: any Dateibau, _ schalter: Pruefschalter) {
+        self.bau = bau
+        self.schalter = schalter
+    }
+
+    func baue(_ fertig: @escaping @MainActor ([URL]?) -> Void) {
+        if schalter.dateiScheitert > 0 {
+            schalter.dateiScheitert -= 1
+            fertig(nil)
+        } else {
+            bau.baue(fertig)
+        }
+    }
+
+    func brichAb() {
+        bau.brichAb()
+    }
+
+    func verbinde(_ kern: Kern) {
+        bau.verbinde(kern)
+    }
+}
+
 /// Fehler auf dem Weg zwischen Seite und Kern.
 @MainActor
 final class Pruefschalter {
     let platte: Plattenschalter
+    let suche = Suchschalter()
     /// So viele Sekunden kommt jede Antwort zu spaet.
     var verzoegerung = 0.0
     var verschluckeAntworten = 0
@@ -178,12 +235,20 @@ final class Pruefschalter {
     var zeichnenScheitert = 0
     /// Nach der naechsten Rueckkehr kommt von der Seite nichts mehr an.
     var stummNachRueckkehr = false
+    /// So oft sagt der Kern angeblich, dass sein Waechter gegriffen hat. Gebucht wird dabei nichts.
+    var waechterGreift = 0
+    /// So oft laesst sich die Datendatei nicht bauen.
+    var dateiScheitert = 0
+    /// Eine laufende Suche endet, sobald die App im Hintergrund ist.
+    var sucheEndetHinten = false
     /// Bekommt jeden Stand, bevor er zur Seite geht. Nur Lauf D2 liest mit.
     var mitleser: ((String) -> Void)?
     /// So oft kennt die Seite angeblich nur einen alten Stand.
     var veraltet = 0
     private let uhr: any Huellenuhr
     private var stumm = false
+    /// Auftraege, auf die der Waechter angeblich anspringt, mit ihrem Namen.
+    private var abgefangen: [UUID: String] = [:]
     private var wartende: [(faellig: Double, tu: @MainActor () -> Void)] = []
 
     init(uhr: any Huellenuhr, zettel: any Merkzettel = Merkzettelblock(), beende: (@Sendable () -> Void)? = nil) {
@@ -192,6 +257,22 @@ final class Pruefschalter {
     }
 
     // MARK: Vom Kern zur Seite
+
+    /// Macht aus der Antwort auf `stand_holen` die, die der Kern gaebe, wenn sein Waechter greift (bruecke.md 3.3).
+    func umgeschrieben(_ text: String, _ kopf: Standkopf?) -> (String, Standkopf?) {
+        guard let nummer = kopf?.antwort?.nummer, let auftrag = abgefangen.removeValue(forKey: nummer) else {
+            return (text, kopf)
+        }
+        let neu = geaendert(text) { felder in
+            var antwort = felder["antwort"] as? [String: Any] ?? [:]
+            antwort["auftrag"] = auftrag
+            antwort["ok"] = false
+            antwort["grund"] = "speichern"
+            antwort["was"] = "waechter: nur im Prüfbau"
+            felder["antwort"] = antwort
+        }
+        return (neu, Standkopf(neu))
+    }
 
     /// Auch Wuensche gehen hier durch, damit sie nie vor der Antwort ankommen.
     func zurSeite(_ kopf: Standkopf?, _ tu: @escaping @MainActor () -> Void) {
@@ -241,6 +322,17 @@ final class Pruefschalter {
             zeichnenScheitert -= 1
             // Kleiner als jede Antwort auf `laden`: So sieht es aus, wenn sie den Stand nie nehmen konnte.
             return geaendert(text) { $0["inhalt"] = ["laufend": 1, "ok": false, "zeichen": 0] as [String: Any] }
+        }
+        if waechterGreift > 0, let kopf = Auftragskopf(text), text.contains("\"basis\"") {
+            // Der Kern bekommt ihn nie, sonst waere er gebucht. Er schickt nur den Stand, mit derselben Nummer.
+            waechterGreift -= 1
+            abgefangen[kopf.nummer] = kopf.auftrag
+            return geaendert(text) { felder in
+                felder["auftrag"] = "stand_holen"
+                felder["inhalt"] = ["warum": "alt"]
+                felder["basis"] = nil
+                felder["danach"] = nil
+            }
         }
         if veraltet > 0 {
             return geaendert(text) { felder in

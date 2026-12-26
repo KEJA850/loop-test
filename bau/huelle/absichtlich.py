@@ -11,8 +11,9 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 ZIEL = Path("/root/huelle-absicht")
-L, H, T, Q, F, N, U, A, P, E = (n + ".swift" for n in (
-    "Seitenlauf", "Hintergrundzeit", "Teilablauf", "Seitenquelle", "Fotoablage", "Notseitenlauf", "Huellenuhr", "Apphuelle", "Pruefschalter", "Pruefseite"))
+L, H, T, Q, F, N, U, A, P, E, D, G, W = (n + ".swift" for n in (
+    "Seitenlauf", "Hintergrundzeit", "Teilablauf", "Seitenquelle", "Fotoablage", "Notseitenlauf", "Huellenuhr", "Apphuelle", "Pruefschalter", "Pruefseite",
+    "TestDatei", "Tagesdateien", "Appangaben"))
 
 FEHLER = [
     # Name, Datei, alt, neu
@@ -42,8 +43,10 @@ FEHLER = [
     ("Absturzschleife ohne Ende", L, "static let abstuerze = 3", "static let abstuerze = 300"),
     ("Abstuerze verjaehren nie", L, "static let absturzzeit = 60.0", "static let absturzzeit = 6e9"),
     ("weg ohne Meldung faellt nicht auf", L, "} else if !lebt, zustand == .steht {", "} else if false {"),
-    ("nach Heute noch dreimal versuchen", L, "if let antwortLaufend, laufend >= antwortLaufend {", "if false {"),
-    ("gleich aufgeben, wenn sie den Stand nicht nehmen konnte", L, "if let antwortLaufend, laufend >= antwortLaufend {", "if true {"),
+    ("vor der Notseite wird nicht neu gebaut", L, "ohneBild = max(ohneBild + 1, Self.versuche - 1)", "ohneBild = Self.versuche"),
+    ("nach Heute noch dreimal versuchen", L, "ohneBild = max(ohneBild + 1, Self.versuche - 1)", "ohneBild += 1"),
+    ("schon beim zweiten Mal aufgeben, wenn sie den Stand nicht nehmen konnte", L, "guard let antwortLaufend, laufend >= antwortLaufend else {", "guard true else {"),
+    ("steht immer nur kurz, ohne Ende", L, "if zustand == .steht, istEineSchleife() {", "if false {"),
     ("abgelehntes laden bleibt weiss", L, "            melde(\"laden abgelehnt: \\(antwort.grund ?? \"\")\")\n            istGescheitert()\n", ""),
     ("schweigender Kern bleibt weiss", L, "            melde(\"Kern antwortet nicht auf laden\")\n            gibAuf()", "            melde(\"Kern antwortet nicht auf laden\")"),
     ("haengende Uebergabe faellt nicht auf", L, "            uebergabefrist.setze(fristen.bisUebergabe)\n", ""),
@@ -79,16 +82,41 @@ FEHLER = [
     ("Notseite schickt immer daten", N, "rohdateien = istUnlesbar()", "rohdateien = false"),
     ("Notseite versucht das andere nicht", N, 'case "falsche_phase" where !schonGewechselt:', 'case "falsche_phase" where false:'),
     ("Notseite schickt zweimal", N, "        guard darfSenden else {\n            return\n        }\n", ""),
-    ("aus_ende vom letzten statt vom angenommenen", A, "            if antwort.ok {\n                geltendesAusEnde = gemerkt\n            }", "            geltendesAusEnde = gemerkt"),
-    ("aus_ende vergessen", A, "ausEnde[auftrag.nummer] = auftrag.inhalt.ausEnde ?? false", "ausEnde[auftrag.nummer] = false"),
+    ("aus_ende vergessen", A, "teilablauf.teile(ausEnde: ausEnde)", "teilablauf.teile(ausEnde: false)"),
+    ("Kern nie mit den Dateien verbunden", A, "        dateibau.verbinde(kern)\n", ""),
+    ("Datei auch ohne Zuckerwerte", D, "guard let werte, let kern else {", "let werte = werte ?? []\n        guard let kern else {"),
+    ("Datei nicht ab Testbeginn", D, "quelle.sensorwerte(ab: beginn.datum)", "quelle.sensorwerte(ab: Date(timeIntervalSince1970: 0))"),
+    ("abgebrochener Lauf baut weiter", D, "        guard dieser == lauf else {\n            return\n        }\n        guard let werte", "        guard let werte"),
+    ("langsamer Speicher haelt fuer immer auf", D, "        stelleWecker(dieser)\n        quelle", "        quelle"),
+    ("angehaltene App gilt als langsamer Speicher", D, "if self.uhr.sekunden - faellig > 2 {", "if false {"),
+    ("nur eine der zwei Dateien geschrieben", D, "                Rohdateien.leere(ordner)\n                return nil", "                continue"),
+    ("Startprotokoll fehlt", D, "startprotokoll: quelle.startzeilen() + ", "startprotokoll: "),
+    ("Durchgaenge fehlen", D, "durchgaenge: tage.zeilen,", "durchgaenge: [],"),
+    ("unlesbarer Tag wird verschwiegen", G, "                unlesbar.append(name)\n", ""),
+    ("fremde Datei zaehlt als Tag", G, 'where name.hasSuffix(".txt") && Tag(text: String(name.dropLast(4))) != nil', 'where name.hasSuffix(".txt")'),
+    ("Tage durcheinander", G, "for name in da.sorted()", "for name in da.sorted().reversed()"),
+    ("Pruefbau gibt sich als Testfassung aus", W, 'return "Prüfbau"', 'return "Testfassung"'),
+    ("iOS ohne letzte Stelle", W, 'version.patchVersion == 0 ? anfang : anfang + ".\\(version.patchVersion)"', "anfang"),
+    ("Waechter-Schalter bucht trotzdem", P, '                felder["auftrag"] = "stand_holen"\n', ""),
+    ("Waechter-Antwort sieht nach vollem Speicher aus", P, '            antwort["was"] = "waechter: nur im Prüfbau"\n', ""),
+    ("jede Suche gilt als abgelaufen", P, "guard let seit, seit == abgelaufen else", "guard let seit, abgelaufen != nil else"),
+    ("andere Version bleibt die alte", E, '        inhalt["version"] = 2\n', ""),
+    ("alle vier statt nur der neueste", E, '        case 1: Kaputtes.mache("protokoll", in: platte)\n', '        case 1: ["protokoll", "protokoll-1", "protokoll-2", "protokoll-3"].forEach { Kaputtes.mache($0, in: platte) }\n'),
     ("altes Foto bleibt liegen", A, "            fotos.loesche(kennung)\n", "            _ = kennung\n"),
     ("Wunsch ueberholt die Antwort", P, "let faellig = max(wartende.last?.faellig ?? jetzt, jetzt + (istAntwort ? verzoegerung : 0))\n        guard faellig > jetzt || !wartende.isEmpty else", "let faellig = jetzt + (istAntwort ? verzoegerung : 0)\n        guard faellig > jetzt else"),
     ("auch die Eingabe laesst sich nicht sichern", P, "        guard name == Self.entwurf else {\n            try platte.schreibe(inhalt, in: name)\n            return\n        }\n", ""),
-    ("Tage beim Start wirken immer wieder", E, "        zettel.setze(0, tageBeimStart)\n", ""),
+    ("Wahl beim Start wirkt immer wieder", E, "            zettel.setze(0, name)\n            return zahl", "            return zahl"),
 ]
 
 
 def main():
+    if "--stellen" in sys.argv:
+        for name, datei, alt, _ in FEHLER:
+            mal = (HIER / "Mitlauf/Test" / datei).read_text(encoding="utf-8").count(alt)
+            if mal != 1:
+                print(f"{mal}-mal in {datei}: {name}")
+        print(f"{len(FEHLER)} Fehler nachgesehen")
+        return
     nur = next((a for a in sys.argv[1:] if not a.startswith("--")), "")
     teil, von = map(int, next((a[7:] for a in sys.argv[1:] if a.startswith("--teil=")), "1/1").split("/"))
     liste = [f for i, f in enumerate(FEHLER) if nur.lower() in f[0].lower() and i % von == teil - 1]

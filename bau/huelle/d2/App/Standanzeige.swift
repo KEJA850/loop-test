@@ -63,6 +63,7 @@ final class Standanzeige {
             "zustand": "\(lauf.zustand)", "seiten": lauf.messung.gebauteSeiten, "drehbuch": drehbuch.stand,
             "verstoesse": aufbau.aufpasser.verstoesse + aufbau.loop.vorDerDosis.count, "rechnungen": aufbau.loop.rechnungen,
             "stand_byte": lauf.messung.groessterStand, "bis_laden": lauf.messung.bisLaden ?? -1,
+            "darueber": ansicht?.presentedViewController.map { "\(type(of: $0))" } ?? "",
             "bis_bild": lauf.messung.bisBild ?? -1, "laengstes_bild": lauf.messung.laengstesBild,
         ]
         if case .bereit(let protokoll) = aufbau.huelle.kern.zustand {

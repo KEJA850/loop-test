@@ -1,5 +1,9 @@
 // Dieselben Fälle wie Lauf D2 am Mac, hier mit Chrome statt WebKit: node d2.mjs [Fall]
-import { gruppe, warte } from './huelle.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gruppe, hier, warte } from './huelle.mjs';
 
 const neue = (a, davor) => a.protokoll().eintraege.length - davor;
 /** Drückt „Ja“, falls die Frage noch dasteht. So wie sie es täte. */
@@ -237,6 +241,99 @@ await gruppe('Hülle mit echter Seite', {
     await a.bis('Teilen-Menü', () => a.ereignisse.some(e => e.teilen));
     await a.sage('geteilt', { ziel: 'com.apple.UIKit.activity.Message' });
     await a.sieht('An Nachrichten übergeben.');
+  },
+  'Datendatei liest das PC-Programm': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    await a.dosis();
+    await a.k('fragen');
+    await a.k('ja');
+    await a.bis('Loops Zahl', () => a.protokoll().eintraege.at(-1).vergleich === 'da');
+    await a.sage('tief');
+    await a.k('fertig');
+    await a.k('tab', 'daten');
+    await a.k('vorbereiten');
+    await a.bis('Teilen-Menü', () => a.ereignisse.some(e => e.teilen));
+    const [daten, notizen] = a.ereignisse.find(e => e.teilen).teilen;
+    p('Namen', /^loop-test-\d{4}-\d\d-\d\d\.json$/.test(daten) && /^notizen-\d{4}-\d\d-\d\d\.txt$/.test(notizen), [daten, notizen]);
+    const ordner = mkdtempSync(join(tmpdir(), 'datei-'));
+    try {
+      writeFileSync(join(ordner, daten), a.lies('teilen/' + daten));
+      // Dieselbe Prüfung wie T6a Nr. 4: Jeder Hinweis ist rot
+      const sagt = execFileSync('python', ['-B', '-X', 'utf8', '-c', 'import sys; sys.path.insert(0, sys.argv[1]); import app_daten; d = app_daten.lies(open(sys.argv[2], encoding="utf-8").read()); print("|".join(d.hinweise))', join(hier, '../../../loop-auswertung'), join(ordner, daten)], { encoding: 'utf8' }).trim();
+      p('kein Hinweis außer „Prüfbau“', sagt.split('|').every(h => !h || /Prüfbau/.test(h)), sagt);
+    } finally { rmSync(ordner, { recursive: true, force: true }); }
+    const text = a.lies('teilen/' + notizen);
+    p('Notizen mit Startprotokoll', /^Erstellt: /m.test(text) && /Loop bekommt 7 Werte/.test(text), text.slice(0, 300));
+    p('die eigene Dosis ist drin', JSON.parse(a.lies('teilen/' + daten)).eintraege.at(-1).dosis === 4);
+  },
+  'Datei lässt sich nicht erstellen': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    await a.sage('dateiScheitert', { zahl: 1 });
+    await a.k('tab', 'daten');
+    await a.k('vorbereiten');
+    await a.sieht('Hat nicht geklappt');
+    p('kein Menü', !a.ereignisse.some(e => e.teilen));
+    await a.k('vorbereiten');
+    await a.bis('beim zweiten Mal geht es', () => a.ereignisse.some(e => e.teilen));
+  },
+  'Wächter greift': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    const davor = a.protokoll().eintraege.length;
+    await a.dosis();
+    await a.k('fragen');
+    await a.sage('waechter', { zahl: 1 });
+    await a.k('ja');
+    await a.sieht('Geh zurück und prüf deine Angaben');
+    const z = await a.zeige();
+    p('S4 mit dem Satz zum Insulin, nie „Nochmal speichern“', /Nicht nochmal Insulin abgeben/.test(z.text) && !/Nochmal speichern/.test(z.text), z);
+    p('nichts gebucht', neue(a, davor) === 0);
+  },
+  'Suche endet im Hintergrund': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    await a.sage('altere', { zahl: 3 * 3600 });      // der Sensor schweigt seit drei Stunden
+    await a.k('tab', 'einstellungen');
+    await a.k('verbinden');
+    await a.k('suchen');
+    await a.sieht('Wird gesucht');
+    await a.sage('sucheEndetHinten');
+    await a.sage('hinten');
+    await warte(300);
+    await a.sage('vorne');
+    await a.sieht('Kein Sensor gefunden');
+    p('nicht mehr „Wird gesucht“', !/Wird gesucht/.test(await a.text()), await a.text());
+  },
+  ...Object.fromEntries([['unlesbar', 1], ['aus einer anderen Version', 2]].map(([wort, zahl]) => [`Angefangene Eingabe ${wort}`, async ({ p, oeffne }) => {
+    const a = await oeffne();
+    await a.dosis();
+    await a.bis('gesichert', () => a.sicherung()?.felder?.dosis === '4');
+    await a.sage('beimStart', { was: 'eingabe_beim_start', zahl });
+    await a.neustart();
+    await a.steht(20);
+    const z = await a.zeige();
+    p('„Heute“ mit dem Satz', !z.blatt && /Deine letzte Änderung fehlt vielleicht/.test(z.text), z);
+  }])),
+  'Protokoll unlesbar, nur der neueste Stand': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    const davor = a.protokoll().eintraege.length;
+    for (const kh of ['20', '30']) { await a.k('eintragen'); await a.k('art', 'Nur Essen'); await a.tipp(kh); await a.k('hypo'); await a.k('fragen'); await a.sieht('Gespeichert'); await warte(500); }
+    p('zwei gebucht', neue(a, davor) === 2);
+    await a.sage('beimStart', { was: 'protokoll_beim_start', zahl: 1 });
+    await a.neustart();
+    await a.steht(20);
+    p('mit dem Satz', /Deine letzte Änderung fehlt vielleicht/.test(await a.text()), await a.text());
+    p('höchstens die letzte fehlt', neue(a, davor) === 1, neue(a, davor));
+  },
+  'Protokoll ganz unlesbar': async ({ p, oeffne }) => {
+    const a = await oeffne();
+    await a.sage('beimStart', { was: 'protokoll_beim_start', zahl: 2 });
+    await a.neustart();
+    await a.steht(20);
+    await a.sieht('Deine Einträge lassen sich gerade nicht lesen');
+    const kaputt = a.lies('protokoll.json').slice(0, 100);
+    p('nichts verändert', kaputt === 'x'.repeat(100), kaputt);
+    await a.k('vorbereiten');
+    await a.bis('Teilen-Menü', () => a.ereignisse.some(e => e.teilen));
+    p('die Dateien, wie sie sind', a.ereignisse.find(e => e.teilen).teilen.includes('protokoll.json'), a.ereignisse);
   },
   'Neunzig Tage': async ({ p, oeffne }) => {
     const a = await oeffne({ inhalt: '90' });

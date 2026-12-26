@@ -18,8 +18,15 @@ extension Protokoll {
 
     /// Wann sie wirklich zu Ende war oder sein wird. `nil`: Sie ist offen, also eine Pause ohne Ende.
     func ende(von umstellung: Pumpenaenderung) -> Zeitpunkt? {
-        let juengere = umstellungen.prefix { $0.id != umstellung.id }.last
-        return Zeitpunkt.fruehester(umstellung.ende, juengere?.beginn)
+        abgeloest(umstellung)?.beginn ?? umstellung.ende
+    }
+
+    /// Welche neuere sie vor ihrem eigenen Ende abgeloest hat. Geloeschte loesen nichts ab und werden nicht abgeloest.
+    func abgeloest(_ umstellung: Pumpenaenderung) -> Pumpenaenderung? {
+        guard umstellung.geloescht == nil, let neue = umstellungen.prefix(while: { $0.id != umstellung.id }).last else {
+            return nil
+        }
+        return umstellung.ende.map { neue.beginn.istVor($0) } ?? true ? neue : nil
     }
 
     /// Welche zu dieser Zeit galt. Mit Sekunden gerechnet (bruecke.md 2.1).
@@ -41,15 +48,5 @@ extension Protokoll {
     /// Geht sie ueber diesen Zeitpunkt hinaus?
     func laeuft(_ umstellung: Pumpenaenderung, nach zeit: Zeitpunkt) -> Bool {
         ende(von: umstellung)?.istNach(zeit) ?? true
-    }
-}
-
-extension Zeitpunkt {
-    /// Die fruehere von beiden. Fehlt eine, die andere.
-    static func fruehester(_ links: Zeitpunkt?, _ rechts: Zeitpunkt?) -> Zeitpunkt? {
-        guard let links, let rechts else {
-            return links ?? rechts
-        }
-        return rechts.istVor(links) ? rechts : links
     }
 }

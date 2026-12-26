@@ -36,7 +36,7 @@ final class Fotoablage: @unchecked Sendable {
         }
     }
 
-    private static var schreibart: Data.WritingOptions {
+    static var schreibart: Data.WritingOptions {
         #if os(iOS)
         return [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
         #else
