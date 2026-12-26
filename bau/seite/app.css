@@ -1,0 +1,3 @@
+/* Nur in der App: Das Telefon ist der ganze Bildschirm, die Ränder kommen vom iPhone. Die Webansicht rollt nie, gerollt wird nur im Blatt (Vertrag 7.1) */
+html, body.app { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; }
+.app .telefon { position:fixed; inset:0; --oben:max(20px, env(safe-area-inset-top)); --unten:env(safe-area-inset-bottom); }

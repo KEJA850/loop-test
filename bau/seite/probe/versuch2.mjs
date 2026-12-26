@@ -1,0 +1,13 @@
+import { oeffneApp } from './app.mjs';
+const a = await oeffneApp({});
+const z = async () => { const s = await a.S(); return { beginn: await a.js('uhr(JETZT-S.vor)'), ende: s.notizende == null ? null : await a.js('uhr(S.notizende)'), knopf: await a.da('notizok'), fest: await a.js('stehtFest(S)') }; };
+const weg = async (name, f) => { await a.js('S=start();zeichne()'); await a.k('notiz'); await f(); console.log(name, JSON.stringify(await z())); };
+const ende = async (...v) => { await a.k('zeit', 'notizende'); for (const x of v) await a.k('vor', x); await a.k('zeitok'); };
+const beginn = async (...v) => { await a.k('zeit', 'eintrag'); console.log('   wahl:', await a.js('[...T.querySelectorAll(".blatt [data-tu=vor]")].map(b=>b.dataset.w+(b.disabled?"(zu)":"")).join(" ")'), 'vmin', await a.js('S.vmin')); for (const x of v) await a.k('vor', x).catch(e => console.log('   ', x, e.message.slice(0, 40))); await a.k('zeitok'); };
+await weg('sport, Beginn -60, Ende -5, Beginn auf Jetzt', async () => { await a.k('notizart', 'sport'); await beginn('+60'); await ende('+5'); await beginn('0'); });
+await weg('sport, Beginn -60, Ende -35, Beginn vor 30', async () => { await a.k('notizart', 'sport'); await beginn('+60'); await ende('+5', '+5', '+5', '+5', '+5', '+5', '+5'); await beginn('30'); });
+await weg('Beginn läuft: sport, 20 Minuten vergehen, Ende', async () => { await a.k('notizart', 'sport'); await a.minuten(20); await ende(); });
+await weg('sport, 20 Min, Ende, sport ab, 5 Min, krank', async () => { await a.k('notizart', 'sport'); await a.minuten(20); await ende(); await a.k('notizart', 'sport'); await a.minuten(5); await a.k('notizart', 'krank'); });
+await weg('Uhrzeitwahl Ende offen, 10 Min vergehen', async () => { await a.k('notizart', 'sport'); await beginn('+60'); await a.k('zeit', 'notizende'); await a.minuten(10); await a.k('zeitok'); });
+await weg('Uhrzeitwahl Beginn offen, Zeit vergeht', async () => { await a.k('notizart', 'sport'); await beginn('+60'); await ende('+5', '+5'); await a.k('zeit', 'eintrag'); await a.minuten(30); for (let i = 0; i < 20; i++) await a.k('vor', '-5').catch(() => {}); await a.k('zeitok'); });
+await a.zu();

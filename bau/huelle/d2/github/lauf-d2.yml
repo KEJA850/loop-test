@@ -1,0 +1,70 @@
+# Lauf D2: die kleine App aus Huelle, Kern und Seite im Simulator, ohne Loop.
+# Gehoert nach .github/workflows/ im oeffentlichen Projekt. Startet nur von Hand, braucht keine Zugangsdaten und laedt nichts hoch,
+# ausser den Bildern und dem Protokoll als Artefakt dieses Laufs.
+name: Lauf D2 (ohne Loop)
+run-name: Lauf D2 (${{ github.ref_name }})
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  D2: Mitlauf/bau/huelle/d2
+
+jobs:
+  d2:
+    name: Kleine App im Simulator
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Select Xcode version
+        run: "sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer"
+      - name: Checkout Repo
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Projektdatei passt zu den Dateien
+        run: python3 "$D2/projekt_machen.py" --nur-sehen
+      - name: Entscheidungen der Hülle, ohne Simulator
+        run: PRUEFBAU=1 swift test --package-path "$D2/.."
+      - name: Simulator suchen
+        run: |
+          xcrun simctl list runtimes
+          geraet=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          alle = [(tuple(map(int, re.findall(r"\d+", r.split("iOS-")[1]))), g["name"], g["udid"])
+                  for r, l in json.load(sys.stdin)["devices"].items() if "iOS-" in r for g in l if g["name"].startswith("iPhone")]
+          neueste = max(a[0] for a in alle)
+          wahl = sorted(a for a in alle if a[0] == neueste)
+          print(next((a for a in wahl if a[1] == "iPhone 17"), wahl[0])[2])')
+          echo "GERAET=$geraet" >> "$GITHUB_ENV"
+          xcrun simctl boot "$geraet" || true
+          xcrun simctl bootstatus "$geraet"
+      - name: Übersetzen
+        run: |
+          set -o pipefail
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner build-for-testing 2>&1 | tee bau.log | grep -E "error:|warning:|BUILD|TEST BUILD" || { tail -80 bau.log; exit 1; }
+      - name: Tests im Simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project "$D2/LoopTestKlein.xcodeproj" -scheme LoopTestKlein -destination "id=$GERAET" -derivedDataPath bauordner -resultBundlePath ergebnis.xcresult test-without-building 2>&1 | tee test.log | grep -E "error:|Test Case|D2-MESSUNG|TEST|Executed"
+      - name: Bilder und Zahlen herausholen
+        if: always()
+        run: |
+          mkdir -p bilder
+          xcrun xcresulttool export attachments --path ergebnis.xcresult --output-path bilder || echo "Bilder stecken noch in ergebnis.xcresult"
+          grep -h "D2-MESSUNG" test.log | sort -u >> "$GITHUB_STEP_SUMMARY" || true
+          grep -hE "Test Case.*(passed|failed)" test.log >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Bilder und Protokoll aufheben
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lauf-d2
+          retention-days: 7
+          path: |
+            bilder
+            bau.log
+            test.log
+            ergebnis.xcresult

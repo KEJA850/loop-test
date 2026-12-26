@@ -1,0 +1,47 @@
+# Die Hülle
+
+Der Swift-Teil von „Loop Test“ zwischen Seite, Kern und iOS. Vertrag: `bau/bruecke.md`, vor allem 3.5, 4.2, 7 und 7.1. Wie weit alles ist, steht in `STAND.md`.
+
+## Was wo steht
+
+| Ordner | Inhalt |
+|---|---|
+| `Mitlauf/Test/` | die Dateien, wie sie später im Projekt heißen |
+| `Tests/` | Tests für alles, was mit `Foundation` auskommt |
+| `attrappen/` | nachgebaute Köpfe von UIKit, WebKit, PhotosUI und XCTest. `pruefen.sh` übersetzt damit am PC auch den Rest |
+| `probe/` | die echte Seite in Chrome, dahinter die echte Hülle mit dem echten Kern |
+| `d2/` | das kleine Mac-Projekt ohne Loop (Lauf D2), mit Simulator-Tests und dem Ablauf für GitHub |
+| `absichtlich.py` | baut absichtliche Fehler ein, jeder muss auffallen |
+
+## Welche Datei was tut
+
+| Datei | Aufgabe | Braucht |
+|---|---|---|
+| `Seitenlauf` | **alle Entscheidungen über die Seite:** wann neu bauen, wann aufgeben, was in welcher Reihenfolge | Foundation |
+| `Huellenuhr`, `Echtuhr` | Uhr, Wartezeiten nur im Vordergrund, jede volle Minute | Foundation |
+| `Nachrichtenkopf` | die wenigen Felder, die die Hülle aus einer Nachricht selbst liest | Foundation |
+| `Hintergrundzeit` | Zeit im Hintergrund holen und immer beenden | Foundation |
+| `Teilablauf` | Dateien bauen, Menü, was als gesendet zählt | Foundation |
+| `Fotoablage`, `Seitenquelle` | Foto unter neuer Kennung ablegen; was es unter `seite://app/` gibt; Höhe unter der Tastatur | Foundation |
+| `Notseitenlauf` | was auf der Notseite steht und was ihre Knöpfe tun | Foundation |
+| `Apphuelle` | verbindet alles mit dem Kern. Hier stehen auch die Protokolle für die anderen Teile | Foundation |
+| `Webansicht`, `Notseite`, `Geraet`, `Bildrechner` | dünne Schicht: WebKit, UIKit, Fotos | iOS |
+| `Pruefschalter`, `Pruefseite`, `Erfundenes`, `Pruefbau` | nur im Prüfbau: absichtliche Fehler, die Seite „Prüfbau“, erfundene Einträge | nur `Pruefbau` iOS |
+
+## Prüfen am PC (Git Bash, Swift läuft in Ubuntu)
+
+`<bau>` ist der Ordner `bau` in der Schreibweise `/mnt/c/…`.
+
+| Aufruf | Prüft |
+|---|---|
+| `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -- bash "<bau>/huelle/werkzeug/ubuntu.sh" test` | die Entscheidungen, mit gespielter Uhr und Seite, dazu mit dem echten Kern. `env PRUEFBAU=0` davor prüft die Fassung ohne Prüfbau, `LAEUFE=…` macht den Zufallstest länger |
+| `… bash "<bau>/huelle/attrappen/pruefen.sh"` | übersetzt die dünne Schicht, das Mac-Projekt und die Simulator-Tests gegen Attrappen |
+| `… bash "<bau>/huelle/werkzeug/ubuntu.sh" bauen`, dann `node probe/d2.mjs [Fall]` | dieselben Fälle wie Lauf D2, mit der echten Seite in Chrome |
+| `node probe/drehbuch.mjs` | jedes Drehbuch aus den Simulator-Tests |
+| `… python3 "<bau>/huelle/absichtlich.py" [--teil=1/3]` | absichtliche Fehler |
+| `python d2/projekt_machen.py --nur-sehen` | passt die Projektdatei noch zu den Dateien? |
+
+## Lauf D2 am Mac
+`xcodebuild -project d2/LoopTestKlein.xcodeproj -scheme LoopTestKlein -destination 'platform=iOS Simulator,name=iPhone 17' test`. Es braucht kein weiteres Programm. Kommt eine Swift-Datei dazu, zuerst `python3 d2/projekt_machen.py`. `d2/github/lauf-d2.yml` gehört im öffentlichen Projekt nach `.github/workflows/`. Er startet nur von Hand und ist noch nie gelaufen.
+
+Dort liegt die Hülle dann zweimal: `Mitlauf/Test/` für Loop und `Mitlauf/bau/huelle/` für D2. Wer das nicht will, ruft `projekt_machen.py --huelle=../../../Test` auf, dann nimmt das kleine Projekt die Dateien von dort. `TestTexte.swift` muss dabei nur einmal vorkommen, darauf achtet das Skript.
