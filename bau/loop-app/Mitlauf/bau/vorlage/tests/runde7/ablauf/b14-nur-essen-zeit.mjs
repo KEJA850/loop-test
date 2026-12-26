@@ -1,0 +1,5 @@
+import { beweis } from './lauf.mjs';
+await beweis('Aus einer Mahlzeit wird „Nur Essen“: Die Zeit des Essens bleibt und steht auch da', `
+const f=()=>datenDatei().eintraege.find(x=>x.id==="1"), macheEssen=(vor)=>{lage("normal");Object.assign(eintrag(1),{essvor:vor});zeichne();const alt=f().essen_zeit;k("oeffne",1);k("aendern");k("art","Nur Essen");const da=blattText();k("fragen");const frage=T.querySelector(".frage")?.innerText||"";k("ja");return [alt,f(),da,frage]};
+for(const vor of [20,0,-15]){const [alt,e,da,frage]=macheEssen(vor);pruefe("Gegessen "+vor+" Minuten nach der Dosis","Essen weiter "+alt.slice(11,16)+", dieselbe Zeit im Formular, Eintrag und Essen gleich",e.essen_zeit.slice(11,16)+", Eintrag "+e.zeit.slice(11,16)+", Dosis "+e.dosis+" | "+da.match(/Gegessen [^E]*/)?.[0],e.art==="nur_essen"&&e.essen_zeit===alt&&e.zeit===alt&&da.includes(alt.slice(11,16))&&e.dosis===null&&e.frueher.length===1)}
+lage("normal");Object.assign(eintrag(1),{essvor:20});zeichne();k("oeffne",1);k("aendern");k("art","Nur Essen");k("art","Mahlzeit");pruefe("Hin und zurück geschaltet","alles wie vorher",[S.vor,S.essvor].join(),S.essvor===20&&eingaben(S)===S.stand);`);

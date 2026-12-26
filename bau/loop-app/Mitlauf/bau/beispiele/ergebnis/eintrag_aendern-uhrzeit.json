@@ -1,0 +1,76 @@
+{
+ "eintraege": [
+  {
+   "id": "00000100-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "mahlzeit",
+   "zeit": "2027-02-03T10:35:00.000+01:00",
+   "eingabe": "2027-02-03T10:42:19.250+01:00",
+   "gramm": 45,
+   "essen_zeit": "2027-02-03T10:55:00.000+01:00",
+   "tempo": "normal",
+   "gegen_unterzucker": false,
+   "dosis": 4,
+   "womit": "pumpe",
+   "verzoegert": null,
+   "vergleich": "da",
+   "loop": {
+    "ie": 3.4,
+    "ie_genau": 3.4137,
+    "begrenzt": false,
+    "null_grund": null,
+    "berechnet": "2027-02-03T10:42:19.250+01:00",
+    "zucker": 142,
+    "zucker_zeit": "2027-02-03T10:40:39.250+01:00",
+    "insulin_aktiv": 0.8,
+    "essen_aktiv": 0,
+    "fingertest": null,
+    "fingertest_id": null
+   },
+   "ohne_vergleich": null,
+   "loop_fehler": null,
+   "bewertungen": [],
+   "geloescht": null,
+   "frueher": [
+    {
+     "bis": "2027-02-03T12:41:33.412+01:00",
+     "stand": {
+      "id": "00000100-7A52-4C0B-9A57-0D1E5B7C2A11",
+      "art": "mahlzeit",
+      "zeit": "2027-02-03T10:42:19.250+01:00",
+      "eingabe": "2027-02-03T10:42:19.250+01:00",
+      "gramm": 45,
+      "essen_zeit": "2027-02-03T11:02:19.250+01:00",
+      "tempo": "normal",
+      "gegen_unterzucker": false,
+      "dosis": 4,
+      "womit": "pumpe",
+      "verzoegert": null,
+      "vergleich": "da",
+      "loop": {
+       "ie": 3.4,
+       "ie_genau": 3.4137,
+       "begrenzt": false,
+       "null_grund": null,
+       "berechnet": "2027-02-03T10:42:19.250+01:00",
+       "zucker": 142,
+       "zucker_zeit": "2027-02-03T10:40:39.250+01:00",
+       "insulin_aktiv": 0.8,
+       "essen_aktiv": 0,
+       "fingertest": null,
+       "fingertest_id": null
+      },
+      "ohne_vergleich": null,
+      "loop_fehler": null,
+      "bewertungen": [],
+      "geloescht": null
+     }
+    }
+   ]
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

@@ -1,0 +1,6 @@
+import { beweis } from './starter.mjs'; import { png } from '../../beweise-aussehen/lib.mjs';
+await beweis('Mit Foto sieht der zweite Knopf im Hinweis nicht mehr wie ein Knopf aus', async c => { const o = [];
+  for (const [l, tu, t] of [['sommer', 'pumpenuhr', 'Noch nicht'], ['vergessen', 'hinweisweg', 'Nein']]) for (const m of ['hell', 'dunkel']) { const e = {};
+    for (const [n, b] of [['ohne Foto', 'null'], ['mit Foto Berge', 'BEISPIELE[0]']]) { const r = await c.js(`(()=>{kleid('kontrast','${m}',${b});nu('${l}');const k=[...T.querySelectorAll('.wichtig button')].at(-1).getBoundingClientRect();return{x:k.left,y:k.top,w:k.width,h:k.height}})()`); await c.w(150); const p = png(await c.bild({ x: 0, y: 0, width: 393, height: 852 })), y = Math.round(r.y + r.h / 2); let max = 0; const innen = p.px(Math.round(r.x + 8), y); for (let x = Math.round(r.x) - 5; x <= Math.round(r.x) + 5; x++) max = Math.max(max, ...p.px(x, y).map((v, i) => Math.abs(v - innen[i]))); e[n] = max; }
+    o.push({ was: `Design Kontrast ${m}, Hinweis mit „${t}“`, erwartet: 'Der Knopf hebt sich mit Fläche oder Rand vom Kasten ab (Farbabstand mindestens 12 von 255), auch mit Foto', geliefert: Object.entries(e).map(([k, v]) => `${k}: ${v}`).join(', '), gut: e['mit Foto Berge'] >= 12 }); }
+  return o; });

@@ -1,0 +1,14 @@
+# T7: was schon im unveränderten Loop scheitert (Auswahl original), kommt hier mit Grund hinein.
+# Aus jedem Testbündel eine Klasse, die es nur dort gibt. Die Zahlen sind im Quelltext gezählt, die richtigen kommen aus dem Lauf original.
+muss GeraeteTests 1
+muss BolusEntryViewModelTests 59
+muss InsulinMathTests 38
+muss InsulinDeliveryStoreTests 12
+muss UnfinalizedDoseTests 17
+muss G7GlucoseMessageTests 11
+muss BolusTests 21
+# Stufe 1 der Automatik (F10): die Prüfungen, die rechnen, wie viel abgegeben wird
+muss RecommendTempBasalTests 31
+muss RecommendBolusTests 26
+muss LoopDataManagerDosingTests 20
+# Fünf fehlen noch, ihr Quelltext liegt nicht hier. Nach dem Lauf original eintragen: CGMBLEKitTests, NightscoutServiceKitTests, MinimedKitTests, RileyLinkBLEKitTests, MedtrumKitTests

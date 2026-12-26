@@ -1,0 +1,7 @@
+import { beweis } from './lauf.mjs';
+await beweis('Pumpe statt Pen getippt oder Abbruch beim falschen Bolus eingetragen: lässt sich nicht berichtigen, und die Löschfrage rät davon ab', `
+lage("normal");k("eintragen");k("art","Korrektur");tipp("2");k("fragen");k("ja");k("fertig");let id=W.eintraege[0].id;k("oeffne",id);k("aendern");const a=blattText();k("abbrechen");if(S.blatt!=="eintrag")k("oeffne",id);k("loeschen");const l=glatt(S.frage.text);k("nein");
+const weg=/nicht stimmt|neu einträgst|neu ein|vertippt/i.test(l);
+pruefe("Korrektur mit dem Pen, aber „Ja, mit der Pumpe“ getippt. „Eintrag ändern“ zeigt: "+a.slice(60,230),"Pen lässt sich dort wählen, oder die Löschfrage erlaubt Löschen und neu Eintragen",l,/Pen/.test(a)||weg);
+lage("normal");k("eintragen");k("art","Korrektur");tipp("4");k("verz");tipp("2");k("feld","std");tipp("4");vor(30);k("fragen");k("ja");k("fertig");id=W.eintraege[0].id;k("oeffne",id);k("abbruch");tipp("3");k("abbruchok");k("oeffne",id);const e=blattText();k("abbruch");const s=blattText();tipp("4");k("abbruchok");const v=E(id).verzoegert;k("oeffne",id);k("loeschen");const m=glatt(S.frage.text);
+pruefe("Abbruch beim falschen Bolus eingetragen, er läuft in Wahrheit noch bis 16:11. „Abbruch berichtigen“ auf die ganze Menge ergibt in der Datei: Ende "+v.abgebrochen?.slice(11,16),"Der Abbruch lässt sich zurücknehmen, oder die Löschfrage erlaubt Löschen und neu Eintragen",m,v.abgebrochen===null||/nicht abgebrochen|zurücknehmen/i.test(e+s)||/nicht stimmt|neu einträgst|neu ein|vertippt/i.test(m));`);

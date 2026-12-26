@@ -1,0 +1,2400 @@
+[
+ {
+  "datei": "gut/eintrag_anlegen-mahlzeit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Normalfall. Danach steht `rechnet` auf der Platte, noch keine Zahl"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-korrektur-pen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/eintrag_anlegen-verzoegert.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Ohne Vergleich, Grund `verz`"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-nachgetragen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Mehr als 15 Minuten her, Grund `nachtrag`. Gewählte Uhrzeit, darum volle Minute"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-nur-essen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/eintrag_anlegen-erster-tag.json",
+  "art": "auftrag",
+  "lage": "erster_tag",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "In den ersten 24 Stunden kein Vergleich, Grund `lernt`"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-nach-zeitumstellung.json",
+  "art": "auftrag",
+  "lage": "sommerzeit",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der alte Abstand bleibt, überall steht 22:30"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-zweites-mal.json",
+  "art": "auftrag",
+  "lage": "schon_gebucht",
+  "erwartet": {
+   "ok": true,
+   "schon_gebucht": true
+  },
+  "warum": "Dieselbe Nummer mit demselben Inhalt: ok, geschrieben wird nichts. Die alte Standnummer stört nicht"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-nummer-vergeben.json",
+  "art": "auftrag",
+  "lage": "schon_gebucht",
+  "erwartet": {
+   "ok": false,
+   "grund": "nummer_vergeben",
+   "was": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11"
+  },
+  "warum": "4 IE sind gespeichert, jetzt kommen unter derselben Nummer 5 IE. Nie still ok"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-gibt-es-schon.json",
+  "art": "auftrag",
+  "lage": "schon_gebucht",
+  "erwartet": {
+   "ok": false,
+   "grund": "gibt_es_schon",
+   "was": "id"
+  },
+  "warum": "Neue Nummer, aber die Kennung des Eintrags steht schon da"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-dosis-krumm.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "inhalt.dosis"
+  },
+  "warum": "Nur 0,05er-Schritte"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-zu-viele-gramm.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "inhalt.gramm"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-zeit-ohne-abstand.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.zeit"
+  },
+  "warum": "Weltzeit mit Z gibt es nicht"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-zeit-in-minuten.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.zeit"
+  },
+  "warum": "Minuten seit heute 0 Uhr gehen nie hinüber"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-zukunft.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "zukunft",
+   "was": "zeit"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-zu-alt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "zu_alt",
+   "was": "zeit"
+  },
+  "warum": "Mehr als 36 Stunden her, so weit reicht der Abgleich nicht"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-falscher-abstand.json",
+  "art": "auftrag",
+  "lage": "sommerzeit",
+  "erwartet": {
+   "ok": false,
+   "grund": "veraltet",
+   "was": "zeitzone"
+  },
+  "warum": "Zu dieser Zeit galt noch +01:00"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-mit-loops-zahl.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "nur_kern",
+   "was": "loop"
+  },
+  "warum": "Loops Zahl kommt nie von der Seite"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-mit-eingabezeit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "nur_kern",
+   "was": "eingabe"
+  },
+  "warum": "Wann sie es eingetragen hat, weiß der Kern selbst"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-verzoegert-vom-pen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "womit"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-veralteter-stand.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "veraltet",
+   "was": "stand"
+  },
+  "warum": "Antwort mit dem ganzen neuen Stand, die Seite rechnet die Rückfrage neu"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-tag-gewechselt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "veraltet",
+   "was": "tag"
+  },
+  "warum": "Die Seite lebt noch im gestrigen Tag"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-uhr-steht.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "veraltet",
+   "was": "uhr"
+  },
+  "warum": "Mehr als 3 Minuten hinter der Uhr des Kerns"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-zeitzone-gewechselt.json",
+  "art": "auftrag",
+  "lage": "sommerzeit",
+  "erwartet": {
+   "ok": false,
+   "grund": "veraltet",
+   "was": "zeitzone"
+  },
+  "warum": "Derselbe Moment, aber die Seite rechnet noch mit dem alten Abstand"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-vor-der-reise-getippt.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Um 12:21 stand das iPhone noch auf Zürich, gespeichert wird in New York. Uhrzeit und Abstand bleiben, wie sie sie gesehen hat"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-nach-der-reise-gewaehlt.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Derselbe Moment, nach der Landung gewählt"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-abstand-von-nirgends.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": false,
+   "grund": "veraltet",
+   "was": "zeitzone"
+  },
+  "warum": "Weder die Zone von jetzt noch die von damals"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-zwei-reisen.json",
+  "art": "auftrag",
+  "lage": "zwei_reisen",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "In London gewählt, für eine Zeit vor dem ersten Öffnen dort. Gespeichert wird in New York. Der Abstand gehört zu einer Zone aus `zeitzonen`, also nimmt der Kern ihn an"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-gewaehlt-in-dieser-minute.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Es ist 12:41:33. Eine gewählte volle Minute bleibt eine volle Minute, an „jetzt“ gleicht der Kern nicht an"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-erste-suche.json",
+  "art": "auftrag",
+  "lage": "erste_suche",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Es war noch nie ein Sensor da, auch wenn gerade gesucht wird: Grund `keinsensor`"
+ },
+ {
+  "datei": "gut/eintrag_anlegen-neu-suchen.json",
+  "art": "auftrag",
+  "lage": "neu_suchen",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Es war schon einmal ein Sensor da: Grund `alt`"
+ },
+ {
+  "datei": "schlecht/eintrag_anlegen-in-der-einrichtung.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": false,
+   "grund": "falsche_phase",
+   "was": "einrichtung"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/ohne-nummer.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "nummer"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/ohne-danach.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "danach"
+  },
+  "warum": "Was danach offen bleibt, gehört in denselben Schreibvorgang"
+ },
+ {
+  "datei": "schlecht/unbekannter-auftrag.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "unbekannt",
+   "was": "auftrag"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/andere-bruecke.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "unbekannt",
+   "was": "bruecke"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/zahl_eintragen-von-der-seite.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "nur_kern",
+   "was": "auftrag"
+  },
+  "warum": "Loops Zahl trägt nur die Rechnung in der App ein"
+ },
+ {
+  "datei": "gut/eintrag_aendern-dosis.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Nur die Dosis: Vergleich und Uhrzeit bleiben auf die Tausendstel stehen"
+ },
+ {
+  "datei": "gut/eintrag_aendern-gramm.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Vergleich und Bewertung entfallen, `note: null` kommt dazu, die Zahl steht nur noch im alten Stand"
+ },
+ {
+  "datei": "gut/eintrag_aendern-nur-essen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Das Insulin kam nie an. Die Essenszeit bleibt"
+ },
+ {
+  "datei": "gut/eintrag_aendern-uhrzeit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "7 Minuten verschoben, das Essen wandert mit, der Vergleich bleibt"
+ },
+ {
+  "datei": "gut/eintrag_aendern-dosis-auf-reisen.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Nur die Dosis: Keine andere Zeit bekommt den Abstand von New York"
+ },
+ {
+  "datei": "gut/eintrag_aendern-uhrzeit-auf-reisen.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Eine Zeit, die schon dasteht, bleibt beim Verstellen in ihrer Zeitzone. Auch das Essen"
+ },
+ {
+  "datei": "gut/eintrag_aendern-nur-essen-auf-reisen.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Essenszeit geht als `zeit` hinüber, mit dem Abstand von damals"
+ },
+ {
+  "datei": "gut/eintrag_aendern-uhrzeit-nach-der-heimreise.json",
+  "art": "auftrag",
+  "lage": "heimreise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "In London eingetragen, daheim um 5 Minuten verstellt: Es bleibt +00:00, auf dem Bildschirm steht 11:10"
+ },
+ {
+  "datei": "gut/eintrag_aendern-nur-essen-abstand.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "`zeit` bleibt auf die Tausendstel stehen, `essen_zeit` wird neu gerechnet"
+ },
+ {
+  "datei": "gut/eintrag_aendern-gramm-nach-schreibfehler.json",
+  "art": "auftrag",
+  "lage": "zahl_nicht_gespeichert",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Auf der Platte steht noch `rechnet`, es rechnet aber niemand. Dann gilt der Eintrag überall wie `keiner`, auch bei `vergleich_weg` und im alten Stand. In dieser Lage scheitert das Schreiben beim App-Start (`umgebung.start_scheitert`)"
+ },
+ {
+  "datei": "gut/eintrag_aendern-sechs-stunden-davor.json",
+  "art": "auftrag",
+  "lage": "naechster_tag",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Eintrag ist von 07:20:31.900 und 33 Stunden alt. Auf dem Bildschirm sind es genau 6 Stunden davor, so weit geht die Wahl"
+ },
+ {
+  "datei": "schlecht/eintrag_aendern-sechs-stunden-und-eine-minute.json",
+  "art": "auftrag",
+  "lage": "naechster_tag",
+  "erwartet": {
+   "ok": false,
+   "grund": "zu_alt",
+   "was": "neu.zeit"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/eintrag_aendern-genau-15-minuten.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Von 10:42:19 auf 10:27 sind es auf dem Bildschirm genau 15 Minuten. Der Vergleich bleibt"
+ },
+ {
+  "datei": "gut/eintrag_aendern-acht-stunden-bis-abbruch.json",
+  "art": "auftrag",
+  "lage": "abbruch_mit_sekunden",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Abgebrochen um 10:40:33, Beginn 02:40: auf dem Bildschirm genau 8 Stunden"
+ },
+ {
+  "datei": "gut/eintrag_aendern-zwei-zonen-passen.json",
+  "art": "auftrag",
+  "lage": "zwei_zonen_passen",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Zu 01:30 +01:00 passen Tunis und Zürich. Es zählt die Reihenfolge von `uhr.zonen`, also Tunis: Gegessen 02:30 +01:00. Die Seite rechnet genauso"
+ },
+ {
+  "datei": "schlecht/eintrag_aendern-schon-geaendert.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "beim_oeffnen"
+  },
+  "warum": "Beim Öffnen gab es andere alte Stände"
+ },
+ {
+  "datei": "schlecht/eintrag_aendern-falsch-angekuendigt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "ankuendigung",
+   "was": "vergleich_weg"
+  },
+  "warum": "Die Rückfrage sagte nicht, dass der Vergleich wegfällt"
+ },
+ {
+  "datei": "schlecht/eintrag_aendern-womit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.neu.womit"
+  },
+  "warum": "Pumpe und Pen tauschen geht nur mit Löschen und neu Eintragen"
+ },
+ {
+  "datei": "schlecht/eintrag_aendern-korrektur-zu-essen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "neu.art"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/eintrag_aendern-nichts.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.neu"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/eintrag_abbrechen-neu.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Kern rechnet Rest und Dauer, `geplant` bleibt stehen"
+ },
+ {
+  "datei": "schlecht/eintrag_abbrechen-zu-viel.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "menge"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/eintrag_abbrechen-vor-beginn.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "reihenfolge",
+   "was": "abgebrochen"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/eintrag_abbrechen-ganze-menge-nach-dem-ende.json",
+  "art": "auftrag",
+  "lage": "abbruch_nach_dem_ende",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Doch alles abgegeben. 11:41 liegt hinter dem geplanten Ende um 11:00, also gilt 11:00"
+ },
+ {
+  "datei": "schlecht/eintrag_abbrechen-weniger-nach-dem-ende.json",
+  "art": "auftrag",
+  "lage": "abbruch_nach_dem_ende",
+  "erwartet": {
+   "ok": false,
+   "grund": "reihenfolge",
+   "was": "abgebrochen"
+  },
+  "warum": "Um 11:41 wäre alles abgegeben gewesen"
+ },
+ {
+  "datei": "gut/eintrag_abbrechen-ganze-menge-in-der-letzten-minute.json",
+  "art": "auftrag",
+  "lage": "nachmittag",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Beginn 12:01:44.600, geplantes Ende 14:01:44.600. Dieselbe Minute heißt dieselbe Zeit, also genau 2 Stunden"
+ },
+ {
+  "datei": "gut/eintrag_loeschen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Er bleibt mit `geloescht` auf der Platte"
+ },
+ {
+  "datei": "schlecht/eintrag_loeschen-unbekannt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "gibt_es_nicht",
+   "was": "id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/bewerten.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/bewerten-zurueck.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Liste wird länger, nie kürzer"
+ },
+ {
+  "datei": "schlecht/bewerten-ohne-vergleich.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "note"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/bewerten-anderes-wort.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.note"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/pumpe_anlegen-pause-mahlzeit-offen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "45 g und 4 IE bleiben offen und stehen im selben Schreibvorgang. Der Pumpen-Teil hat schon eine neue Kennung"
+ },
+ {
+  "datei": "gut/pumpe_anlegen-weniger.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/pumpe_anlegen-loest-pause-ab.json",
+  "art": "auftrag",
+  "lage": "pause",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Dass die Pause damit endet, steht nie auf der Platte, es wird jedes Mal ausgerechnet"
+ },
+ {
+  "datei": "schlecht/pumpe_anlegen-ueberschneidet.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "ueberschneidet",
+   "was": "00000201-7A52-4C0B-9A57-0D1E5B7C2A11"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/pumpe_anlegen-rate-und-prozent.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "rate"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/pumpe_anlegen-mehr-100.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "inhalt.prozent"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/pumpe_anlegen-gleiche-minute.json",
+  "art": "auftrag",
+  "lage": "pause_eben",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Pause begann um 12:06:33.400. Dieselbe Minute heißt dieselbe Zeit: Die neue löst die Pause sofort ab, an der Pause ändert sich nichts"
+ },
+ {
+  "datei": "gut/pumpe_anlegen-ueber-die-zeitumstellung.json",
+  "art": "auftrag",
+  "lage": "sommerzeit",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "8 Stunden ab 22:41 enden um 07:41, mit dem neuen Abstand"
+ },
+ {
+  "datei": "gut/pumpe_beenden-drei-minuten-gekuerzt.json",
+  "art": "auftrag",
+  "lage": "abgeloest",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die nächste Umstellung kürzt sie nur um 3 Minuten, das gilt als dasselbe Ende. „Vorzeitig beendet“ geht"
+ },
+ {
+  "datei": "schlecht/pumpe_beenden-abgeloest.json",
+  "art": "auftrag",
+  "lage": "abgeloest",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "id"
+  },
+  "warum": "Hier kürzt die nächste um 10 Minuten, also hat sie die alte abgelöst"
+ },
+ {
+  "datei": "gut/pumpe_beenden-vier-minuten-mit-sekunden.json",
+  "art": "auftrag",
+  "lage": "gekuerzt_mit_sekunden",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Geplantes Ende 11:00:50, die nächste ab 10:56:00. Auf dem Bildschirm sind es 4 Minuten, der Knopf ist da"
+ },
+ {
+  "datei": "schlecht/pumpe_beenden-fuenf-minuten-mit-sekunden.json",
+  "art": "auftrag",
+  "lage": "abgeloest_mit_sekunden",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "id"
+  },
+  "warum": "Geplantes Ende 11:00:10, die nächste ab 10:55:50. Genau sind es 4:20, auf dem Bildschirm aber 5 Minuten"
+ },
+ {
+  "datei": "gut/pumpe_beenden-laeuft-wieder.json",
+  "art": "auftrag",
+  "lage": "pause",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/pumpe_beenden-schon-vorbei.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "reihenfolge",
+   "was": "ende"
+  },
+  "warum": "Genau das geplante Ende ist kein vorzeitiges"
+ },
+ {
+  "datei": "schlecht/pumpe_beenden-vor-beginn.json",
+  "art": "auftrag",
+  "lage": "pause",
+  "erwartet": {
+   "ok": false,
+   "grund": "reihenfolge",
+   "was": "ende"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/pumpe_loeschen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/pumpe_loeschen-kleine-buchstaben.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": "Kennungen stehen immer in Großbuchstaben"
+ },
+ {
+  "datei": "gut/fingertest_anlegen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/fingertest_anlegen-zu-hoch.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "inhalt.wert"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/fingertest_loeschen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Vergleich, der darauf beruht, entfällt mit Grund `finger`"
+ },
+ {
+  "datei": "schlecht/fingertest_loeschen-nicht-gesagt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "ankuendigung",
+   "was": "vergleich_weg"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/wert_setzen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/wert_setzen-spaeter-berichtigt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Derselbe Wert mit späterem Beginn: Davor gilt wieder der alte. Der zurückgenommene Stand bekommt `nur`"
+ },
+ {
+  "datei": "schlecht/wert_setzen-anders-gesagt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "ankuendigung",
+   "was": "gilt_wieder"
+  },
+  "warum": "Was davor wieder gilt, stand so nicht in der Rückfrage"
+ },
+ {
+  "datei": "schlecht/wert_setzen-ohne-mitternacht.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "reihenfolge",
+   "was": "zeilen"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/wert_setzen-komma-vergessen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "inhalt.zeilen[0][1]"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/wert_setzen-nummer-vergeben.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "nummer_vergeben",
+   "was": null
+  },
+  "warum": "Bei einem Wert gibt es keine Kennung, `was` ist `null`",
+  "vorher": "gut/wert_setzen.json"
+ },
+ {
+  "datei": "gut/insulin_setzen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/insulin_setzen-nicht-in-der-liste.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.name"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-hinweis-gleich.json",
+  "art": "auftrag",
+  "lage": "sommerzeit",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Gleicher Abstand: kein neuer Stand, nur der Merker. Der Hinweis geht damit weg"
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-einstellungen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-ueber-die-umstellung.json",
+  "art": "auftrag",
+  "lage": "sommerzeit",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Samstag um 22:50 abgelesen, Sonntag gespeichert. Gemerkt wird der Abstand des iPhones vom Samstag, darum steht „Neue Uhrzeit am iPhone“ danach noch da"
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-nur-nachgesehen.json",
+  "art": "auftrag",
+  "lage": "uhr_beantwortet",
+  "erwartet": {
+   "ok": true,
+   "geschrieben": false
+  },
+  "warum": "Sie hat nur nachgesehen: Der Merker bleibt, wie er war, und der zweite Hinweis nach 24 Stunden kommt noch"
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-zweiter-hinweis-einstellungen.json",
+  "art": "auftrag",
+  "lage": "uhr_zweiter_hinweis",
+  "erwartet": {
+   "ok": true,
+   "geschrieben": true
+  },
+  "warum": "Der zweite Hinweis steht da, und sie antwortet über die Einstellungen. Auch das ist eine Antwort: Der Hinweis ist danach weg"
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-hinweis-passt-schon.json",
+  "art": "auftrag",
+  "lage": "uhr_heimreise",
+  "erwartet": {
+   "ok": true,
+   "geschrieben": true
+  },
+  "warum": "„Ja, dieselbe“, und die Pumpe passt schon: gleich gebucht, ohne Frage nach der Zeit. Kein neuer Stand, nur der Merker"
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-hinweis-spaeter-gespeichert.json",
+  "art": "auftrag",
+  "lage": "uhr_abends",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Um 10:00 geantwortet, erst um 18:00 gespeichert. `ab: null` heißt ab der Antwort"
+ },
+ {
+  "datei": "gut/pumpenuhr_setzen-andere-seite-der-welt.json",
+  "art": "auftrag",
+  "lage": "neuseeland",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "715 Minuten vor dem iPhone. Loop bekommt daraus 55, denn eine feste Zeitzone gibt es nur bis 18 Stunden"
+ },
+ {
+  "datei": "schlecht/pumpenuhr_setzen-zu-weit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "abstand"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/besonderer_tag.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der 31.01. bleibt stehen, es ändert sich nur der eine Tag"
+ },
+ {
+  "datei": "schlecht/besonderer_tag-als-name.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.datum"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/besonderer_tag-morgen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "datum"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/notiz_anlegen-text.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/notiz_anlegen-pod.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Das Fenster danach steht im selben Schreibvorgang und überlebt einen Neustart"
+ },
+ {
+  "datei": "gut/notiz_anlegen-zwei-tage-alt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Für Notizen gibt es nach hinten keine Grenze"
+ },
+ {
+  "datei": "schlecht/notiz_anlegen-leer.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "text"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/notiz_anlegen-pod-mit-ende.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "umstand.ende"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/notiz_aendern-erstes-ende.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Ein erstes Ende ergänzt die Zeile, die neue Kennung bleibt ungenutzt"
+ },
+ {
+  "datei": "gut/notiz_aendern-andere-art.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die alte Zeile trägt `geloescht`, die neue hat eine eigene Kennung"
+ },
+ {
+  "datei": "gut/notiz_aendern-ende-von-der-reise.json",
+  "art": "auftrag",
+  "lage": "notiz_von_der_reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Daheim nur den Beginn geändert. Das Ende geht unverändert mit und trägt den Abstand von London, den der Kern selbst gespeichert hat"
+ },
+ {
+  "datei": "gut/notiz_aendern-ende-nach-fuenf-minuten.json",
+  "art": "auftrag",
+  "lage": "nach_dem_sport",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "12:41:33 bis 12:46 sind auf dem Bildschirm 5 Minuten, früher geht es nicht"
+ },
+ {
+  "datei": "schlecht/notiz_aendern-schon-anders.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "beim_oeffnen"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/notiz_loeschen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Text ist weg, die Zeile in `umstaende` bleibt mit `geloescht`"
+ },
+ {
+  "datei": "schlecht/notiz_loeschen-unbekannt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "gibt_es_nicht",
+   "was": "id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/hinweis_weg.json",
+  "art": "auftrag",
+  "lage": "aenderung_fehlt",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/hinweis_weg-bluetooth.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.hinweis"
+  },
+  "warum": "Der geht erst, wenn Bluetooth wieder an ist"
+ },
+ {
+  "datei": "gut/einrichtung_setzen-insulin.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/einrichtung_setzen-insulin-keines.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "„Meins steht nicht hier“: Die Wahl davor ist weg, Schritt 4 ist damit gesperrt"
+ },
+ {
+  "datei": "schlecht/einrichtung_setzen-insulin-meins.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.insulin"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/einrichtung_setzen-wert.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/einrichtung_setzen-pumpenuhr.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/einrichtung_setzen-schritt.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Zurück geht immer"
+ },
+ {
+  "datei": "schlecht/einrichtung_setzen-zwei-auf-einmal.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/einrichtung_setzen-schritt-4-zu-frueh.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": false,
+   "grund": "unvollstaendig",
+   "was": "Kohlenhydrate zu Insulin"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/einrichtung_setzen-bereich-verkehrt.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "zeilen"
+  },
+  "warum": "Loop stürzte damit ab"
+ },
+ {
+  "datei": "gut/einrichtung_fertig.json",
+  "art": "auftrag",
+  "lage": "einrichtung_voll",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Ab jetzt gilt alles ab Testbeginn"
+ },
+ {
+  "datei": "gut/einrichtung_fertig-nach-der-umstellung.json",
+  "art": "auftrag",
+  "lage": "einrichtung_ueber_umstellung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Pumpenuhr hat sie am Samstag bei +60 beantwortet, „Verbinden“ kommt am Sonntag bei +120. Gemerkt wird +60, also steht „Neue Uhrzeit am iPhone“ gleich da"
+ },
+ {
+  "datei": "schlecht/einrichtung_fertig-fehlt-etwas.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": false,
+   "grund": "unvollstaendig",
+   "was": "Kohlenhydrate zu Insulin"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/einrichtung_fertig-zweimal.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "falsche_phase",
+   "was": "fertig"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/kevin_bestaetigt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Davor über „Test beenden“ gesendet und seitdem nichts geändert. Geschrieben wird `gesendet.json`, nicht das Protokoll",
+  "schritte": [
+   {
+    "gesendet": {
+     "mit": "AirDrop",
+     "aus_ende": true
+    }
+   }
+  ]
+ },
+ {
+  "datei": "schlecht/kevin_bestaetigt-danach-ueber-daten.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "test_ende"
+  },
+  "warum": "Über „Test beenden“ gesendet, dann 1,5 IE eingetragen, dann über „Daten“ gesendet. Kevins Ja gilt nur für die Datei aus „Test beenden“",
+  "schritte": [
+   {
+    "gesendet": {
+     "mit": "AirDrop",
+     "aus_ende": true
+    }
+   },
+   {
+    "auftrag": "gut/eintrag_anlegen-korrektur-pen.json"
+   },
+   {
+    "gesendet": {
+     "mit": "Nachrichten",
+     "aus_ende": false
+    }
+   }
+  ]
+ },
+ {
+  "datei": "schlecht/kevin_bestaetigt-nie-gesendet.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "test_ende"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/laden.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Antwort ist der Stand mit der Sicherung"
+ },
+ {
+  "datei": "gut/laden-noch-einmal.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Gesperrt, während die Seite lädt, 4 Minuten später zurück: dieselbe Nachricht mit derselben Nummer und der alten Uhrzeit. Beim `laden` ist `jetzt` nie ein Grund für eine Ablehnung",
+  "vorher": "gut/laden-noch-einmal.json"
+ },
+ {
+  "datei": "gut/laden-alter-abstand.json",
+  "art": "auftrag",
+  "lage": "reise",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Beim ersten `laden` kennt die Seite noch keine Zeitzone aus dem Stand und nimmt die von JavaScript. Die hängt nach einer Reise vielleicht noch nach"
+ },
+ {
+  "datei": "schlecht/laden-ohne-fassung.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.seite"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/stand_holen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand_holen-ohne-grund.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.warum"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/sichern.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Keine Antwort"
+ },
+ {
+  "datei": "gut/sichern-in-der-einrichtung.json",
+  "art": "auftrag",
+  "lage": "einrichtung",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Geht in jeder Phase und auch, wenn die Nachricht 4 Minuten in der Reihe lag"
+ },
+ {
+  "datei": "gut/sichern-schon-gebucht.json",
+  "art": "auftrag",
+  "lage": "schon_gebucht",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Diese Sicherung lag noch in der Reihe, als dasselbe Blatt gebucht wurde. Sie ist überholt, geschrieben wird nichts: Was jetzt offen ist, steht in `rest`",
+  "ueberholt": true
+ },
+ {
+  "datei": "gut/sichern-nichts-offen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Leeres oder geschlossenes Blatt"
+ },
+ {
+  "datei": "schlecht/sichern-vor-20-minuten.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.inhalt.zeiten.zeit"
+  },
+  "warum": "„Vor 20 Minuten“ rutscht beim Wiederkommen mit. Gesichert wird der Zeitpunkt"
+ },
+ {
+  "datei": "gut/sichern-pumpenuhr.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "„Wie spät ist es an der Pumpe?“ sichert den fertigen Abstand (Pumpe minus Weltzeit), nie den zum iPhone. Die Uhrzeit läuft mit und stimmt auch nach einer Zeitumstellung"
+ },
+ {
+  "datei": "schlecht/sichern-pumpe-zeigt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.inhalt.felder.pumpe_zeigt"
+  },
+  "warum": "Der Abstand zum iPhone wird falsch, sobald das iPhone springt. Das Feld gibt es nicht mehr"
+ },
+ {
+  "datei": "gut/sichern-nur-essen-aus-mahlzeit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "45 g und 4 IE um 11:41, Essen 30 Minuten danach, dann oben auf „Nur Essen“. Die Uhrzeit der Dosis bleibt gemerkt, für den Weg zurück"
+ },
+ {
+  "datei": "gut/sichern-essen-blatt-offen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Im Blatt „Essen“ ist schon „schnell“ getippt. „Abbrechen“ führt zurück auf langsam und 20 Minuten"
+ },
+ {
+  "datei": "gut/sichern-gegen-unterzucker-gemerkt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "„Gegen Unterzucker“ mit eigenem Tempo, dann „Mahlzeit“ getippt. Zurück auf „Nur Essen“ ist der Schalter wieder an"
+ },
+ {
+  "datei": "gut/sichern-wert-ohne-zeit.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "`gilt_seit` ist `null`: noch nicht gewählt, „Speichern“ bleibt gesperrt. Nie „jetzt“"
+ },
+ {
+  "datei": "gut/sichern-laeuft-wieder-frage-offen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Nie verstellt, aber die Rückfrage steht da: Die Uhrzeit darin ist fest, mit den Sekunden von „Übernehmen“"
+ },
+ {
+  "datei": "gut/sicherung_verwerfen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/sicherung_verwerfen-nur-in-rest.json",
+  "art": "auftrag",
+  "lage": "vergleich_in_rest",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Eine `sicherung.json` gibt es nicht, die geltende Eingabe steht in `rest`. Auch sie wird geleert"
+ },
+ {
+  "datei": "schlecht/sicherung_verwerfen-anderer-grund.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.warum"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/gezeichnet.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Keine Antwort"
+ },
+ {
+  "datei": "schlecht/gezeichnet-ohne-ergebnis.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.ok"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/fehler_melden.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Keine Antwort"
+ },
+ {
+  "datei": "schlecht/fehler_melden-leer.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "inhalt.ort"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/sensor_suchen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/sensor_suchen-mit-beiwerk.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/teilen_abbrechen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/teilen_abbrechen-mit-beiwerk.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/einstellungen_oeffnen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/einstellungen_oeffnen-mit-beiwerk.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/foto_waehlen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/foto_waehlen-mit-beiwerk.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/foto_entfernen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/foto_entfernen-mit-beiwerk.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/teilen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Antwort heißt nur: angenommen. Das Ergebnis kommt später als `ereignis`"
+ },
+ {
+  "datei": "schlecht/teilen-rohdateien-obwohl-lesbar.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "falsche_phase",
+   "was": "was"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/aussehen_setzen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/aussehen_setzen-unbekannt.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.design"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/lieblingsessen_setzen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/lieblingsessen_setzen-mit-nummer.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": "Laufende Nummern waren doppelt: Tipp auf Reis, im Blatt stand Pizza"
+ },
+ {
+  "datei": "gut/lieblingsessen_loeschen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/lieblingsessen_loeschen-ohne-id.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/notizart_zeigen.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/notizart_zeigen-eigene.json",
+  "art": "auftrag",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.art"
+  },
+  "warum": "„Eigene“ ist immer da"
+ },
+ {
+  "datei": "gut/stand-normal.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/stand-antwort-rechnet.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Dosis steht auf der Platte, Loop rechnet noch: weder Zahl noch Grund, „Wirkt noch“ ist leer"
+ },
+ {
+  "datei": "gut/stand-zahl-da.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Kommt von selbst, sobald die Zahl auf der Platte steht und abgeglichen ist"
+ },
+ {
+  "datei": "gut/stand-antwort-veraltet.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Abgelehnt, aber mit dem ganzen neuen Stand"
+ },
+ {
+  "datei": "gut/stand-laden-mit-eingabe.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/stand-einrichtung.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/stand-leere-kurve.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Auch damit darf die Seite nie weiß werden"
+ },
+ {
+  "datei": "gut/stand-unlesbar.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Alle Listen sind `null`, nie `[]`. Sonst stünde da „Noch keine Einträge“"
+ },
+ {
+  "datei": "gut/stand-sommerzeit.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Hinweis „Neue Uhrzeit am iPhone“ steht oben"
+ },
+ {
+  "datei": "gut/stand-reise.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Zwei Zeitzonen in `uhr.zonen`, die jetzige zuerst. Einträge aus Zürich behalten beim Verstellen +01:00"
+ },
+ {
+  "datei": "gut/stand-zweiter-uhr-hinweis.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "24 Stunden nach dem ersten Hinweis geht die Pumpe noch eine Stunde anders. Dass sie dazwischen nur nachgesehen hat, ändert daran nichts"
+ },
+ {
+  "datei": "gut/stand-test-ende-wieder-offen.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Zuerst über „Test beenden“ gesendet, dann etwas eingetragen und über „Daten“ gesendet: `neu_seitdem` ist leer, `test_ende` aber 0"
+ },
+ {
+  "datei": "gut/stand-suche-vorbei.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Die Suche ging im Hintergrund zu Ende. Das Blatt liest es aus `sensor`, nicht aus einem eigenen Merker"
+ },
+ {
+  "datei": "gut/stand-geteilt.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand-zahl-trotz-rechnet.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "protokoll.eintraege[7].loop"
+  },
+  "warum": "Loops Zahl vor dem Aufdecken"
+ },
+ {
+  "datei": "schlecht/stand-falscher-tag.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "uhr.heute"
+  },
+  "warum": "Die Seite zeichnet und bucht nicht, sie holt einen neuen Stand"
+ },
+ {
+  "datei": "schlecht/stand-tage-als-name.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "protokoll.tage[0]"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand-eintrag-doppelt.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "id"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand-falscher-hinweis.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "hinweis"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand-zucker-in-der-zukunft.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "zucker.zeit"
+  },
+  "warum": "Uhr am iPhone zurückgestellt: Wie alt der Wert ist, weiß niemand. Die Hülle darf das nie schicken, sie meldet dann `alt`. Kommt es doch, zeigt die Seite „– –“"
+ },
+ {
+  "datei": "schlecht/stand-wort-mit-tief.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "zucker.wort"
+  },
+  "warum": "`wort` ist nur die Richtung. „tief“ rechnet die Seite aus der Zahl"
+ },
+ {
+  "datei": "schlecht/stand-zone-doppelt.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "uhr.zonen"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/stand-antwort-nachtrag.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Ohne Rechnung, aber Loop kennt die 4 IE noch nicht: `wirkt` ist leer. Die Zahl kommt nach dem Abgleich mit Anlass `eigene`"
+ },
+ {
+  "datei": "gut/stand-antwort-notiz.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Eine Notiz ändert an Loops Zahl nichts, `wirkt` bleibt gefüllt"
+ },
+ {
+  "datei": "gut/stand-rueckkehr-wirkt-leer.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Nach 3 Stunden im Hintergrund ist die Zahl alt. Zuerst „–“, dann der Abgleich"
+ },
+ {
+  "datei": "gut/stand-sensor-ohne-wert.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Sensor gefunden, aber Loop hat keinen einzigen Wert: `kein_sensor`, nie `alt` ohne letzten Wert. Der Hinweis zu Bluetooth steht oben"
+ },
+ {
+  "datei": "gut/stand-alt-nach-hoch.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der letzte Wert war über dem Messbereich. Loop speichert dafür 400, gemessen hat der Sensor das nie. Es steht „Letzter Wert HOCH“ da"
+ },
+ {
+  "datei": "gut/stand-alt-in-der-zukunft.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Uhr am iPhone um 1 Stunde zurückgestellt: „Letzter Wert 122“, ohne Alter, nie „vor -58 Min.“"
+ },
+ {
+  "datei": "gut/stand-suche-spaeter-wert.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Der Wert kam erst nach den 15 Minuten. `suche` und `nicht_gefunden` sind sofort nein, und `verbunden` entsteht mit diesem Wert"
+ },
+ {
+  "datei": "gut/stand-foto.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Seite und Foto kommen über dieselbe eigene Adresse"
+ },
+ {
+  "datei": "gut/stand-foto-gewechselt.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Ein neues Foto hat eine neue Adresse, sonst zeigt die Seite weiter das alte"
+ },
+ {
+  "datei": "schlecht/stand-alt-ohne-letzten.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "zucker.letzter"
+  },
+  "warum": "Daran scheiterte das Zeichnen von „Heute“"
+ },
+ {
+  "datei": "schlecht/stand-alt-hoch-mit-zahl.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "zucker.letzter.wert"
+  },
+  "warum": "400 heißt „über dem Messbereich“ und steht nie als Zahl da"
+ },
+ {
+  "datei": "schlecht/stand-wert-und-nicht-gefunden.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "sensor.nicht_gefunden"
+  },
+  "warum": "Der Wert ist da. „Nochmal suchen“ würde den laufenden Sensor verwerfen"
+ },
+ {
+  "datei": "schlecht/stand-antwort-ohne-anlass.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "antwort"
+  },
+  "warum": "Eine Antwort kommt nur mit Anlass `laden` oder `antwort`"
+ },
+ {
+  "datei": "schlecht/stand-wirkt-von-gestern.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "passt_nicht",
+   "was": "wirkt.um"
+  },
+  "warum": "„Wirkt noch“ höchstens 2 Minuten nach dem Lesen"
+ },
+ {
+  "datei": "schlecht/stand-alte-nachricht.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "laufend"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand-feld-fehlt.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "kurve"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/stand-unlesbar-mit-leeren-listen.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "test_beginn"
+  },
+  "warum": "Unlesbar heißt: gar kein Protokoll, nicht ein leeres"
+ },
+ {
+  "datei": "schlecht/stand-alter-wert-als-jetzt.json",
+  "art": "stand",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "zucker.wert"
+  },
+  "warum": "Ein alter Wert steht nur unter `letzter`, nie im Feld für jetzt"
+ },
+ {
+  "datei": "gut/sicherung-datei.json",
+  "art": "sicherung",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/sicherung-datei-andere-version.json",
+  "art": "sicherung",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "inhalt.version"
+  },
+  "warum": "Wie unlesbar: Blatt zu, Datei umbenannt, Satz auf „Heute“"
+ },
+ {
+  "datei": "gut/protokoll-datei.json",
+  "art": "protokoll",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/protokoll-datei-tagesname.json",
+  "art": "protokoll",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "tage[0].datum"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/protokoll-datei-rest-andere-version.json",
+  "art": "protokoll",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Ob das Protokoll lesbar ist, hängt nie am `inhalt` von `rest`. Er wird danach für sich geprüft und gilt hier als leer"
+ },
+ {
+  "datei": "schlecht/protokoll-datei-rest-kein-objekt.json",
+  "art": "protokoll",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "rest.inhalt"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/gesendet-datei.json",
+  "art": "gesendet",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "Zwei Stände: `zuletzt` für „Neu seitdem“, `ende` für „Test beenden“. Die Felder in `inhalt` sind hier die des Protokolls, in echt die der Datendatei"
+ },
+ {
+  "datei": "schlecht/gesendet-datei-ein-stand.json",
+  "art": "gesendet",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "feld",
+   "was": "zuletzt"
+  },
+  "warum": "Mit einem Stand stünde nach dem Senden über „Daten“ wieder „App löschen“ da"
+ },
+ {
+  "datei": "gut/eigenes-datei.json",
+  "art": "eigenes",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/start-datei.json",
+  "art": "start",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": ""
+ },
+ {
+  "datei": "schlecht/start-datei-null.json",
+  "art": "start",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "grenze",
+   "was": "versuche"
+  },
+  "warum": ""
+ },
+ {
+  "datei": "gut/intern-zahl.json",
+  "art": "intern",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "",
+  "vorher": "gut/eintrag_anlegen-mahlzeit.json"
+ },
+ {
+  "datei": "gut/intern-keine-zahl.json",
+  "art": "intern",
+  "lage": "normal",
+  "erwartet": {
+   "ok": true
+  },
+  "warum": "",
+  "vorher": "gut/eintrag_anlegen-mahlzeit.json"
+ },
+ {
+  "datei": "schlecht/intern-zu-spaet.json",
+  "art": "intern",
+  "lage": "normal",
+  "erwartet": {
+   "ok": false,
+   "grund": "verworfen",
+   "was": null
+  },
+  "warum": "Nach 10 Sekunden gilt die Rechnung nicht mehr, die Zahl wird still verworfen",
+  "vorher": "gut/eintrag_anlegen-mahlzeit.json"
+ }
+]

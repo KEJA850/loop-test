@@ -1,0 +1,29 @@
+# Dateien aus Loop, die in der Probe mit uebersetzt werden, Pfade ab dem Ordner Loop
+Loop/Managers/LoopDataManager.swift
+Loop/Models/LoopError.swift
+Loop/Models/LoopWarning.swift
+Loop/Models/PredictionInputEffect.swift
+Loop/Models/AutomaticDosingStatus.swift
+Loop/Models/ApplicationFactorStrategy.swift
+Loop/Models/ConstantApplicationFactorStrategy.swift
+Loop/Models/GlucoseBasedApplicationFactorStrategy.swift
+Loop/Models/BolusDosingDecision.swift
+Loop/Models/LoopConstants.swift
+Loop/Models/LoopSettings+Loop.swift
+Loop/Models/GlucoseEffectVelocity.swift
+Loop/Managers/Store Protocols/CarbStoreProtocol.swift
+Loop/Managers/Store Protocols/DoseStoreProtocol.swift
+Loop/Managers/Store Protocols/DosingDecisionStoreProtocol.swift
+Loop/Managers/Store Protocols/GlucoseStoreProtocol.swift
+Loop/Managers/Store Protocols/LatestStoredSettingsProvider.swift
+Loop/Managers/Missed Meal Detection/MissedMealSettings.swift
+Common/FeatureFlags.swift
+Common/Extensions/NSTimeInterval.swift
+Common/Extensions/NSBundle.swift
+Common/Extensions/HKUnit.swift
+Loop/Extensions/DosingDecisionStore.swift
+Loop/Extensions/PumpManagerError.swift
+Loop/Extensions/CollectionType+Loop.swift
+Loop/Extensions/Data.swift
+Loop/Models/SimpleBolusCalculator.swift
+Common/Extensions/NumberFormatter.swift

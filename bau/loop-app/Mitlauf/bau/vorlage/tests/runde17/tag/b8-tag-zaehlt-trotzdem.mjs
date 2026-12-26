@@ -1,0 +1,10 @@
+// Der Satz unter den Knöpfen: nur bei Sport, Krank und Alkohol, nur solange der Tag im Verlauf nicht markiert ist, bei mehreren Tagen in der Mehrzahl. Kein eigener Schalter
+import { beweis } from './gemein.mjs';
+await beweis('Der Tag zählt trotzdem mit', `
+const satz=()=>[...T.querySelectorAll(".arten ~ p.leise")].map(p=>p.innerText).filter(x=>/Vergleich/.test(x)).join(" "),auf=a=>{S=start();zeichne();k("notiz");k("notizart",a)},EIN="Der Tag zählt beim Vergleich trotzdem mit. Soll er nicht mitzählen, tipp danach im Verlauf auf „Besonderer Tag?“.",VIELE="Diese Tage zählen beim Vergleich trotzdem mit. Soll einer nicht mitzählen, tipp danach im Verlauf auf „Besonderer Tag?“.";
+lage("normal");for(const a of Object.keys(ARTEN)){auf(a);const soll=["sport","krank","alkohol"].includes(a)?EIN:"";pruefe(ARTEN[a],soll||"kein Satz dazu",satz()||"keiner",satz()===soll&&!T.querySelector(".rumpf [role=switch]"))}
+S=start();zeichne();k("notiz");pruefe("ohne Auswahl","kein Satz dazu",satz()||"keiner",!satz());
+lage("normal");k("tab","verlauf");k("besonders","Heute");pruefe("Der Knopf im Verlauf heißt wirklich so","Besonderer Tag?",q("besonders","Gestern").innerText,q("besonders","Gestern").innerText==="Besonderer Tag?");auf("krank");pruefe("Heute ist schon markiert","kein Satz, der Tag zählt ja nicht mit",satz()||"keiner",!satz());
+k("zeit","eintrag");uhrStellen(um(20,1)-1440);k("zeitok");pruefe("Krank seit gestern, heute ist markiert, ohne Ende","gilt für gestern",satz(),satz()===EIN);k("zeit","notizende");uhrStellen(um(9,1));k("zeitok");pruefe("bis heute, heute ist markiert","nur gestern zählt noch mit",satz(),satz()===EIN);
+lage("normal");auf("krank");k("zeit","eintrag");uhrStellen(um(20,1)-1440);k("zeitok");k("zeit","notizende");uhrStellen(um(9,1));k("zeitok");pruefe("Krank von gestern bis heute","Mehrzahl",satz(),satz()===VIELE);k("notizok");k("tab","verlauf");k("besonders","Gestern");k("besonders","Heute");notizAuf();pruefe("beide Tage danach markiert","kein Satz mehr",satz()||"keiner",!satz());
+`);

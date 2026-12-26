@@ -1,0 +1,22 @@
+// Zufällige Lagen über drei Tage, auch welche, die sich durch Tippen nur schwer ergeben: Dosen mit und ohne Vergleich, vom Pen, verzögert, abgebrochen, zu spät abgebrochen, Pausen offen und beendet, Weniger, Mehr, 0 IE/h, Fingertests, neue Stände, Podwechsel
+const saatkorn=n=>{let x=n>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}};
+const tagZu=t=>({zeit:t});
+const zufallsWelt=(z,ohnePod)=>{const g=(a,b)=>a+Math.floor(z()*(b-a+1)),w1=l=>l[Math.floor(z()*l.length)];lage("normal");leer();const E=[];let id=1000;const nah=()=>z()<.7?JETZT-g(0,420):JETZT-g(0,2700);
+ for(let n=g(3,13);n--;){const t=nah(),a=z(),b={id:++id,...tagZu(t),eingabe:Math.min(JETZT,t+g(0,30))};
+  if(a<.38){const mitG=z()<.7,l=z()<.65;E.push({...b,typ:mitG?"Mahlzeit":"Korrektur",g:mitG?w1([20,30,45,60]):undefined,du:w1([1,2,3,4,6]),loop:l?w1([0,2,3.5]):null,null0:"tief",grund:l?null:w1(["nachtrag","alt"]),note:l?w1([null,"passend"]):null,pen:z()<.2,tempo:"normal",essvor:mitG?w1([0,0,15,-10]):undefined})}
+  else if(a<.62){const du=w1([3,6]),std=w1([.5,1,2,4]),ab=z();const e={...b,typ:"Mahlzeit",g:60,du,loop:null,grund:"verz",verz:true,spaeter:1.5,std,tempo:"normal",essvor:0};if(ab<.35&&t+20<JETZT){const s=Math.min(JETZT-t,g(10,Math.round(std*60)+(ab<.05?40:0)));Object.assign(e,{geplant:[du,1.5,std],abbruch:true,du:du-1,spaeter:.5,std:Math.round(s/60*100)/100})}E.push(e)}
+  else if(a<.75){const offen=z()<.25;E.push({...b,typ:"Pumpe",art:"Pausiert",text:"",bis:offen?null:Math.min(JETZT,t+g(3,200)),...(offen?{}:{endeEingabe:JETZT})})}
+  else if(a<.9){const null0=z()<.35,mehr=!null0&&z()<.4;E.push({...b,typ:"Pumpe",art:mehr?"Mehr":"Weniger",prozent:null0?100:30,text:(null0?100:30)+" % "+(mehr?"mehr":"weniger"),bis:t+w1([30,60,120,240])})}
+  else if(a<.95)E.push({...b,typ:"Nur Essen",g:w1([10,15,30,45]),hypo:z()<.4,tempo:"schnell"});else E.push({...b,typ:"Zucker",wert:g(60,250)})}
+ W.eintraege=E;if(z()<.35)W.werteAlt.Basalrate=[{wert:[[0,"0,80"],[360,"0,90"]],bis:nah(),eingabe:JETZT}];if(z()<.25)W.insulinAlt=[{wert:"Fiasp",bis:nah(),eingabe:JETZT}];if(z()<.2)W.uhrAlt=[{wert:0,bis:nah(),eingabe:JETZT}];
+ if(!ohnePod)for(let n=w1([0,0,1,1,2]);n--;){const t=nah(),u={id:++id,art:w1(["pod","pod","sport"]),beginn:t,ende:null,eingabe:JETZT,geloescht:z()<.15?JETZT:null};W.umstaende.push(u);if(u.geloescht==null)W.notizen.push({id:++id,text:"",...tagZu(t),seite:"Heute",zucker:"kein Wert",neu:true,umstand:u.id})}
+ nr=id;S=start()};
+// Alle Rückfragen, die in dieser Lage möglich sind: jeder Weg einmal, als Liste [Name, Text]
+const alleFragen=z=>{const g=(a,b)=>a+Math.floor(z()*(b-a+1)),w1=l=>l[Math.floor(z()*l.length)],aus=[],W0=W,nr0=nr,mach=(n,f)=>{W=structuredClone(W0);nr=nr0;S=start();let t;try{f();t=S.frage?S.frage.titel+" | "+S.frage.text+" | "+(S.frage.ja2||""):"-"}catch(e){t="FEHLER "+e.message}aus.push([n,t.replace(/<!--.*?-->/g,"")]);W=W0;nr=nr0};
+ for(let i=0;i<2;i++){const vor=w1([0,g(1,300)]),kh=w1(["30","45"]),d=w1(["2","4","6"]);mach("dosis "+vor,()=>{S=start({blatt:"eintragen",art:w1(["Mahlzeit","Korrektur"]),kh,dosis:d,vor,max:1440});TU.fragen()})}
+ {const vor=g(0,300),std=w1(["0,5","2","4"]);mach("verz "+vor,()=>{S=start({blatt:"eintragen",kh:"60",dosis:"6",verz:true,spaeter:"3",std,vor,max:1440});TU.fragen()})}
+ for(const p of ["Pausiert","Weniger","Null","Mehr"]){const vor=g(0,300);mach(p+" "+vor,()=>{S=start({blatt:"eintragen",art:"Pumpe",pumpe:p==="Null"?"Weniger":p,prozent:true,rate:p==="Null"?"100":"30",dauer:"1",vor,max:1440});if(!falsch(S))TU.fragen()})}
+ for(const e of [...W0.eintraege].sort(()=>z()-.5).slice(0,4)){mach("löschen "+e.id,()=>{TU.oeffne(String(e.id));TU.loeschen()});if(e.du){const vor=g(0,60);mach("ändern "+e.id,()=>{TU.oeffne(String(e.id));TU.aendern();S.vor=Math.max(0,S.vor+vor-30);if(eintrag(S.aendern).abbruch)S.std=stdNeu(S.vor);if(!falsch(S)&&!fehlt(S))TU.fragen()})}}
+ {const v=z();mach("ende",()=>{const l=laufend();if(!l)return;TU.laeuft(String(l.id));S.vor=Math.round(S.vmin+v*(S.max-S.vmin));TU.zeitok()})}
+ {const seit=g(0,300);mach("Basalrate "+seit,()=>{S=start({ansicht:"einstellungen",blatt:"werteblatt"});TU.wert("Basalrate");S.zeilen[1][1]="1,00";S.seit=seit;TU.wertspeichern()});mach("Insulin "+seit,()=>{S=start({ansicht:"einstellungen",blatt:"insulinblatt"});TU.insulin("Lyumjev");S.vor=seit;TU.zeitok()});mach("Uhr "+seit,()=>{S=start({ansicht:"einstellungen",blatt:"pumpenuhr",zeitVon:"pumpenuhr"});uhrMerken(120,JETZT-seit,"")})}
+ return aus};

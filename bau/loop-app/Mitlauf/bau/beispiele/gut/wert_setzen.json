@@ -1,0 +1,24 @@
+{
+ "bruecke": 1,
+ "auftrag": "wert_setzen",
+ "nummer": "00000C5B-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "basis": 412,
+ "danach": {
+  "folge": 119,
+  "inhalt": null
+ },
+ "inhalt": {
+  "name": "Kohlenhydrate zu Insulin",
+  "ab": "2027-02-03T12:00:00.000+01:00",
+  "zeilen": [
+   [
+    "00:00",
+    8
+   ]
+  ],
+  "angekuendigt": {
+   "gilt_wieder": []
+  }
+ }
+}

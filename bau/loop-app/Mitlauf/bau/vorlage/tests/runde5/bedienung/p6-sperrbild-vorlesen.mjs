@@ -1,0 +1,8 @@
+import { beweis } from './starter.mjs';
+await beweis('Sperrbildschirm und große Anzeige: Vorlesen sagt nur „App öffnen“', async c => { await c.send('Accessibility.enable'); const o = [];
+  for (const [n, l, a, soll] of [['Sperrbildschirm, 205 hoch, steigt', 'steigt', `{ansicht:'sperre'}`, /205/], ['Sperrbildschirm, HOCH', 'hoch', `{ansicht:'sperre'}`, /hoch|über dem Messbereich/i], ['Sperrbildschirm, TIEF', 'tief', `{ansicht:'sperre'}`, /tief|unter dem Messbereich/i], ['Sperrbildschirm, seit 23 Min. kein Wert', 'alt', `{ansicht:'sperre'}`, /122 um 12:18/], ['Große Anzeige oben, 205 hoch, steigt', 'steigt', `{ansicht:'home',insel:true}`, /205/], ['Kleine Anzeige oben (zum Vergleich)', 'steigt', `{ansicht:'home'}`, /205/]]) {
+    const zeigt = await c.js(`(()=>{kleid('klar');nu('${l}');S=start(${a});zeichne();return (T.querySelector('.sperrkarte,.insel[data-tu]').innerText).replace(/\\s+/g,' ')})()`);
+    const { result: { nodes } } = await c.send('Accessibility.getFullAXTree'); const { result: { root } } = await c.send('DOM.getDocument', { depth: 0 }); const { result: { nodeId } } = await c.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#telefon .sperrkarte, #telefon .insel[data-tu]' }); const { result: { node } } = await c.send('DOM.describeNode', { nodeId }); const name = nodes.find(x => x.backendDOMNodeId === node.backendNodeId)?.name?.value || '';
+    const mit = (await c.js(`T.innerText`)).length ? nodes.filter(x => !x.ignored && x.role?.value === 'StaticText').map(x => x.name?.value).join(' ') : ''; const gut = soll.test(name);
+    o.push({ was: n, erwartet: `Vorgelesen wird, was dort steht: „${zeigt}“`, geliefert: `vorgelesen wird nur „${name}“`, gut }); }
+  return o; });

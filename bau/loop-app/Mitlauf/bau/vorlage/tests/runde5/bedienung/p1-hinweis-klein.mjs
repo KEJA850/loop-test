@@ -1,0 +1,7 @@
+import { beweis } from './starter.mjs';
+await beweis('Kleines iPhone: Der Sicherheitshinweis im Vergleich ist nicht zu sehen', async c => { const o = [];
+  for (const [b, h, gross] of [[375, 667, 1], [393, 852, 1.24]]) { if (gross !== 1) await c.js(`for(const s of document.styleSheets)for(const r of s.cssRules){if(r.style?.fontSize?.endsWith('px'))r.style.fontSize=parseFloat(r.style.fontSize)*${gross}+'px'}T.style.fontSize=17*${gross}+'px';1`);
+    for (const [n, weg] of [['einfache Mahlzeit', `kl('eintragen');`], ['Essen wirkt langsam, 20 Min. nach der Dosis', `kl('eintragen');kl('essen');kl('tempo','langsam');for(let i=0;i<4;i++)kl('essvor','5');kl('essenok');`]]) {
+      const r = await c.js(`(()=>{const l=[];let gut=true;for(const d of Object.keys(DESIGNS)){kleid(d);gr(${b},${h});nu();${weg}ti('45');kl('feld','dosis');ti('2');kl('fragen');kl('ja');const r=T.querySelector('.rumpf'),x=T.querySelector('.rumpf .hinweis.mit, .aktion .hinweis.mit');const s=x?(x.closest('.aktion')?x.offsetHeight:sicht(x,r)):0,z=T.querySelector('.rumpf .satz');if(!x||s<x.offsetHeight*.9)gut=false;l.push(d+': Hinweis '+s+' von '+(x?.offsetHeight??0)+' Punkten, Satz „'+z.innerText+'“ '+sicht(z,r)+' von '+z.offsetHeight)}return{gut,t:l.join(' | ')}})()`);
+      o.push({ was: `${b} x ${h}${gross === 1 ? '' : ', Schrift 24 % größer'}, ${n}, deine Dosis 2 IE, Loop 3,4 IE`, erwartet: '„Ändere wegen dieser Zahl nichts. Nicht nachspritzen …“ ist neben Loops Zahl zu sehen, ohne zu rollen', geliefert: r.t, gut: r.gut }); } }
+  return o; });

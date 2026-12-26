@@ -1,0 +1,5 @@
+import { beweis } from './lauf.mjs';
+await beweis('Neue Mahlzeit mit „30 Min. vor der Dosis“, dann auf „Nur Essen“ gewechselt: Die Essenszeit ist still weg', `
+lage("normal");k("eintragen");tipp("45");k("essen");for(let i=0;i<6;i++)k("essvor","-5");k("essenok");const a=blattText().match(/Essen wirkt.*?Dosis/)[0];k("art","Nur Essen");const b=blattText().match(/Gegessen .{0,20}/)[0];k("fragen");const f=S.frage?glatt(S.frage.text):"keine Frage";if(S.frage)k("ja");const e=E(W.eintraege[0].id);
+pruefe("Gewählt: "+a+", Dosis 12:41. Danach „Nur Essen“: "+b+", "+f,"Essen um 12:11 gespeichert, wie beim Ändern eines Eintrags","Essen um "+e.essen_zeit.slice(11,16),e.essen_zeit.slice(11,16)==="12:11"||/12:11|vor der Dosis/.test(f));
+lage("normal");mahl("45","4",0);k("fertig");k("oeffne",W.eintraege[0].id);k("aendern");k("essen");for(let i=0;i<6;i++)k("essvor","-5");k("essenok");k("art","Nur Essen");pruefe("Zum Vergleich, beim Ändern","12:11",blattText().match(/Gegessen .{0,20}/)[0],/12:11/.test(blattText()));`);

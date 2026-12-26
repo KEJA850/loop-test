@@ -1,0 +1,45 @@
+Submodule Loop contains modified content
+diff --git a/Loop/Loop/Managers/DeviceDataManager.swift b/Loop/Loop/Managers/DeviceDataManager.swift
+index cabca1e..f03b50b 100644
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -334,12 +334,21 @@ final class DeviceDataManager {
+             observationStart: Date().addingTimeInterval(-.hours(24))
+         )
+         
++        #if TESTFASSUNG // PFLICHT-04-1
++        self.glucoseStore = GlucoseStore(
++            healthKitSampleStore: glucoseHealthStore,
++            cacheStore: cacheStore,
++            cacheLength: .days(120),
++            provenanceIdentifier: HKSource.default().bundleIdentifier
++        )
++        #else
+         self.glucoseStore = GlucoseStore(
+             healthKitSampleStore: glucoseHealthStore,
+             cacheStore: cacheStore,
+             cacheLength: localCacheDuration,
+             provenanceIdentifier: HKSource.default().bundleIdentifier
+         )
++        #endif
+         
+         cgmStalenessMonitor = CGMStalenessMonitor()
+         cgmStalenessMonitor.delegate = glucoseStore
+@@ -1517,6 +1526,9 @@ extension DeviceDataManager {
+     }
+ 
+     public func scheduleCriticalEventLogHistoricalExportBackgroundTask(isRetry: Bool = false) {
++        #if TESTFASSUNG // PFLICHT-04-2
++        deviceLog.purgeLogEntries(before: deviceLog.earliestLogEntryDate)
++        #else
+         do {
+             let earliestBeginDate = isRetry ? criticalEventLogExportManager.retryExportHistoricalDate() : criticalEventLogExportManager.nextExportHistoricalDate()
+             let request = BGProcessingTaskRequest(identifier: Self.criticalEventLogHistoricalExportBackgroundTaskIdentifier)
+@@ -1533,6 +1545,7 @@ extension DeviceDataManager {
+             log.error("Failed to schedule critical event log export background task: %{public}@", String(describing: error))
+             #endif
+         }
++        #endif
+     }
+ 
+     public func removeExportsDirectory() -> Error? {

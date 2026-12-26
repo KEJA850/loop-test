@@ -1,0 +1,338 @@
+Submodule Loop contains modified content
+diff --git a/Loop/Loop Widget Extension/LoopWidgets.swift b/Loop/Loop Widget Extension/LoopWidgets.swift
+index f87c2b8..ab52c03 100644
+--- a/Loop/Loop Widget Extension/LoopWidgets.swift	
++++ b/Loop/Loop Widget Extension/LoopWidgets.swift	
+@@ -13,9 +13,11 @@ struct LoopWidgets: WidgetBundle {
+ 
+     @WidgetBundleBuilder
+     var body: some Widget {
++        #if !TESTFASSUNG // SPERRE-12
+         if #available(iOS 16.1, *) {
+             SystemStatusWidget()
+         }
++        #endif
+         if #available(iOS 16.2, *) {
+             GlucoseLiveActivityConfiguration()
+         }
+diff --git a/Loop/Loop/Managers/DeeplinkManager.swift b/Loop/Loop/Managers/DeeplinkManager.swift
+index 86b17f6..2d0b3b3 100644
+--- a/Loop/Loop/Managers/DeeplinkManager.swift
++++ b/Loop/Loop/Managers/DeeplinkManager.swift
+@@ -32,20 +32,28 @@ class DeeplinkManager {
+     }
+     
+     func handle(_ url: URL) -> Bool {
++        #if TESTFASSUNG // SPERRE-11
++        return false
++        #else
+         guard let rootViewController = rootViewController as? RootNavigationController, let deeplink = Deeplink(url: url) else {
+             return false
+         }
+         
+         rootViewController.navigate(to: deeplink)
+         return true
++        #endif
+     }
+     
+     func handle(_ deeplink: Deeplink) -> Bool {
++        #if TESTFASSUNG // SPERRE-20
++        return false
++        #else
+         guard let rootViewController = rootViewController as? RootNavigationController else {
+             return false
+         }
+         
+         rootViewController.navigate(to: deeplink)
+         return true
++        #endif
+     }
+ }
+diff --git a/Loop/Loop/Managers/DeviceDataManager.swift b/Loop/Loop/Managers/DeviceDataManager.swift
+index cabca1e..82f1fd8 100644
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -122,6 +122,12 @@ final class DeviceDataManager {
+         didSet {
+             dispatchPrecondition(condition: .onQueue(.main))
+ 
++            #if TESTFASSUNG // SPERRE-03
++            if pumpManager != nil {
++                pumpManager = nil
++            }
++            #endif
++
+             // If the current CGMManager is a PumpManager, we clear it out.
+             if cgmManager is PumpManagerUI {
+                 cgmManager = nil
+@@ -360,6 +366,9 @@ final class DeviceDataManager {
+         crashRecoveryManager = CrashRecoveryManager(alertIssuer: alertManager)
+         alertManager.addAlertResponder(managerIdentifier: crashRecoveryManager.managerIdentifier, alertResponder: crashRecoveryManager)
+ 
++        #if TESTFASSUNG // SPERRE-04
++        pumpManager = nil
++        #else
+         if let pumpManagerRawValue = rawPumpManager ?? UserDefaults.appGroup?.legacyPumpManagerRawValue {
+             pumpManager = pumpManagerFromRawValue(pumpManagerRawValue)
+             // Update lastPumpEventsReconciliation on DoseStore
+@@ -372,6 +381,7 @@ final class DeviceDataManager {
+         } else {
+             pumpManager = nil
+         }
++        #endif
+ 
+         if let cgmManagerRawValue = rawCGMManager ?? UserDefaults.appGroup?.legacyCGMManagerRawValue {
+             cgmManager = cgmManagerFromRawValue(cgmManagerRawValue)
+@@ -478,6 +488,9 @@ final class DeviceDataManager {
+     }
+ 
+     var availablePumpManagers: [PumpManagerDescriptor] {
++        #if TESTFASSUNG // SPERRE-02
++        return []
++        #else
+         var pumpManagers = pluginManager.availablePumpManagers + availableStaticPumpManagers
+         
+         pumpManagers = pumpManagers.filter({ pumpManager in
+@@ -489,6 +502,7 @@ final class DeviceDataManager {
+         })
+         
+         return pumpManagers
++        #endif
+     }
+ 
+     func setupPumpManager(withIdentifier identifier: String, initialSettings settings: PumpManagerSetupSettings, prefersToSkipUserInteraction: Bool) -> Swift.Result<SetupUIResult<PumpManagerViewController, PumpManager>, Error> {
+@@ -529,7 +543,11 @@ final class DeviceDataManager {
+     }
+ 
+     public func pumpManagerTypeByIdentifier(_ identifier: String) -> PumpManagerUI.Type? {
++        #if TESTFASSUNG // SPERRE-16
++        return nil
++        #else
+         return pluginManager.getPumpManagerTypeByIdentifier(identifier) ?? staticPumpManagersByIdentifier[identifier]
++        #endif
+     }
+ 
+     private func pumpManagerTypeFromRawValue(_ rawValue: [String: Any]) -> PumpManager.Type? {
+@@ -838,6 +856,9 @@ extension DeviceDataManager {
+ // MARK: - Client API
+ extension DeviceDataManager {
+     func enactBolus(units: Double, activationType: BolusActivationType, completion: @escaping (_ error: Error?) -> Void = { _ in }) {
++        #if TESTFASSUNG // SPERRE-05
++        completion(LoopError.configurationError(.pumpManager))
++        #else
+         guard let pumpManager = pumpManager else {
+             completion(LoopError.configurationError(.pumpManager))
+             return
+@@ -870,6 +891,7 @@ extension DeviceDataManager {
+             // Trigger forecast/recommendation update for remote clients
+             self.loopManager.updateRemoteRecommendation()
+         }
++        #endif
+     }
+     
+     func enactBolus(units: Double, activationType: BolusActivationType) async throws {
+@@ -1444,6 +1466,9 @@ extension DeviceDataManager: LoopDataManagerDelegate {
+         didRecommend automaticDose: (recommendation: AutomaticDoseRecommendation, date: Date),
+         completion: @escaping (LoopError?) -> Void
+     ) {
++        #if TESTFASSUNG // SPERRE-06
++        completion(nil)
++        #else
+         guard let pumpManager = pumpManager else {
+             completion(LoopError.configurationError(.pumpManager))
+             return
+@@ -1461,6 +1486,7 @@ extension DeviceDataManager: LoopDataManagerDelegate {
+             completion(pumpManagerError.map { .pumpManagerError($0) })
+             self.crashRecoveryManager.dosingFinished()
+         }
++        #endif
+     }
+ 
+ }
+diff --git a/Loop/Loop/Managers/ExtensionDataManager.swift b/Loop/Loop/Managers/ExtensionDataManager.swift
+index 9261dcf..a8b8c79 100644
+--- a/Loop/Loop/Managers/ExtensionDataManager.swift
++++ b/Loop/Loop/Managers/ExtensionDataManager.swift
+@@ -121,6 +121,7 @@ final class ExtensionDataManager {
+             context.preMealPresetActive = manager.settings.preMealTargetEnabled()
+             context.customPresetActive = manager.settings.nonPreMealOverrideEnabled()
+ 
++            #if !TESTFASSUNG // SPERRE-13
+             // Drop the first element in predictedGlucose because it is the currentGlucose
+             // and will have a different interval to the next element
+             if let predictedGlucose = state.predictedGlucoseIncludingPendingInsulin?.dropFirst(),
+@@ -133,6 +134,7 @@ final class ExtensionDataManager {
+                     startDate: first.startDate,
+                     interval: second.startDate.timeIntervalSince(first.startDate))
+             }
++            #endif
+ 
+             if let basalDeliveryState = basalDeliveryState,
+                 let basalSchedule = manager.basalRateScheduleApplyingOverrideHistory,
+diff --git a/Loop/Loop/Managers/LoopAppManager.swift b/Loop/Loop/Managers/LoopAppManager.swift
+index efe8d2a..c57fcfc 100644
+--- a/Loop/Loop/Managers/LoopAppManager.swift
++++ b/Loop/Loop/Managers/LoopAppManager.swift
+@@ -290,7 +290,11 @@ class LoopAppManager: NSObject {
+ 
+         automaticDosingStatus.$isAutomaticDosingAllowed
+             .combineLatest(deviceDataManager.loopManager.$dosingEnabled)
++            #if TESTFASSUNG || AUTOMATIK_GESPERRT // SPERRE-07
++            .map { _, _ in return false }
++            #else
+             .map { $0 && $1 }
++            #endif
+             .assign(to: \.automaticDosingStatus.automaticDosingEnabled, on: self)
+             .store(in: &cancellables)
+ 
+@@ -397,6 +401,9 @@ class LoopAppManager: NSObject {
+     // MARK: - Continuity
+ 
+     func userActivity(_ userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
++        #if TESTFASSUNG // SPERRE-15
++        return false
++        #else
+         if userActivity.activityType == NewCarbEntryIntent.className {
+             log.default("Restoring %{public}@ intent", userActivity.activityType)
+             rootViewController?.restoreUserActivityState(.forNewCarbEntry())
+@@ -414,6 +421,7 @@ class LoopAppManager: NSObject {
+         default:
+             return false
+         }
++        #endif
+     }
+ 
+     // MARK: - Interface
+@@ -599,6 +607,9 @@ extension LoopAppManager: UNUserNotificationCenterDelegate {
+                 alertManager?.acknowledgeAlert(identifier: Alert.Identifier(managerIdentifier: managerIdentifier, alertIdentifier: alertIdentifier))
+             }
+         case UNNotificationDefaultActionIdentifier:
++            #if TESTFASSUNG // SPERRE-17
++            break
++            #else
+             guard response.notification.request.identifier == LoopNotificationCategory.missedMeal.rawValue else {
+                 break
+             }
+@@ -619,6 +630,7 @@ extension LoopAppManager: UNUserNotificationCenterDelegate {
+             }
+             
+             rootViewController?.restoreUserActivityState(carbActivity)
++            #endif
+             
+         default:
+             break
+diff --git a/Loop/Loop/Managers/LoopDataManager.swift b/Loop/Loop/Managers/LoopDataManager.swift
+index c9aef28..9763ac1 100644
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -135,6 +135,9 @@ final class LoopDataManager {
+             )
+         }
+ 
++        #if TESTFASSUNG // SPERRE-14
++        overrideIntentObserver = nil
++        #else
+         overrideIntentObserver = UserDefaults.appGroup?.observe(\.intentExtensionOverrideToSet, options: [.new], changeHandler: {[weak self] (defaults, change) in
+             guard let name = change.newValue??.lowercased(), let appGroup = UserDefaults.appGroup else {
+                 return
+@@ -166,6 +169,7 @@ final class LoopDataManager {
+             // Remove the override from UserDefaults so we don't set it multiple times
+             appGroup.intentExtensionOverrideToSet = nil
+         })
++        #endif
+ 
+         // Required for device settings in stored dosing decisions
+         UIDevice.current.isBatteryMonitoringEnabled = true
+@@ -249,6 +253,13 @@ final class LoopDataManager {
+         let newValue = lockedSettings.mutate { settings in
+             oldValue = settings
+             changes(&settings)
++            #if TESTFASSUNG || AUTOMATIK_GESPERRT // SPERRE-08
++            settings.dosingEnabled = false
++            #endif
++            #if TESTFASSUNG // SPERRE-18
++            settings.scheduleOverride = nil
++            settings.preMealOverride = nil
++            #endif
+         }
+ 
+         guard oldValue != newValue else {
+diff --git a/Loop/Loop/Managers/ServicesManager.swift b/Loop/Loop/Managers/ServicesManager.swift
+index 3fb788f..ba83b13 100644
+--- a/Loop/Loop/Managers/ServicesManager.swift
++++ b/Loop/Loop/Managers/ServicesManager.swift
+@@ -330,6 +330,9 @@ extension ServicesManager: ServiceDelegate {
+     }
+     
+     func deliverRemoteBolus(amountInUnits: Double) async throws {
++        #if TESTFASSUNG // SPERRE-09
++        throw BolusActionError.invalidBolus
++        #else
+         do {
+             
+             guard amountInUnits > 0 else {
+@@ -352,6 +355,7 @@ extension ServicesManager: ServiceDelegate {
+             await NotificationManager.sendRemoteBolusFailureNotification(for: error, amountInUnits: amountInUnits)
+             throw error
+         }
++        #endif
+     }
+     
+     enum BolusActionError: LocalizedError {
+diff --git a/Loop/Loop/Managers/WatchDataManager.swift b/Loop/Loop/Managers/WatchDataManager.swift
+index b2f8c8d..3cc0099 100644
+--- a/Loop/Loop/Managers/WatchDataManager.swift
++++ b/Loop/Loop/Managers/WatchDataManager.swift
+@@ -34,11 +34,15 @@ final class WatchDataManager: NSObject {
+     private let log = DiagnosticLog(category: "WatchDataManager")
+ 
+     private var watchSession: WCSession? = {
++        #if TESTFASSUNG // SPERRE-10
++        return nil
++        #else
+         if WCSession.isSupported() {
+             return WCSession.default
+         } else {
+             return nil
+         }
++        #endif
+     }()
+ 
+     private var lastSentSettings: LoopSettings?
+@@ -538,10 +542,14 @@ extension WatchDataManager: WCSessionDelegate {
+     }
+ 
+     func sessionDidDeactivate(_ session: WCSession) {
++        #if TESTFASSUNG // SPERRE-19
++        watchSession = nil
++        #else
+         lastSentSettings = nil
+         watchSession = WCSession.default
+         watchSession?.delegate = self
+         watchSession?.activate()
++        #endif
+     }
+ 
+     func sessionReachabilityDidChange(_ session: WCSession) {
+diff --git a/Loop/Loop/Plugins/PluginManager.swift b/Loop/Loop/Plugins/PluginManager.swift
+index a254d26..67d22ad 100644
+--- a/Loop/Loop/Plugins/PluginManager.swift
++++ b/Loop/Loop/Plugins/PluginManager.swift
+@@ -39,6 +39,9 @@ class PluginManager {
+     
+ 
+     func getPumpManagerTypeByIdentifier(_ identifier: String) -> PumpManagerUI.Type? {
++        #if TESTFASSUNG // SPERRE-01
++        return nil
++        #else
+         for bundle in pluginBundles {
+             if let name = bundle.object(forInfoDictionaryKey: LoopPluginBundleKey.pumpManagerIdentifier.rawValue) as? String, name == identifier {
+                 do {
+@@ -61,6 +64,7 @@ class PluginManager {
+             }
+         }
+         return nil
++        #endif
+     }
+ 
+     var availablePumpManagers: [PumpManagerDescriptor] {

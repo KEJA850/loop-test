@@ -1,0 +1,14 @@
+{
+ "bruecke": 1,
+ "auftrag": "pumpe_loeschen",
+ "nummer": "00000C56-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "basis": 412,
+ "danach": {
+  "folge": 119,
+  "inhalt": null
+ },
+ "inhalt": {
+  "id": "0000020a-7a52-4c0b-9a57-0d1e5b7c2a11"
+ }
+}

@@ -1,0 +1,8 @@
+ende.abdruck: text wie abdruck
+ende.bestaetigt: ja oder nein
+ende.um: text wie zeitpunkt
+ende: … | null
+format: genau 1
+zuletzt.inhalt: irgendwelche Felder
+zuletzt.um: text wie zeitpunkt
+zuletzt: … | null

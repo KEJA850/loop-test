@@ -1,0 +1,4 @@
+// Mitgelieferter Eintrag um 10 Minuten verschoben, Vergleich bleibt: eingabe und loop.berechnet wandern in der Datei mit
+import { seite, ende } from './gemein.mjs';
+const r = await seite(`lage("normal");const e=()=>datenDatei().eintraege.find(e=>e.id==="1"),f=x=>[x.zeit,x.eingabe,x.loop&&x.loop.berechnet,x.loop&&x.loop.zucker_zeit].map(t=>t&&t.slice(11,16));R.vor=f(e());k("tab","verlauf");k("oeffne","1");k("aendern");k("zeit","eintrag");k("vor","+5");k("vor","+5");k("zeitok");k("fragen");k("ja");R.nach=f(e());`);
+ende([['Mahlzeit 10:42 auf 10:32 geändert, der Vergleich bleibt (T17: „eingabe bleibt dabei stehen“)', `eingabe ${r.vor[1]}, loop.berechnet ${r.vor[2]}, loop.zucker_zeit ${r.vor[3]}`, `eingabe ${r.nach[1]}, loop.berechnet ${r.nach[2]}, loop.zucker_zeit ${r.nach[3]}`, r.vor[1] === r.nach[1] && r.vor[2] === r.nach[2]]]);

@@ -1,0 +1,7 @@
+import { beweis } from './starter.mjs';
+await beweis('Zurück und Abbrechen werfen Getipptes ohne Nachfrage weg', async c => c.js(`(()=>{const o=[];kleid('klar');const p=(was,erwartet,weg,offen)=>{nu(was.startsWith('Finger')?'alt':'normal');weg();const f=S.frage?.titel||'';o.push({was,erwartet,geliefert:(f?'Frage „'+f+'“':'keine Frage')+', '+offen(),gut:!!f})};
+ p('Eintragen (zum Vergleich): 45 g getippt, Abbrechen','Frage „Eingabe verwerfen?“',()=>{kl('eintragen');ti('45');kl('abbrechen')},()=>'Blatt '+S.blatt);
+ p('Neues Lieblingsessen: „Omas Kartoffelgratin“, 65 g, langsam getippt, Zurück','Frage „Eingabe verwerfen?“ wie bei Eintragen und Deine Werte',()=>{kl('eintragen');kl('essen');kl('favneu');eing('favname','Omas Kartoffelgratin');ti('65');kl('favtempo','langsam');kl('zuessen')},()=>{const b=S.blatt;if(S.frage)return 'Eingabe noch da';kl('favneu');return 'Blatt '+b+', beim erneuten Öffnen Name „'+T.querySelector('input').value+'“, Gramm „'+S.favg+'“'});
+ p('Lieblingsessen ändern: Pizza auf 95 g, Zurück','Frage „Eingabe verwerfen?“',()=>{kl('eintragen');kl('essen');kl('favliste');kl('favoeffne','2');ti('95');kl('zuessen')},()=>'Pizza steht auf '+W.fav.find(f=>f.n==='Pizza').g+' g');
+ p('Fingertest 115 getippt, 30 Min. zurück, Abbrechen','Frage „Eingabe verwerfen?“',()=>{kl('fingertest');ti('115');kl('zeit','eintrag');kl('vor','30');kl('zeitok');kl('abbrechen')},()=>'Blatt '+S.blatt+', gespeicherte Fingertests '+fingerTests().length);
+ return o})()`));

@@ -1,0 +1,68 @@
+Submodule Loop contains modified content
+diff --git a/Loop/Loop/Managers/DeviceDataManager.swift b/Loop/Loop/Managers/DeviceDataManager.swift
+index cabca1e..3bee377 100644
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -569,8 +569,12 @@ final class DeviceDataManager {
+ 
+         self.log.default("Asserting current pump data")
+         guard let pumpManager = pumpManager else {
++            #if TESTFASSUNG // PFLICHT-02-1
++            Mitlaufdurchgang.fordereAn(self.loopManager)
++            #else
+             // Run loop, even if pump is missing, to ensure stored dosing decision
+             self.loopManager.loop()
++            #endif
+             return
+         }
+ 
+diff --git a/Loop/Loop/Managers/LoopDataManager.swift b/Loop/Loop/Managers/LoopDataManager.swift
+index c9aef28..0a924bf 100644
+--- a/Loop/Loop/Managers/LoopDataManager.swift
++++ b/Loop/Loop/Managers/LoopDataManager.swift
+@@ -2614,3 +2614,45 @@ extension LoopDataManager: ServicesManagerDelegate {
+     }
+     
+ }
++
++#if TESTFASSUNG // PFLICHT-02-2
++// MARK: - Loop Test (Bauplan T15, T16). Steht hier, weil die Zwischenwerte nur in dieser Datei erreichbar sind.
++extension LoopDataManager {
++    /// Loop hat neue Dosen, neues Essen oder neue Werte: Alles neu rechnen, sobald das naechste Mal jemand fragt.
++    ///
++    /// Den Trend laesst Loop stehen, bis ein neuer Sensorwert kommt. Das bleibt so.
++    /// - Parameter alles: Falsch, wenn sich nichts geaendert hat oder nur eine laufende Pause laenger geworden ist.
++    func mitlaufVergiss(alles: Bool) {
++        dataAccessQueue.async {
++            self.mitlaufLeere(alles: alles)
++            if alles {
++                self.notify(forChange: .insulin)
++            }
++        }
++    }
++
++    /// Loops Stand, frisch gerechnet. Er gilt nur in `lies`, dazwischen kommt nichts anderes dran.
++    /// - Parameters:
++    ///   - alles: Vor einem Vorschlag immer wahr.
++    ///   - fehler: Nur der von jetzt. In `state.error` stuende sonst auch noch der vom letzten Durchgang.
++    func mitlaufStand(alles: Bool, _ lies: @escaping (_ state: LoopState, _ fehler: LoopError?) -> Void) {
++        dataAccessQueue.async {
++            self.mitlaufLeere(alles: alles)
++            let (_, fehler) = self.update(for: .getLoopState)
++            lies(LoopStateView(loopDataManager: self, updateError: fehler), fehler)
++            if alles {
++                self.notify(forChange: .insulin)
++            }
++        }
++    }
++
++    private func mitlaufLeere(alles: Bool) {
++        dispatchPrecondition(condition: .onQueue(dataAccessQueue))
++        if alles {
++            // Leert ueber `didSet` auch Essen, Rueckschau und Vorhersage.
++            insulinCounteractionEffects = []
++        }
++        clearCachedInsulinEffects()
++    }
++}
++#endif

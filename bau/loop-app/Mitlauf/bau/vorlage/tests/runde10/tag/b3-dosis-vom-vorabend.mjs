@@ -1,0 +1,6 @@
+import { beweis } from './lauf.mjs';
+await beweis('Vergessene Dosis vom Vorabend oder frühen Morgen lässt sich nicht eintragen', `
+for(const [n,h] of [["gestern 21:41",15],["heute 05:41",7]]){lage("normal");k("eintragen");tipp("60");k("feld","dosis");tipp("5");k("zeit","eintrag");for(let i=0;i<h;i++)k("vor","+60");const hin=T.querySelector(".blatt .rumpf .leise").innerText;k("zeitok");k("fragen");k("ja");const e=datenDatei().eintraege.find(x=>x.id===String(W.eintraege[0].id));
+pruefe("5 IE und 60 g von "+n+", "+h+" mal „−1 h“",n,e.zeit.slice(5,16).replace("T"," ")+" in der Datei. Dort steht nur: "+hin,e.zeit===iso(JETZT-h*60));}
+lage("normal");k("eintragen");k("art","Nur Essen");tipp("15");k("hypo");const satz=T.querySelector("[data-tu=hypo] .leise").innerText;k("zeit","eintrag");for(let i=0;i<10;i++)k("vor","+60");k("zeitok");k("fragen");{const e=datenDatei().eintraege.find(x=>x.id===String(W.eintraege[0].id));pruefe("15 g gegen Unterzucker von heute 02:41. Am Schalter steht: „"+satz+"“","02:41",e.zeit.slice(11,16)+" in der Datei",e.zeit===iso(JETZT-600));}
+lage("normal");k("eintragen");k("art","Pumpe");k("pumpe","Pausiert");k("zeit","eintrag");for(let i=0;i<15;i++)k("vor","+60");k("zeitok");k("fragen");k("ja");pruefe("Gegenprobe: Pause von gestern 21:41","geht",P().at(-1),/12-22T21:41/.test(P().join()));`);

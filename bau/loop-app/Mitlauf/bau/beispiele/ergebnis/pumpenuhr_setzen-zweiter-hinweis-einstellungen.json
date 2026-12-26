@@ -1,0 +1,16 @@
+{
+ "stand": 413,
+ "merker": {
+  "uhr_antwort": {
+   "um": "2027-03-29T11:00:00.000+02:00",
+   "iphone_abstand": 120,
+   "vom_hinweis": false,
+   "nachgefragt": false
+  },
+  "aenderung_fehlt": null
+ },
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

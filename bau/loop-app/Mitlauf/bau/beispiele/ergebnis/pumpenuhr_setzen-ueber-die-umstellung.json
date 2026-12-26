@@ -1,0 +1,24 @@
+{
+ "pumpenuhr": [
+  {
+   "abstand": 65,
+   "ab": "2027-03-20T09:10:22.500+01:00",
+   "eingabe": "2027-03-28T08:00:12.300+02:00",
+   "nur": false
+  }
+ ],
+ "stand": 413,
+ "merker": {
+  "uhr_antwort": {
+   "um": "2027-03-28T08:00:12.300+02:00",
+   "iphone_abstand": 60,
+   "vom_hinweis": false,
+   "nachgefragt": false
+  },
+  "aenderung_fehlt": null
+ },
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

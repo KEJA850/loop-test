@@ -1,0 +1,2 @@
+# T7: Mit gesperrter Automatik laufen nur unsere eigenen Tests aus Mitlauf/Tests/Fertig. Je Klasse eine Zeile, gestartet wird genau, was hier steht. Fehlt eine, ist die Vorprüfung rot. Was die Automatik braucht, steht dort in #if !AUTOMATIK_GESPERRT.
+muss GeraeteTests 1

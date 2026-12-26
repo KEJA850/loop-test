@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Mitlauf-App, Vorlage 6</title>
+<style>
+/*SEITE*/
+/*PC*/
+</style>
+</head>
+<body>
+<div class="seite">
+  <header class="kopf">
+    <div><h1>Mitlauf-App, sechste Vorlage</h1><p>Alle Werte sind erfunden. Tipp im Telefon herum wie auf einem echten iPhone. Das Aussehen änderst du unten bei „Einstellungen“.</p></div>
+  </header>
+  <main class="buehne">
+    <div class="telefon" id="telefon"></div>
+    <aside class="neben">
+      <h2>Direkt zu einem Bildschirm</h2>
+      <ol id="sprung"></ol>
+      <h2><label for="lage">Situation ausprobieren</label></h2>
+      <select id="lage"><option value="normal">Alles normal</option><option value="alt">Sensor liefert keine neuen Werte</option><option value="steigt3">Zucker steigt sehr schnell ⇈</option><option value="steigt2">Zucker steigt schnell ↑</option><option value="steigt">Zucker ist hoch und steigt ↗</option><option value="sinkt1">Zucker sinkt ↘</option><option value="sinkt">Zucker sinkt schnell ↓</option><option value="sinkt3">Zucker sinkt sehr schnell ⇊</option><option value="niedrig">Zucker ist tief und sinkt ↘</option><option value="ohnepfeil">Zucker ohne Pfeil</option><option value="tief">Sensor zeigt TIEF</option><option value="hoch">Sensor zeigt HOCH</option><option value="keinsensor">Noch kein Sensor</option><option value="nichtda">Sensor wird nicht gefunden</option><option value="leer">Erster Tag, noch keine Einträge</option><option value="lernt">Erste 24 Stunden, kein Vergleich</option><option value="null">Loop schlägt 0 IE vor, Zucker fällt</option><option value="null2">Loop schlägt 0 IE vor, Zucker passt</option><option value="null3">Loop schlägt 0 IE vor, Zucker etwas niedrig</option><option value="null4">Loop schlägt 0 IE vor, zu wenig nötig</option><option value="fehler">Speichern klappt beim ersten Mal nicht</option><option value="export">Datei lässt sich nicht erstellen</option><option value="senden">Drei Tage nichts gesendet</option><option value="unklar">Loop kann gerade nicht rechnen</option><option value="waermt">Neuer Sensor wärmt auf</option><option value="gesperrt">Bluetooth nur für Loop Test nicht erlaubt</option><option value="bluetooth">Bluetooth ist aus</option><option value="stumm">Mitteilungen sind aus</option><option value="uhr">Uhr am iPhone stimmt nicht</option><option value="sommer">Zeitumstellung oder Reise</option><option value="vergessen">Zucker steigt, nichts eingetragen</option><option value="update">Zeit für ein Update</option><option value="ablauf">App läuft bald ab</option><option value="luecke">Letzte Änderung fehlt vielleicht</option><option value="unlesbar">Einträge lassen sich nicht lesen</option><option value="rechnet">Loop rechnet noch</option><option value="abgleich">„Wirkt noch“ ist noch nicht gerechnet</option><option value="langsam">Speichern dauert lange</option><option value="doppelt">War schon gespeichert</option><option value="abgelehnt">Eingabe wird nicht angenommen</option><option value="nacht">Rückfrage bleibt über Nacht offen</option></select>
+      <h2>Das bekommst du als eigene Datei</h2>
+      <pre id="notizdatei" tabindex="0" aria-label="Notizen-Datei"></pre>
+      <details class="datei"><summary>Daten-Datei ansehen</summary><pre id="datendatei" tabindex="0" aria-label="Daten-Datei"></pre></details>
+      <h2>Hintergrund ausprobieren</h2>
+      <div class="beispiele" id="beispiele"><button>Berge</button><button>Abendmeer</button><button>Ohne</button></div>
+      <h2>Farben, in jedem Design gleich</h2>
+      <div class="farben">
+        <div><i style="background:#1C5DBD"></i><span>Blau: deine Dosis</span></div>
+        <div><i style="background:#7A3B9E"></i><span>Lila: Loops Vorschlag</span></div>
+      </div>
+    </aside>
+  </main>
+  <input type="file" id="galerie" accept="image/*" hidden>
+  <section class="reihe"><h2>Alle Bildschirme auf einen Blick</h2><div class="klein" id="klein"></div></section>
+</div>
+<script>
+
+//GESPIELT
+//REGELN
+</script>
+</body>
+</html>

@@ -1,0 +1,1334 @@
+{
+ "Fingertest: Speichern scheitert still": [
+  "b16-jedes-speichern.mjs"
+ ],
+ "Dasselbe Essen nur 10 Minuten": [
+  "b2-essen-zweimal.mjs"
+ ],
+ "Rat ohne Knopf": [
+  "b10-rat-ohne-knopf.mjs"
+ ],
+ "Ganze Mahlzeit doppelt: Rat zu Korrektur": [
+  "b1-doppelt-rat.mjs"
+ ],
+ "Abbruch zu spät gilt nicht als offen": [
+  "b4-abbruch-berichtigen-vergessen.mjs"
+ ],
+ "Normale Rate von heute statt von damals": [
+  "a3-gegenproben.mjs"
+ ],
+ "Warnung vor Bearbeiten fehlt": [
+  "b7-basalraten-nur-anschauen.mjs"
+ ],
+ "Vergleich bleibt ohne das Essen": [
+  "b12-nicht-gegessen-mehr.mjs"
+ ],
+ "Abbruchzeit wandert": [
+  "b5-abbruchzeit-wandert.mjs"
+ ],
+ "Bluetooth aus wird bei der Suche nicht genannt": [
+  "b6-bluetooth-aus-suche.mjs"
+ ],
+ "„sinkt schnell“ beim falschen Pfeil": [
+  "b17-sieben-pfeile.mjs"
+ ],
+ "Abbruchzeit wandert beim Artwechsel": [
+  "a1-zeiten-zufall.mjs"
+ ],
+ "Dosis kam nie an: Weg fehlt": [
+  "b2-dosis-kam-nie-an.mjs"
+ ],
+ "Alte Pause neu eintragen": [
+  "b9-tag-danach.mjs"
+ ],
+ "Sofortteil zu wenig ohne Hinweis": [
+  "b3-menge-passt-nicht.mjs"
+ ],
+ "Rat zu fehlendem Knopf „Vorzeitig beendet“": [
+  "b5-rat-ohne-knopf.mjs"
+ ],
+ "Uhr umstellen ohne Warnung": [
+  "a1-kleine-texte.mjs"
+ ],
+ "Ab 3 Minuten fehlt": [
+  "a2-steuergeraet.mjs"
+ ],
+ "Prozent springt immer wieder an": [
+  "a2-steuergeraet.mjs"
+ ],
+ "Marke bleibt nach 24 Stunden": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "0 IE/h gilt als offen": [
+  "a1-tabelle-pausen.mjs"
+ ],
+ "Abbruch und Pause auf die Minute": [
+  "b8-aendern.mjs"
+ ],
+ "Menge passt nicht: verlangt statt bittet": [
+  "b3-frage-verlangt-danach-nichts.mjs"
+ ],
+ "„Läuft wieder“: alte Pause neu eintragen": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Gegen Unterzucker fragt nach": [
+  "b5-dasselbe-essen-nur-essen.mjs"
+ ],
+ "„Nichts verstellen“ fehlt": [
+  "a1-tabelle-pumpenuhr.mjs"
+ ],
+ "Bewertung: Speichern scheitert still": [
+  "b16-jedes-speichern.mjs"
+ ],
+ "Gleiche Gramm nicht beachtet": [
+  "b2-essen-zweimal.mjs"
+ ],
+ "Uhr des iPhones statt der Pumpe": [
+  "b13-normal-andere-pumpenuhr.mjs"
+ ],
+ "Ändern nur 6 Stunden zurück": [
+  "b2-vorabend-aendern.mjs"
+ ],
+ "Abbruch nach geplantem Ende still": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Höchste Rate nur beim Beginn": [
+  "beweis_a_hoechste_spaeter.mjs"
+ ],
+ "Neue Basalzeile 6 Stunden später": [
+  "b6-achtzehn-basalraten.mjs"
+ ],
+ "Abbruch am geplanten Ende geht durch": [
+  "b2-abbruch-am-ende.mjs"
+ ],
+ "Unveränderter Abbruch gilt als geändert": [
+  "a3-gegenproben.mjs"
+ ],
+ "Zahl ohne Pfeil gilt als Messbereich": [
+  "b13-ohne-pfeil.mjs"
+ ],
+ "Messzeit oben fehlt": [
+  "b18-kein-ring.mjs"
+ ],
+ "„Gegen Unterzucker“ still weg": [
+  "b8-gegen-unterzucker-weg.mjs"
+ ],
+ "Dosis genau beim Beginn der Pause": [
+  "a2-dosen-in-der-pause.mjs"
+ ],
+ "Alte Pause neu eintragen, beim Nachtrag": [
+  "a2-dosen-in-der-pause.mjs"
+ ],
+ "Hinweis schon in den ersten Minuten": [
+  "a3-abbruch.mjs"
+ ],
+ "Pause im verschobenen Bolus verschwiegen": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Sperrbildschirm ohne Wort": [
+  "b2-sperrbild-wort.mjs"
+ ],
+ "Hinweis ab 20 IE erst über 20": [
+  "a2-steuergeraet.mjs"
+ ],
+ "100 % weniger gilt nicht als kein Basal": [
+  "a2-steuergeraet.mjs"
+ ],
+ "Pause läuft: frühere Dosis verschwiegen": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "50 % weniger gilt als 0": [
+  "a1-tabelle-pausen.mjs"
+ ],
+ "Frage zum Abbruch auf die Minute": [
+  "b8-fuenf-minuten-raster.mjs"
+ ],
+ "Zwei Boli in derselben Minute": [
+  "b3-frage-verlangt-danach-nichts.mjs"
+ ],
+ "Löschen verschweigt Dosen in der Pause": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Eigenes Tempo springt": [
+  "b4-tempo-springt.mjs"
+ ],
+ "Hinweis nennt die 2 Minuten nicht": [
+  "b3-hinweis-ohne-grenze.mjs"
+ ],
+ "Pumpenuhr: Speichern scheitert still": [
+  "b16-jedes-speichern.mjs"
+ ],
+ "Dosis nur 6 Stunden zurück": [
+  "a2-dosen-in-der-pause.mjs"
+ ],
+ "Ausschalten sagt nichts": [
+  "b7-verzoegert-aus.mjs"
+ ],
+ "Pausenhinweis ohne Uhrzeit": [
+  "b6-pausenhinweis-ohne-uhrzeit.mjs"
+ ],
+ "Gestern fehlt": [
+  "b5-tag-fehlt.mjs"
+ ],
+ "Essenszeit still weg": [
+  "b9-essenszeit-verloren.mjs"
+ ],
+ "„Uhrzeit hinzufügen“ rutscht aus dem Bild": [
+  "b6-achtzehn-basalraten.mjs"
+ ],
+ "Laufende Pause gilt nicht als offen": [
+  "b3-laufende-pause.mjs"
+ ],
+ "Rat „Läuft wieder“ ohne Knopf": [
+  "b8-rat-ohne-knopf.mjs"
+ ],
+ "55 heißt nicht tief": [
+  "b4-tiefer-wert.mjs"
+ ],
+ "Loop schlägt trotz ⇊ etwas vor": [
+  "b20-fallend-null.mjs"
+ ],
+ "Pause verschweigt Dosen": [
+  "a2-dosen-in-der-pause.mjs"
+ ],
+ "„Noch offen“ fehlt neben Loops Zahl": [
+  "b6-noch-offen-fehlt.mjs"
+ ],
+ "Laufende Pause gilt als zu alt": [
+  "a2-dosen-in-der-pause.mjs"
+ ],
+ "Beginn verschoben, Menge passt nicht": [
+  "a3-abbruch.mjs"
+ ],
+ "Falscher Hinweis durch gerundete Dauer": [
+  "a3-abbruch.mjs"
+ ],
+ "Insulin nur einmal berichtigt": [
+  "b3-insulin-dreimal.mjs"
+ ],
+ "Hilfe zu anderen Zahlen fehlt": [
+  "a2-steuergeraet.mjs"
+ ],
+ "Bluetooth aus: Satz zum neuen Sensor": [
+  "b6-bluetooth-suche.mjs"
+ ],
+ "Nächste Dosis verschweigt die Dosis in der Pause": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "100 % weniger verschweigt Dosen": [
+  "b7-wortlaut.mjs"
+ ],
+ "Ende der Pause auf die Minute": [
+  "a1-tabelle-pausen.mjs"
+ ],
+ "5 Minuten gelten als dasselbe": [
+  "a1-tabelle-pausen.mjs"
+ ],
+ "Abbruch nach der Pause getippt, Blatt schweigt": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Dauer der Pause: Weg fehlt": [
+  "a1-am-rand.mjs"
+ ],
+ "„Seit wann“ steht nach dem Umstellen auf Testbeginn": [
+  "a1-tabelle-pumpenuhr.mjs"
+ ],
+ "Große Anzeige ohne Rat": [
+  "b6-grosse-anzeige-satz.mjs"
+ ],
+ "Frage geht beim Verlassen verloren": [
+  "b16-jedes-speichern.mjs"
+ ],
+ "Dosis in der Pause ohne Hinweis": [
+  "b5-dosis-in-der-pause.mjs"
+ ],
+ "Abbruch passt nicht, ohne Hinweis": [
+  "b11-pause-frage-nennt-abbruch.mjs"
+ ],
+ "Pausenfehler sagt „nichts mehr zu tun“": [
+  "b7-pen-in-laufender-pause.mjs"
+ ],
+ "Verzögert getippt, still weg": [
+  "b3-verzoegert-zuerst.mjs"
+ ],
+ "Lange Frage läuft aus dem Bild": [
+  "b10-frage-zu-hoch.mjs"
+ ],
+ "Essen lässt sich nicht herausnehmen": [
+  "b1-nicht-gegessen.mjs"
+ ],
+ "Pen beim Pausenfehler vergessen": [
+  "b4-pen-verwechselt.mjs"
+ ],
+ "Späteres Umstellen nicht erwähnt": [
+  "b7-pumpe-spaeter-umgestellt.mjs"
+ ],
+ "Doppelpfeil falsch herum": [
+  "b17-sieben-pfeile.mjs"
+ ],
+ "Dosiszeit springt beim Hin und Her": [
+  "b1-zeit-springt.mjs"
+ ],
+ "„Läuft wieder“ verschweigt Dosen": [
+  "a2-dosen-in-der-pause.mjs"
+ ],
+ "Offener Abbruch fehlt neben Loops Zahl": [
+  "a5-offener-abbruch.mjs"
+ ],
+ "Unmögliche Menge ohne Hinweis": [
+  "b3-menge-passt-nicht.mjs"
+ ],
+ "Geplantes Ende als vorzeitiges Ende": [
+  "b4-vorzeitig-beendet-am-ende.mjs"
+ ],
+ "Leere Liste alter Werte": [
+  "a1-kleine-texte.mjs"
+ ],
+ "Umstellen bei 5 Minuten Unterschied": [
+  "a2-steuergeraet.mjs"
+ ],
+ "Prozent ist nicht vorausgewählt": [
+  "a2-steuergeraet.mjs"
+ ],
+ "Marke fehlt auf Heute und im Verlauf": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Nächste Dosis: nur 6 Stunden ab der Dosis": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "0 IE/h: Eintrag schweigt": [
+  "b2-hundert-prozent.mjs"
+ ],
+ "Beginn der Pause mit 4 Minuten Spielraum": [
+  "a1-tabelle-pausen.mjs"
+ ],
+ "Abbruch hinter dem Ende: Eintrag schweigt": [
+  "b3-frage-verlangt-danach-nichts.mjs"
+ ],
+ "„Läuft wieder“ kennt nur das Ende": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Dasselbe Essen als „Nur Essen“": [
+  "b5-dasselbe-essen-nur-essen.mjs"
+ ],
+ "„Seit wann“ steht immer auf jetzt": [
+  "a1-tabelle-pumpenuhr.mjs"
+ ],
+ "20 IE: falsche Quelle": [
+  "a1-kleine-saetze.mjs"
+ ],
+ "Verstopfter Pod: Satz fehlt": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Verstopfter Pod: nur 35 Minuten": [
+  "a4-verstopfter-pod.mjs"
+ ],
+ "Verstopfter Pod: ohne Grenze": [
+  "a4-verstopfter-pod.mjs"
+ ],
+ "Verstopfter Pod: auch beim Pen": [
+  "a4-verstopfter-pod.mjs"
+ ],
+ "Verstopfter Pod: offene Dosis nochmal": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Verstopfter Pod: 100 % weniger schweigt": [
+  "a4-verstopfter-pod.mjs"
+ ],
+ "Essen beim Ändern: keine Nachfrage": [
+  "a5-essen-beim-aendern.mjs"
+ ],
+ "Essen beim Ändern: jedes Mal": [
+  "a5-essen-beim-aendern.mjs"
+ ],
+ "Liste trennt Tag und Uhrzeit": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Pause zuerst: Satz zum Pod fehlt": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Nur drei Einträge auf Heute": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Dieselbe Pause doppelt genannt": [
+  "a2-tabelle-alter-und-abbruch.mjs"
+ ],
+ "Satz zum Pod fehlt beim Ändern": [
+  "b6-pod-hinweis-reihenfolge.mjs"
+ ],
+ "Satz zum Pod bei jedem Ändern": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "100 % zuerst: Rückfrage zur Dosis schweigt": [
+  "a1-tabelle-pausen.mjs"
+ ],
+ "100 % zuerst: Bolus läuft hinein, Rückfrage schweigt": [
+  "a1-tabelle-reihenfolge.mjs"
+ ],
+ "100 %: Eintrag des Bolus schweigt": [
+  "b1-hundert-prozent-und-verzoegert.mjs"
+ ],
+ "100 %: zu später Abbruch verschwiegen": [
+  "b7-wortlaut.mjs"
+ ],
+ "Neuer Stand zuerst: „Weniger“ schweigt": [
+  "b7-neue-basalrate-zuerst.mjs"
+ ],
+ "Neuer Stand zuerst: Bolus schweigt": [
+  "b7-neue-basalrate-zuerst.mjs"
+ ],
+ "Neuer Stand: Eintrag schweigt": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Neuer Stand auf die Minute": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Zurückgenommener Stand zählt": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Pumpenuhr beendet nichts": [
+  "a1-tabelle-reihenfolge.mjs"
+ ],
+ "Gleiche Minute: Reihenfolge nach dem Eintragen": [
+  "a4-tabelle-gleiche-minute.mjs"
+ ],
+ "Kurve zeigt nur eine von zwei Dosen": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Marke verdeckt die Bewertung": [
+  "b2-verlauf-wartet-auf-bewertung.mjs"
+ ],
+ "Pumpe geht anders: Uhrzeitwahl schweigt": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "Pumpe geht anders: Speicher der Pumpe ohne Hinweis": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "Pumpe geht anders: gerechnet mit jetzt": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "Pumpe geht anders: ab 5 Minuten": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "Zeilen: Uhr der Pumpe nicht genannt": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "In Schritten umgestellt": [
+  "b1-pumpe-in-schritten-umgestellt.mjs"
+ ],
+ "5 Minuten berichtigt gilt als umgestellt": [
+  "a1-tabelle-pumpenuhr.mjs"
+ ],
+ "Kein Datum ab dem dritten Tag": [
+  "b2-seit-vor-drei-tagen.mjs"
+ ],
+ "„um 20. Dezember“": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "„von 20. Dezember“": [
+  "a1-tabelle-uhrzeiten.mjs"
+ ],
+ "Zweimal berichtigt: echter Stand weg": [
+  "beweis_1_zweimal_berichtigt.mjs"
+ ],
+ "Noch nie gesendet: nichts": [
+  "b3-neu-seitdem-nichts.mjs"
+ ],
+ "Verzögert: schon abgegeben?": [
+  "b4-verzoegert-schon-abgegeben.mjs"
+ ],
+ "Hilfe: oft mehr als an der Pumpe": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Rückfrage ändert schon etwas": [
+  "b2-rueckfrage-aendert-nichts.mjs"
+ ],
+ "Pod: Eintrag schweigt": [
+  "b8-satz-zum-pod-im-eintrag.mjs"
+ ],
+ "Pod im Eintrag: auch nach einem Tag": [
+  "b8-satz-zum-pod-im-eintrag.mjs"
+ ],
+ "Pod im Eintrag: auch beim Pen": [
+  "b8-satz-zum-pod-im-eintrag.mjs"
+ ],
+ "Pod: zweite Pause nennt die Dosis nochmal": [
+  "b8-satz-zum-pod-im-eintrag.mjs"
+ ],
+ "Rückfrage vergleicht die Texte nicht": [
+  "b9-drei-boli.mjs"
+ ],
+ "Rückfrage: weggefallene Hinweise fehlen": [
+  "b9-drei-boli.mjs"
+ ],
+ "Durchspielen verändert die Einträge": [
+  "a5-rueckfrage-nennt-alle.mjs"
+ ],
+ "Pumpenuhr nennt die anderen nicht": [
+  "a5-rueckfrage-nennt-alle.mjs"
+ ],
+ "Genannt, aber ohne den Satz zum Pod": [
+  "a3-frage-und-danach.mjs"
+ ],
+ "Löschfrage nennt die anderen nicht": [
+  "b9-drei-boli.mjs"
+ ],
+ "Fingertest gelöscht, Dosis ohne Uhrzeit": [
+  "b9-drei-boli.mjs"
+ ],
+ "Neuer Stand in derselben Minute wie der Bolus, Bolus zuerst": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Neuer Stand in derselben Minute wie der Bolus, Stand zuerst": [
+  "a2-sonderfaelle.mjs"
+ ],
+ "Vorschau nur für die Pumpe": [
+  "b1-pen-aendert-nichts.mjs"
+ ],
+ "Zwei Umstellungen: 1 Minute sperrt": [
+  "b2-eine-minute-ueberschneidung.mjs"
+ ],
+ "Zwei Umstellungen: 1 Minute sperrt, andersherum": [
+  "b2-eine-minute-ueberschneidung.mjs"
+ ],
+ "Zwei offene Abbrüche, nur einer genannt": [
+  "b3-zwei-offene-abbrueche.mjs"
+ ],
+ "Gekürzte Umstellung ohne Knopf": [
+  "b6-umstellungen-hintereinander.mjs"
+ ],
+ "„Fällt weg“, obwohl noch etwas dasteht": [
+  "b4-hinweis-faellt-nicht-weg.mjs"
+ ],
+ "Offene Abbrüche nicht nach Uhrzeit": [
+  "a4-offene-abbrueche-der-reihe-nach.mjs"
+ ],
+ "Genannt gilt nach der Uhrzeit": [
+  "b5-gleiche-minute-nicht-genannt.mjs"
+ ],
+ "Pen: andere Dosis in der Pause verschwiegen": [
+  "a1-ankuendigung-stimmt.mjs"
+ ],
+ "Rat zum Umstellen, der Abbruch ist schon offen": [
+  "a1-gilt-dosis.mjs"
+ ],
+ "Pumpenuhr eben beantwortet, Satz mit altem Stand": [
+  "beweis_1_deine_pumpe_zeigt.mjs"
+ ],
+ "Dosis und Pause in derselben Minute, Pod verschwiegen": [
+  "a1-ankuendigung-stimmt.mjs"
+ ],
+ "Art ohne Text nicht speicherbar": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Zuletzt geändert: das zuletzt Getippte": [
+  "a1-zufall-vorher.mjs"
+ ],
+ "„zeigt“ statt „zeigte da“": [
+  "beweis_1_deine_pumpe_zeigt.mjs"
+ ],
+ "Zuletzt geändert, obwohl gleich": [
+  "a1-zufall-vorher.mjs"
+ ],
+ "Eigene ohne Text speicherbar": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Ende auch bei „Hilfe gebraucht“": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Art in der Notizen-Datei fehlt": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Art ohne Text steht in der Notizen-Datei": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Geändertes Ende überschreibt still": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Erstes Ende legt eine neue Zeile an": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Neuer Beginn überschreibt still": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Alte Zeile ohne geloescht": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Beginn anders als die Notiz": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Notiz gelöscht, Art bleibt": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Ende vor dem Beginn möglich": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Beginn nach dem Ende möglich": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Pod: Uhr der Pumpe nicht erwähnt": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Notiz nur 6 Stunden zurück": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Ausgeblendete Art fehlt in ihrer Notiz": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Durchgänge zählen als neu": [
+  "a3-durchgaenge.mjs"
+ ],
+ "Durchgang mit elf Stellen": [
+  "a3-durchgaenge.mjs"
+ ],
+ "Umstände fehlen in der Datei": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Durchgang: Werte falsch gezählt": [
+  "a3-durchgaenge.mjs"
+ ],
+ "Art still verworfen": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Ende still verworfen": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "Löschfrage verschweigt, was bleibt": [
+  "a1-tabelle-notiz-mit-art.mjs"
+ ],
+ "App verlassen, Art weg": [
+  "a2-regeln-der-notiz.mjs"
+ ],
+ "Pod: Dosis in der Pause gilt als davor": [
+  "b8-dosis-in-einer-frueheren-pause.mjs"
+ ],
+ "Rat zum Umstellen, obwohl sich nichts ändert": [
+  "b7-nichts-umgestellt.mjs"
+ ],
+ "Sport und Alkohol ohne Satz zum Vergleich": [
+  "b1-krank-notiert-tag-zaehlt-mit.mjs"
+ ],
+ "Satz zum Vergleich, obwohl der Tag markiert ist": [
+  "b8-tag-zaehlt-trotzdem.mjs"
+ ],
+ "Mehrere Tage in der Einzahl": [
+  "b8-tag-zaehlt-trotzdem.mjs"
+ ],
+ "Merken wird nicht vergessen": [
+  "b7-nach-zurueck-wie-vorher.mjs"
+ ],
+ "Merken: ein Ergebnis für alle": [
+  "a3-merken-aendert-keinen-text.mjs"
+ ],
+ "Pod: kein Fenster nach der Notiz": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod: Eintrag des Bolus schweigt": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod: Eintrag der Umstellung schweigt": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod zuerst: Rückfrage schweigt": [
+  "a1-gilt-dosis.mjs"
+ ],
+ "Pod in derselben Minute zählt": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Gelöschter Podwechsel zählt weiter": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Der letzte Podwechsel statt der erste": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Neuer Stand nach dem Podwechsel zählt noch": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Rat zu neuem Stand trotz früherem Podwechsel": [
+  "a2-gilt-pause.mjs"
+ ],
+ "Podwechsel löschen sagt nichts": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod: Abbruch nicht vorgewählt": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod: Ende nicht vorgewählt": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod: späterer Abbruch ohne Hinweis": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Pod: späteres Ende ohne Hinweis": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Laufende Pause: neuer Stand sagt nichts": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Fenster beginnt mit „Auch“": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Dasselbe Essen: nur das nächste zählt": [
+  "a4-dasselbe-essen-jede-reihenfolge.mjs"
+ ],
+ "Alte Antwort gilt nach „Zurück“": [
+  "b5-nach-nicht-gespeichert-falsche-antwort.mjs"
+ ],
+ "„Schon versucht“ bleibt nach der Pumpe hängen": [
+  "b7-nach-zurueck-wie-vorher.mjs"
+ ],
+ "Ende nach Tagen nur stundenweise": [
+  "b6-ende-nach-mehreren-tagen.mjs"
+ ],
+ "Tagesknöpfe beim Ende immer": [
+  "b9-tagesknoepfe-beim-ende.mjs"
+ ],
+ "Nichts wird gemerkt": [
+  "b3-rueckfrage-nach-90-tagen.mjs"
+ ],
+ "Weniger: Der neue Stand geht vor den Podwechsel": [
+  "a1-gilt-dosis.mjs"
+ ],
+ "Abbruch: Zeit nicht vorgewählt": [
+  "b7-wortlaut.mjs"
+ ],
+ "Bolus: Die Pause geht vor den früheren Podwechsel": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Bolus: neuer Stand geht vor 0 IE/h, egal wann": [
+  "a1-gilt-dosis.mjs"
+ ],
+ "Eintrag nennt die Pause statt den Podwechsel": [
+  "b3-spaeter-als-der-pod.mjs"
+ ],
+ "Rückfrage zur Pause nennt den Podwechsel nicht": [
+  "b3-spaeter-als-der-pod.mjs"
+ ],
+ "Nächster Bolus: Podwechsel nicht genannt": [
+  "b3-spaeter-als-der-pod.mjs"
+ ],
+ "Abbruch zu spät: Podwechsel nicht genannt": [
+  "b7-wortlaut.mjs"
+ ],
+ "Verstopft trotz neuem Pod": [
+  "b2-pod-dazwischen.mjs"
+ ],
+ "Verstopft trotz anderem Insulin": [
+  "a1-gilt-dosis.mjs"
+ ],
+ "0 IE/h gilt nach dem Podwechsel weiter": [
+  "a2-gilt-pause.mjs"
+ ],
+ "0 IE/h: Dosen nach dem Podwechsel genannt": [
+  "b7-wortlaut.mjs"
+ ],
+ "Der spätere Bolus nennt den früheren trotz Podwechsel": [
+  "b7-wortlaut.mjs"
+ ],
+ "Zu spätes Ende: Fenster schweigt": [
+  "b4-pod-nachgetragen.mjs"
+ ],
+ "Zu spätes Ende: „Weniger“ bei neuem Stand vergessen": [
+  "b6-rat-befolgen.mjs"
+ ],
+ "Zu spätes Ende: fragt auch nach der Pause": [
+  "b6-rat-befolgen.mjs"
+ ],
+ "Zu spätes Ende: Rat führt in die Sperre": [
+  "b6-rat-befolgen.mjs"
+ ],
+ "Zu spätes Ende: alte neu eintragen": [
+  "b6-rat-befolgen.mjs"
+ ],
+ "Ende eintragen: neuer Stand nicht genannt": [
+  "b1-vorgeschlagene-zeit.mjs"
+ ],
+ "Ende eintragen: neuer Stand neben dem Podwechsel": [
+  "a2-gilt-pause.mjs"
+ ],
+ "„Damit endet“, obwohl der Podwechsel es war": [
+  "b7-wortlaut.mjs"
+ ],
+ "Ablösen: Podwechsel nicht genannt": [
+  "b7-wortlaut.mjs"
+ ],
+ "Löschen: „läuft dann weiter“ trotz Podwechsel": [
+  "b7-wortlaut.mjs"
+ ],
+ "Zweite Uhrzeit beim verstopften Pod": [
+  "b7-wortlaut.mjs"
+ ],
+ "Nur Text der Notiz geändert, Fenster kommt": [
+  "a1-tabelle-pod-gewechselt.mjs"
+ ],
+ "Krank ohne Ende: nur der erste Tag": [
+  "beweis_4_krank_ohne_ende.mjs"
+ ],
+ "Ende: eigene Eingabezeit geht verloren": [
+  "b1-ende-eingabe-bleibt.mjs"
+ ],
+ "Ende: Ablösen ohne Eingabezeit": [
+  "b1-ende-eingabe-bleibt.mjs"
+ ],
+ "Weitere IE: Reihenfolge wie eingetippt": [
+  "b2-reihenfolge-der-liste.mjs"
+ ],
+ "Fingertest löschen: Reihenfolge wie eingetippt": [
+  "b2-reihenfolge-der-liste.mjs"
+ ],
+ "Zucker steigt: „Es ist nichts eingetragen“": [
+  "b3-nichts-eingetragen.mjs"
+ ],
+ "Nach dem geplanten Ende: Eintrag nennt die Pause": [
+  "b1-abbruch-nach-plan.mjs"
+ ],
+ "Nach dem geplanten Ende: Fenster zum Podwechsel": [
+  "b4-nach-dem-geplanten-ende.mjs"
+ ],
+ "Nach dem geplanten Ende: Rückfrage verlangt Berichtigen": [
+  "b4-nach-dem-geplanten-ende.mjs"
+ ],
+ "Nach dem geplanten Ende: Blatt nennt die Pause": [
+  "b4-nach-dem-geplanten-ende.mjs"
+ ],
+ "Nachgespritzt: nur eine Stunde": [
+  "a2-alltag.mjs"
+ ],
+ "Wann isst du: nach der Dosis kein Satz": [
+  "a1-am-rand.mjs"
+ ],
+ "Wann isst du: beim Ändern der falsche Weg": [
+  "a1-am-rand.mjs"
+ ],
+ "Abbruch: immer „Der Rest“": [
+  "b3-der-rest-zaehlt.mjs"
+ ],
+ "Verzögert heißt „Abgegeben“": [
+  "b5-abgegeben-heisst-beginn.mjs"
+ ],
+ "Verzögert: „Wann war das?“": [
+  "b5-abgegeben-heisst-beginn.mjs"
+ ],
+ "Verzögert früher zu Ende: Weg fehlt": [
+  "b7-frueher-zu-ende.mjs"
+ ],
+ "Pause über 12 Stunden: Weg fehlt": [
+  "a1-am-rand.mjs"
+ ],
+ "Lange Pause nur mit Uhrzeit": [
+  "b4-lange-pause.mjs"
+ ],
+ "Pause: „Ja, umgestellt“": [
+  "a2-alltag.mjs"
+ ],
+ "Uhrzeit am Anschlag: kein Satz": [
+  "a1-am-rand.mjs"
+ ],
+ "Uhrzeit am Anschlag: Pause wie Dosis": [
+  "a1-am-rand.mjs"
+ ],
+ "Gramm fehlen: „Korrektur“ nicht genannt": [
+  "a1-am-rand.mjs"
+ ],
+ "0 IE: „Nur Essen“ nicht genannt": [
+  "a1-am-rand.mjs"
+ ],
+ "250 g: Weg fehlt": [
+  "a1-am-rand.mjs"
+ ],
+ "Loop-Wert außerhalb: Kevin nicht genannt": [
+  "a1-am-rand.mjs"
+ ],
+ "Notiz voll: kein Satz": [
+  "a1-am-rand.mjs"
+ ],
+ "Unterzucker: Rat zu Insulin im Blatt": [
+  "b11-kein-rat-bei-unterzucker.mjs"
+ ],
+ "Unterzucker: Rat zu Insulin beim Löschen": [
+  "b11-kein-rat-bei-unterzucker.mjs"
+ ],
+ "Korrektur ändern: grau ohne Satz": [
+  "a1-am-rand.mjs"
+ ],
+ "Wirkt noch: „Heute eingetragen“": [
+  "b8-heute-eingetragen.mjs"
+ ],
+ "Nicht lesbar: Startseite kommt trotzdem": [
+  "a3-zwei-lagen.mjs"
+ ],
+ "Letzte Änderung: „Verstanden“ meldet Falsches": [
+  "a3-zwei-lagen.mjs"
+ ],
+ "Gleiche Gramm: mit Insulin geht vor": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Gleiche Gramm: Gleichstand nach dem Eintippen": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Gleiche Gramm: das zweite fehlt": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Zweites Essen mit anderen Gramm genannt": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Zwei Essen: Rat gilt nur für das erste": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Zwei Essen, Ändern: Rat löscht nur eines": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Zwei Essen: Frage wie bei einem": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Zwei Essen, „Nur Essen“: „Wenn ja“": [
+  "a1-gleiche-gramm-jede-lage.mjs"
+ ],
+ "Zeiten immer mit dem heutigen Abstand": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Der Tag wechselt nach der Weltzeit": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Uhrzeit mit fester Stunde Unterschied": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Uhrzeit verwechselt mit Minuten seit dem Nullpunkt": [
+  "a2-nullpunkt-verschoben.mjs"
+ ],
+ "Datei immer mit Winterzeit": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Datei westlich von London falsch": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Pumpenuhr umgestellt: rechnet mit 60": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Unterschied der Uhren mit 60": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Nach der Zeitumstellung heißt es weiter „wie am iPhone“": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Stundenstriche ohne den Abstand": [
+  "a2-nullpunkt-verschoben.mjs"
+ ],
+ "„Ja, dieselbe“ merkt sich fest 60": [
+  "b3-pumpenuhr-im-sommer.mjs"
+ ],
+ "Zuletzt gesendet heißt immer heute": [
+  "b2-neu-seitdem-am-naechsten-tag.mjs"
+ ],
+ "Neu seitdem zählt am nächsten Tag alles": [
+  "b2-neu-seitdem-am-naechsten-tag.mjs"
+ ],
+ "Offenes Blatt: Uhrzeit läuft mit": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Verlassenes Blatt: Uhrzeit läuft mit": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Leeres Blatt bleibt auf der alten Uhrzeit stehen": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Uhr der Pumpe bleibt stehen": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Eintrag ändern gilt nach Minuten als geändert": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Unveränderter Abbruch gilt nach Minuten als geändert": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Uhrzeitblatt: „Zurück“ springt": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Loops Zahl steht schon beim Speichern da": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Zahl kommt trotz Änderung": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Ändern, während Loop rechnet, ohne Hinweis": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Fingertest gelöscht, während Loop damit rechnet": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Löschfrage nennt die wartende Dosis nicht": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "„Nichts mehr zu tun“, obwohl Loop rechnet": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Verlauf sagt „Ohne Vergleich“, obwohl Loop rechnet": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Datei mit unbekanntem Grund „rechnet“": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Zahl bleibt verdeckt": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Kleines iPhone: Das Blatt rollt nicht": [
+  "a1-klein-normale-stufen.mjs"
+ ],
+ "Kopf nicht gemessen": [
+  "a1-klein-normale-stufen.mjs"
+ ],
+ "Gewähltes Feld liegt hinter den Ziffern": [
+  "a1-klein-normale-stufen.mjs"
+ ],
+ "Eine Zahl wächst nicht mit": [
+  "a1-klein-normale-stufen.mjs"
+ ],
+ "Kleiner Text wächst nicht mit": [
+  "a1-klein-normale-stufen.mjs"
+ ],
+ "Ziffern unter der Tastatur des iPhones": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Vom Namen zur Zahl: Tastatur bleibt offen": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Alter Eintrag: vor den Testbeginn schiebbar": [
+  "b1-alter-eintrag-aendern.mjs"
+ ],
+ "Tastatur geht auf, Seite misst nicht neu": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Notiz: Textfeld halb verdeckt": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Gemerkte Mahlzeit verliert ihre Uhrzeit": [
+  "a1-uhr-laeuft-weiter.mjs"
+ ],
+ "Schrift umgestellt, Seite misst nicht neu": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Uhrzeitwahl zu breit für große Schrift": [
+  "a3-andere-farben.mjs"
+ ],
+ "0 IE/h sagt etwas, obwohl der Podwechsel feststeht": [
+  "a1-gilt-dosis.mjs"
+ ],
+ "Sport ohne Ende gilt bis heute": [
+  "a1-krank-sport-ohne-ende.mjs"
+ ],
+ "Erster Tag ohne „Besonderer Tag?“": [
+  "a1-krank-sport-ohne-ende.mjs"
+ ],
+ "Beispiele ohne eingabe": [
+  "beweis_6_eingabe_wandert.mjs"
+ ],
+ "Offene Rückfrage bleibt, wie sie war": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Rückfrage ändert sich ohne Hinweis": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Geänderte Rückfrage: Knöpfe gleich scharf": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Bei offener Rückfrage läuft die Uhrzeit mit": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "„Nicht gespeichert“ wird durch die alte Frage ersetzt": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Probelauf verändert die Einträge": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Probelauf macht die Knöpfe taub": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Probelauf lässt Loop rechnen": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Während des Speicherns gehen Tipps durch": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Speichern dauert lange: kein Satz": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Speichern dauert lange: Knöpfe sehen frei aus": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Nicht angenommen: Satz zum Insulin fehlt": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Nicht angenommen: Satz zum Insulin beim Löschen": [
+  "a2-neue-saetze.mjs"
+ ],
+ "„Wirkt noch“ ohne die neue Dosis": [
+  "a2-neue-saetze.mjs"
+ ],
+ "„Jetzt“ verliert die Sekunden": [
+  "a2-neue-saetze.mjs"
+ ],
+ "„Jetzt“ steht schon beim Öffnen fest": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Nach der Reise alte Zeiten mit neuem Abstand": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Eintrag am Tag nach heute ohne Datum": [
+  "a3-zeitumstellung-und-reise.mjs"
+ ],
+ "Zustand „rechnet“ bleibt nach einer Änderung": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Zustand „rechnet“ bleibt nach dem Löschen des Fingertests": [
+  "a1-loop-rechnet-noch.mjs"
+ ],
+ "Beim Tippen wird neu gezeichnet": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Textfeld liegt nach dem Nachmessen hinter dem Kopf": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Rückfrage ändert sich, während „Ja“ unterwegs ist": [
+  "a1-rueckfrage-neu-gerechnet.mjs"
+ ],
+ "Zwei Lagen: der falsche Hinweis zuerst": [
+  "a1-mehrere-lagen.mjs"
+ ],
+ "Beantworteter Hinweis bleibt stehen": [
+  "a1-mehrere-lagen.mjs"
+ ],
+ "Lücke in der Kurve wird zugemalt": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "Kurze Pause reißt die Kurve auf": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "Einzelner Wert in der Kurve unsichtbar": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "Leere Kurve wird falsch vorgelesen": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "„Wirkt noch“ unter null läuft aus dem Bild": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "Alter des letzten Werts erfunden": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "Alter in den Einstellungen erfunden": [
+  "a2-kurve-und-wirkt-noch.mjs"
+ ],
+ "Beginn des Vergleichs falsch": [
+  "a1-mehrere-lagen.mjs"
+ ],
+ "Schon gespeichert: Rat zu fehlendem Knopf": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Eintrag gibt es nicht mehr: Blatt bleibt offen": [
+  "a2-neue-saetze.mjs"
+ ],
+ "Tastatur zu, das Blatt rollt weiter": [
+  "a2-tastatur-des-iphones.mjs"
+ ],
+ "Gleiches wird trotzdem neu gemalt": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Blatt wird mit der Seite dahinter neu gemalt": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Änderung wird nicht gemalt": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Meldung im Blatt bleibt stehen": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Meldung malt das Blatt neu": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Hinter dem Blatt bleibt alles bedienbar": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Nach „Zurück“ bleibt das Blatt gesperrt": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Nach „Fertig“ bleibt „Heute“ gesperrt": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Rollhöhe auf „Heute“ springt bei neuem Zucker": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Blatt springt zum gewählten Feld, obwohl sie nicht getippt hat": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Gewählter Knopf geht verloren": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Getippter Text gilt als Änderung": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Balken deckt auf, das Blatt wird danach neu gemalt": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Nach dem Warten bleibt alles gesperrt": [
+  "a1-nur-was-anders-ist.mjs"
+ ],
+ "Finger auf dem Knopf: Es wird trotzdem gemalt": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Finger bleibt liegen: Es wird nie gemalt": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Finger weg: sofort gemalt, vor dem Klick": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Beim Schreiben wird gemalt": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Textfeld verlassen: Das neue Bild kommt nie": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Geänderte Rückfrage unter dem Finger bestätigt": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Meldung läuft ab und malt mitten ins Schreiben": [
+  "a2-finger-und-textfeld.mjs"
+ ],
+ "Neue Schriftgröße wird beim Malen übersehen": [
+  "a5-normal-normale-stufen.mjs"
+ ],
+ "Alter unter 0": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "Eine Minute voraus steht als -1 da": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "Wert aus der Zukunft gilt als jetzt": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "Alter Wert gilt weiter als jetzt": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "HOCH wird im Nachhinein eine Zahl": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "„alt“ ohne letzten Wert stürzt ab": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "Ohne einen einzigen Wert gibt es trotzdem einen Vergleich": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "Aufwärmen ohne Ende: Uhrzeit erfunden": [
+  "a1-alter-und-zukunft.mjs"
+ ],
+ "Doppeltippen zoomt": [
+  "a1-verhalten-wie-eine-app.mjs"
+ ],
+ "Text lässt sich markieren": [
+  "a1-verhalten-wie-eine-app.mjs"
+ ],
+ "Textfeld lässt sich nicht markieren": [
+  "a1-verhalten-wie-eine-app.mjs"
+ ],
+ "iPhone zoomt in die Notiz hinein": [
+  "a1-verhalten-wie-eine-app.mjs"
+ ],
+ "Dunkel gewählt, die Seite bleibt hell": [
+  "a1-verhalten-wie-eine-app.mjs"
+ ],
+ "iOS darf die helle Seite abdunkeln": [
+  "a1-verhalten-wie-eine-app.mjs"
+ ],
+ "Verstellt springt in die jetzige Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Zeitzone nach jedem Schritt neu gesucht": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Passen zwei Zeitzonen, zählt die letzte": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Fester Abstand statt Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "„Jetzt“ in der alten Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "„Nur Essen“ rutscht auf den nächsten Tag": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Zurück zur Mahlzeit in der falschen Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Ende der Umstellung in der neuen Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Geplantes Ende in der neuen Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Notizende in der neuen Zeitzone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Fremder Eintrag in derselben Minute gewinnt": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Verworfenes Verstellen ändert andere Einträge": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Uhr der Pumpe springt mit dem iPhone": [
+  "a1-verstellen-auf-reisen.mjs"
+ ],
+ "Stunden der Kurve in der Zeitzone eines Eintrags": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Heute ist der Tag, an dem sie getippt hat": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Gemerkte Zeitzonen bleiben liegen": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Alles gelöscht: Die alte Uhrzeit bleibt stehen": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Alles gelöscht: Die alten Sekunden gelten weiter": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Neu gewählte Uhrzeit mit alten Sekunden": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Pumpe 24 Stunden anders als das iPhone": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "„Ja, dieselbe“ fragt, obwohl die Pumpe schon passt": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "„Ja, dieselbe“ fragt auch dann nicht, wenn die Pumpe anders ging": [
+  "a1-vier-punkte-aus-fassung-3.mjs"
+ ],
+ "Ende vor dem Beginn lässt sich speichern": [
+  "a1-ende-nie-vor-beginn.mjs"
+ ],
+ "Ende 4 Minuten nach dem Beginn lässt sich speichern": [
+  "a1-ende-nie-vor-beginn.mjs"
+ ],
+ "Neue Nummern unter den alten": [
+  "a2-nummern-nie-doppelt.mjs"
+ ],
+ "Nichts geändert, und trotzdem „Nicht gespeichert“": [
+  "a2-rueckfrage-und-nichts-geaendert.mjs"
+ ],
+ "„Nochmal speichern“ vergleicht mit einer alten Rückfrage": [
+  "a3-nochmal-nach-anderer-frage.mjs"
+ ],
+ "Unsichtbare Merker zählen beim Vergleich": [
+  "a2-rueckfrage-und-nichts-geaendert.mjs"
+ ],
+ "Grenze beim Ändern bleibt stehen": [
+  "a4-grenze-waechst-mit.mjs"
+ ],
+ "„Früher“ springt nach vorn, wenn die Uhrzeit vor der Grenze liegt": [
+  "a4-grenze-waechst-mit.mjs"
+ ],
+ "Text gelöscht: Die alte Uhrzeit bleibt auf dem Bildschirm": [
+  "a5-geloeschter-text-uhrzeit.mjs"
+ ]
+}

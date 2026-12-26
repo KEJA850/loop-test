@@ -1,0 +1,43 @@
+{
+ "eintraege": [
+  {
+   "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "mahlzeit",
+   "zeit": "2027-02-03T06:21:00.000-05:00",
+   "eingabe": "2027-02-03T06:41:33.412-05:00",
+   "gramm": 45,
+   "essen_zeit": "2027-02-03T06:21:00.000-05:00",
+   "tempo": "normal",
+   "gegen_unterzucker": false,
+   "dosis": 4,
+   "womit": "pumpe",
+   "verzoegert": null,
+   "vergleich": "keiner",
+   "loop": null,
+   "ohne_vergleich": "nachtrag",
+   "loop_fehler": null,
+   "bewertungen": [],
+   "frueher": [],
+   "geloescht": null
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "heute",
+   "blatt": "vergleich",
+   "teile": [],
+   "bezug": {
+    "art": "eintrag",
+    "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+    "beim_oeffnen": null
+   },
+   "frage": null,
+   "zeiten": {},
+   "felder": {}
+  }
+ }
+}

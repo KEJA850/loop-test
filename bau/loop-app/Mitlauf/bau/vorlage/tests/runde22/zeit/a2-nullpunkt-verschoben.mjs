@@ -1,0 +1,10 @@
+// Am PC liegt der Nullpunkt auf 0 Uhr des gespielten Tages. In der App liegt er irgendwo. Rechnet eine Regel heimlich mit „0 ist Mitternacht“ oder verwechselt sie einen Zeitpunkt mit einer Uhrzeit, ändert sich hier ein Text
+import { beweis } from './gemein.mjs';
+await beweis('Nullpunkt verschoben, jeder Text gleich', `
+const verschiebe=K=>{const p=(o,...l)=>{for(const k of l)if(typeof o?.[k]==="number"&&Number.isFinite(o[k]))o[k]+=K};
+ NULLPUNKT-=K;JETZT+=K;TESTBEGINN+=K;ZONEN.forEach(z=>z.abstaende.forEach(a=>p(a,"ab")));for(const e of [...W.eintraege,...W.geloescht]){p(e,"zeit","eingabe","bis","endeEingabe","loopZeit","berechnet","geloescht");if(typeof e.geplant==="number")p(e,"geplant")}
+ for(const u of W.umstaende)p(u,"beginn","ende","eingabe","geloescht");for(const n of W.notizen)p(n,"zeit");for(const l of [...Object.values(W.werteAlt),W.insulinAlt,W.uhrAlt])for(const a of l||[])p(a,"bis","eingabe");p(W.pumpenuhr,"seit");p(W,"geteilt")};
+const alles=z=>{const l=[["Heute",telefon(start()).replace(/<!--.*?-->/g,"")]];for(const a of ["verlauf","daten","einstellungen"])l.push([a,telefon(start({ansicht:a}))]);for(const e of W.eintraege)l.push(["Eintrag "+e.id,blatt(start({blatt:"eintrag",id:e.id}))]);l.push(["Datei",JSON.stringify(datenDatei())],["Notizen",notizDatei()]);for(const [n,t] of alleFragen(z))l.push([n,t]);return l.map(([n,t])=>[n,String(t).replace(/data-w="\\d{3,}"/g,"")])};
+let texte=0;const rot=[];for(const [abstand,K] of [[60,-(37*1440+613)],[60,911],[120,-300000],[-300,77]])for(let i=0;i<25;i++){stelleAbstand(abstand);JETZT=761;TESTBEGINN=-5760;const z=()=>saatkorn(abstand*1000+i);zufallsWelt(z());const s0=structuredClone(W),nr0=nr,a=alles(saatkorn(i));W=structuredClone(s0);nr=nr0;verschiebe(K);const b=alles(saatkorn(i));a.forEach(([n,t],j)=>{texte++;if(b[j]?.[1]!==t&&rot.length<6){let p=0;const y=String(b[j]?.[1]);while(t[p]===y[p])p++;rot.push(n+" (Abstand "+abstand+", um "+K+"): …"+t.slice(Math.max(0,p-60),p+60)+"… wird …"+y.slice(Math.max(0,p-60),p+60)+"…")}})}
+pruefe(texte+" Texte","alle gleich",rot.join("\\n              ")||"alle gleich",!rot.length&&texte>2000);
+`);

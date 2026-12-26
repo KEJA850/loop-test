@@ -1,0 +1,52 @@
+Submodule Loop contains modified content
+diff --git a/Loop/Loop Widget Extension/Live Activity/GlucoseLiveActivityConfiguration.swift b/Loop/Loop Widget Extension/Live Activity/GlucoseLiveActivityConfiguration.swift
+index b288c71..460d35f 100644
+--- a/Loop/Loop Widget Extension/Live Activity/GlucoseLiveActivityConfiguration.swift	
++++ b/Loop/Loop Widget Extension/Live Activity/GlucoseLiveActivityConfiguration.swift	
+@@ -17,6 +17,22 @@ import WidgetKit
+ @available(iOS 16.2, *)
+ struct GlucoseLiveActivityConfiguration: Widget {
+     var body: some WidgetConfiguration {
++        #if TESTFASSUNG // PFLICHT-06-1
++        if #available(iOS 18.0, *) {
++            return ActivityConfiguration(for: GlucoseActivityAttributes.self) { context in
++                Zuckersperrbild(context: context)
++            } dynamicIsland: { context in
++                Zuckerinsel.baue(context)
++            }
++            .supplementalActivityFamilies([.small])
++        } else {
++            return ActivityConfiguration(for: GlucoseActivityAttributes.self) { context in
++                Zuckersperrbild(context: context)
++            } dynamicIsland: { context in
++                Zuckerinsel.baue(context)
++            }
++        }
++        #else
+         if #available(iOS 18.0, *) {
+             return ActivityConfiguration(for: GlucoseActivityAttributes.self) {
+                 context in
+@@ -33,6 +49,7 @@ struct GlucoseLiveActivityConfiguration: Widget {
+                 dynamicIslandView(context: context)
+             }
+         }
++        #endif
+     }
+ 
+     // MARK: - Lock Screen View
+diff --git a/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift b/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift
+index 5d9122c..19a81ed 100644
+--- a/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift	
++++ b/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift	
+@@ -100,7 +100,11 @@ class LiveActivityManager : LiveActivityManagerProxy {
+             let isMmol = unit == HKUnit.millimolesPerLiter
+             await self.endUnknownActivities()
+ 
++            #if TESTFASSUNG // PFLICHT-06-2
++            let statusContext: StatusExtensionContext? = nil
++            #else
+             let statusContext = UserDefaults.appGroup?.statusExtensionContext
++            #endif
+             let glucoseFormatter = NumberFormatter.glucoseFormatter(for: unit)
+             
+             let glucoseSamples = await self.getGlucoseSample(unit: unit)

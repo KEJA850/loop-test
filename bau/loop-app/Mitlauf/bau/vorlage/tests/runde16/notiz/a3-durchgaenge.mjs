@@ -1,0 +1,11 @@
+// `durchgaenge`: immer zehn Stellen, je Zuckerwert einer, passend zu den Werten. Sie zählen bei „Neu seitdem“ und „Letzte Datei senden“ so wenig wie Sensorwerte, Notizen mit Art zählen mit
+import { beweis } from './gemein.mjs';
+await beweis('Durchgänge und „Neu seitdem“', `
+for(const l of [...LAGE.options].map(o=>o.value)){lage(l);const d=datenDatei(),z=d.zucker.filter(x=>x[2]!=="f"),g=d.durchgaenge,m=[],p=(b,x)=>{if(!b)m.push(x)},ms=x=>Date.parse(x);
+ p(Array.isArray(g)&&Array.isArray(d.umstaende),"keine Liste");p(g.every(x=>x.length===10),"nicht zehn Stellen");p(g.length===(W.sensor&&!werteFehlen().length?z.length:0),g.length+" statt "+z.length);p(new Set(g.map(x=>x[0])).size===g.length,"zeit doppelt");
+ g.forEach((x,i)=>{const v=z.find(y=>y[0]===x[1]);p(v,"zucker_zeit nicht in zucker");p(ms(x[0])>=ms(x[1])&&ms(x[0])<=ms(d.erstellt),"zeit "+x[0]);p((x[3]===null)===(x[4]===null),"rate ohne dauer");p(x[2]===null&&x[5]!==null&&x[6]!==null&&x[6]<=x[5]&&x[6]<=v[1],"ende/tief "+x);p(x[3]===null||x[3]>=0&&x[3]<=wertUm("Maximale Basalrate",JETZT),"rate "+x[3]);p(x[6]>=80||x[3]===0,"tief und trotzdem Insulin "+x);p(x[9]===z.filter(y=>ms(y[0])<=ms(x[0])&&ms(y[0])>=ms(x[0])-72e5).length,"bekannt "+x[9]);p(x.slice(3).every(y=>y===null||Number.isFinite(y)),"keine Zahl "+x)});
+ pruefe(l,"passt",m.length?m.slice(0,3).join(" || "):g.length+" Durchgänge, stimmt",!m.length)}
+lage("normal");senden();const alt=JSON.stringify(datenDatei().durchgaenge);W.lage="steigt";const anders=JSON.stringify(datenDatei().durchgaenge)!==alt;pruefe("Loop hat danach weiter gerechnet","„Neu seitdem“ bleibt „nichts“",seitdem()+(anders?"":", Durchgänge unverändert"),seitdem()==="nichts"&&anders);
+S=start({ansicht:"daten",blatt:"testende"});S.ausEnde=true;S.blatt="teilen";zeichne();k("gesendet","AirDrop");const eins=W.ende;W.lage="normal";S=start({ansicht:"daten"});zeichne();k("testende");pruefe("„Letzte Datei senden“, danach rechnet Loop weiter","bleibt abgehakt",eins+", "+W.ende,eins===1&&W.ende===1);
+S=start();zeichne();k("notiz");k("notizart","sport");k("notizok");pruefe("Sport ohne Text","1 Notiz",seitdem(),seitdem()==="1 Notiz");k("testende");pruefe("„Letzte Datei senden“","wieder offen",W.ende,W.ende===0);
+`);

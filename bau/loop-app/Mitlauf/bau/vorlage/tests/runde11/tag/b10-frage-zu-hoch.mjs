@@ -1,0 +1,6 @@
+import { beweis } from './lauf.mjs';
+await beweis('Lange Rückfrage auf kleinem iPhone (375 x 667): Überschrift und „Zurück“ sind abgeschnitten, rollen geht nicht', `
+const mess=n=>{T.style.width="375px";T.style.height="667px";T.scrollTop=0;const f=T.querySelector(".frage"),r=T.getBoundingClientRect(),h=f.querySelector("h3").getBoundingClientRect(),z=q("nein").getBoundingClientRect(),rollt=["auto","scroll"].includes(getComputedStyle(f).overflowY);
+pruefe(n+": „"+S.frage.titel+"“","Überschrift und Knöpfe ganz im Bild oder die Frage lässt sich rollen","Frage "+Math.round(f.getBoundingClientRect().height)+" hoch, Überschrift "+Math.round(h.top-r.top)+" bis "+Math.round(h.bottom-r.top)+", „Zurück“ bis "+Math.round(z.bottom-r.top)+" von 667",(h.top>=r.top&&z.bottom<=r.bottom)||rollt);T.style.width=T.style.height=""};
+lage("normal");verz("50","4","2","2",30);k("fertig");pause(10);k("eintragen");tipp("50");k("feld","dosis");tipp("4");k("verz");tipp("2");k("feld","std");tipp("2");vor(20);k("fragen");mess("Zwei verzögerte Boli, danach pausiert, der zweite wird nachgetragen");
+lage("normal");verz("45","4","2","2",15);k("fertig");pause(5);k("eintragen");tipp("45");k("feld","dosis");tipp("2");k("essen");k("tempo","langsam");k("essenok");k("fragen");mess("Verzögerter Bolus, Pause, Rest der Dosis");`);

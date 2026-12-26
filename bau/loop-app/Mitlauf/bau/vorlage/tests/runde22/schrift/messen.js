@@ -1,0 +1,28 @@
+// Misst einen Bildschirm so, wie ihn das iPhone zeigt. Gibt eine Liste von Mängeln zurück, leer heißt gut
+// stelle(breite, hoehe, schrift): kleines iPhone 320 x 568 (oben 20, unten 0), normales 393 x 852 (oben 54, unten 34). schrift ist die Größe von -apple-system-body: 17 normal, 23 größte normale Stufe, 28 bis 53 Bedienungshilfen
+// Mit der Tastatur des iPhones (Notiz, Namen) bleibt nur der Rest des Bildschirms: Die App stellt die Seite dann auf die sichtbare Höhe
+document.getElementById("klein").style.display="none";      // die kleine Galerie auf der PC-Seite würde bei jedem Schriftwechsel mitgerechnet
+const GERAET={klein:[320,568,20,0],normal:[393,852,54,34],"klein, Tastatur":[320,308,20,0],"normal, Tastatur":[393,516,54,0]};
+const stelle=(g,schrift)=>{const [b,h,o,u]=GERAET[g];document.documentElement.style.fontSize=schrift+"px";T.style.cssText=`width:${b}px;height:${h}px;border-radius:0;--oben:${o}px;--unten:${u}px`;S.meldung="";zeichne()};
+const groessen=()=>[...T.querySelectorAll("*")].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&!e.closest(".muster,.aussen,.status")).map(e=>[e.textContent.replace(/\s+/g," ").slice(0,30),Math.round(parseFloat(getComputedStyle(e).fontSize)*10)/10]);let NORMAL=[];
+const messen=ganz=>{const l=[],R=T.getBoundingClientRect(),sag=(w,e)=>l.push(w+": "+(e?.innerText||e?.ariaLabel||e?.className||"").toString().replace(/\s+/g," ").slice(0,34)),rect=e=>e.getBoundingClientRect(),da=e=>e.getClientRects().length&&!e.closest("[inert]")&&!e.closest(".vorlesen")&&!e.closest(".strich");
+ const alle=[...T.querySelectorAll("button,input,textarea,h3,h4,p,b,span,small,label,li")].filter(e=>da(e)&&!e.matches(".deckel,.umschalter"));
+ for(const e of alle){const r=rect(e);if(r.width<2)continue;if(r.left<R.left-1||r.right>R.right+1)sag("ragt seitlich hinaus",e);if(!e.matches("textarea,input")&&getComputedStyle(e).display!=="inline"&&e.scrollWidth>e.clientWidth+2&&!e.closest("svg"))sag("Text breiter als sein Feld",e)}
+ for(const e of alle)if(e.matches("button")&&e.scrollHeight>e.clientHeight+3&&!e.querySelector("svg"))sag("Text höher als sein Knopf",e);
+ // Knöpfe dürfen sich nicht überdecken (nur Geschwister, der Fuß schwebt absichtlich)
+ const kn=alle.filter(e=>e.matches("button")&&!e.closest(".fuss"));for(let i=0;i<kn.length;i++)for(let j=i+1;j<kn.length;j++){if(kn[i].parentElement!==kn[j].parentElement)continue;const a=rect(kn[i]),c=rect(kn[j]);if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>2&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>2)sag("überdeckt",kn[i])}
+ const fr=T.querySelector(".frage"),bl=T.querySelector(".blatt"),fu=T.querySelector(".fuss");
+ const innen=(e,o,u)=>{const r=rect(e);return r.top>=o-1&&r.bottom<=u+1};
+ // Lässt sich jedes Element ganz ins Bild rollen? Rollen wie mit dem Finger: so weit, bis es zwischen Kopf und Tasten steht
+ const rollbar=e=>{for(let p=e.parentElement;p&&p!==T.parentElement;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+1)return p}return null};
+ const frei=()=>{let o=R.top,u=R.bottom;if(fr)return[rect(fr).top,rect(fr).bottom];if(bl){o=Math.max(...[...bl.querySelectorAll(":scope > .blattkopf,:scope > .test,:scope > .meldezeile")].map(e=>rect(e).bottom));const t=bl.querySelector(".tasten"),ak=bl.querySelector(":scope > .aktion");if(ak&&!bl.classList.contains("rollt"))u=rect(ak).top;else if(t?.getClientRects().length)u=rect(t).top}else{const t=T.querySelector(":scope > .test");o=t?rect(t).bottom:o;if(fu)u=rect(fu.firstElementChild).top}return[o,u]};
+ const erreichbar=e=>{const [o,u]=e.closest(".tasten,.fuss,.blattkopf")||e.closest(".aktion")&&!bl?.classList.contains("rollt")?[R.top,R.bottom]:frei();if(innen(e,o,u))return true;const p=rollbar(e);if(!p)return false;const alt=p.scrollTop;p.scrollTop+=rect(e).top-o-4;let gut=innen(e,o,u);if(!gut&&rect(e).height>u-o)gut=rect(e).top<=o+6;p.scrollTop=alt;return gut};
+ for(const e of [...T.querySelectorAll("button,input,textarea,.warn,.fehlt")].filter(da))if(!e.closest(".aussen")&&e.offsetHeight&&!erreichbar(e))sag("nicht erreichbar",e);
+ const tasten=bl?.querySelector(".tasten");if(tasten&&!fr&&tasten.getClientRects().length){if(rect(tasten).bottom>R.bottom+1)sag("Ziffern ragen unten hinaus",tasten);const an=document.activeElement?.matches?.("input[data-eingabe]")?document.activeElement:bl.querySelector(".feld[aria-pressed=true]"),[o,u]=frei();const kern=an&&rect(an).height+12>u-o&&an.querySelector("b")||an;if(an&&!innen(kern,o,u))sag("gewähltes Feld nicht zu sehen",an);if(u-o<90)sag("neben den Ziffern nur "+Math.round(u-o)+" px frei",tasten);for(const t of tasten.querySelectorAll("button"))if(rect(t).height<43.5)sag("Taste zu klein",t)}
+ const tippt=document.activeElement?.matches?.("input[data-eingabe]")&&document.activeElement;if(tippt&&!fr){const [o,u]=frei();if(!innen(tippt,o,u))sag("Namensfeld nicht zu sehen",tippt)}
+ const text=T.querySelector("textarea");if(text&&!fr&&T.offsetHeight<560){const [o,u]=frei();if(u-o<text.offsetHeight+4)sag("für den Text nur "+Math.round(u-o)+" px frei",text)}
+ if(fr&&(rect(fr).top<R.top-1||rect(fr).bottom>R.bottom+1))sag("Rückfrage ragt hinaus",fr);
+ for(const e of [...T.querySelectorAll("button")].filter(da))if(!e.closest(".aussen")&&(rect(e).height<43.5||rect(e).width<43.5)&&!e.matches(".insel"))sag("Knopf unter 44 px",e);
+ // „ganz“: Alles folgt der Schriftgröße. Verglichen wird jeder Text mit seiner Größe bei normaler Schrift
+ if(ganz){const f=parseFloat(document.documentElement.style.fontSize)/17,g=groessen();NORMAL.forEach(([n,p],i)=>{if(g[i]&&g[i][0]===n&&g[i][1]<p*f-.3)l.push("wächst nicht mit ("+p+" auf "+g[i][1]+"): "+n)})}
+ return [...new Set(l)]};

@@ -1,0 +1,10 @@
+// Beweise aus den Prüfrunden (Ordner runde5, runde6, runde7 …): node runden.mjs [andere vorlage.html]. Jeder Beweis endet mit 0, wenn der Fehler weg ist
+import { spawn } from 'node:child_process'; import { readdirSync } from 'node:fs'; import { join, dirname, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
+const hier = dirname(fileURLToPath(import.meta.url)), datei = resolve(process.argv[2] || join(hier, '..', 'vorlage.html')), O = hier;
+const [teil, von] = [+(process.argv[3] || 0), +(process.argv[4] || 1)];   // node runden.mjs <vorlage> 0 3 = erstes Drittel
+if (!(teil >= 0 && teil < von)) { console.log(`FEHLER Teil ${teil} gibt es nicht, gezählt wird von 0 bis ${von - 1}`); process.exit(1); }
+const liste = readdirSync(O).filter(r => /^runde\d+$/.test(r)).flatMap(r => readdirSync(join(O, r)).map(o => r + '/' + o)).flatMap(o => readdirSync(join(O, o)).filter(n => /^([abdmpv]\d+-|beweis).*\.mjs$/.test(n)).map(n => [o, n])).filter((_, i) => i % von === teil); let ok = 0; const schlecht = [];
+await Promise.all(Array.from({ length: +(process.env.GLEICHZEITIG || 6) }, async () => {      // GLEICHZEITIG=3 davor schreiben, wenn auf dem Rechner noch etwas anderes läuft
+  while (liste.length) { const [o, n] = liste.shift(); const einmal = () => new Promise(f => { const p = spawn(process.execPath, [n, datei], { cwd: join(O, o) }); let t = ''; p.stdout.on('data', d => t += d); p.stderr.on('data', d => t += d); const u = setTimeout(() => p.kill(), 50000); p.on('close', c => { clearTimeout(u); f([c, t]); }); }); let [c, t] = await einmal(); if (c !== 0 && !/FEHLER/.test(t)) [c, t] = await einmal();   // ohne Befund abgebrochen: Rechner war zu voll
+  if (c === 0) { ok++; console.log('ok     ' + o + '/' + n); } else schlecht.push(`FEHLER ${o}/${n}\n${t.split('\n').filter((z, i, a) => /FEHLER|ABBRUCH|KONSOLE|Error/.test(z) || /FEHLER/.test(a[i - 1] || '') || /FEHLER/.test(a[i - 2] || '')).join('\n').slice(0, 900)}`); } }));
+schlecht.forEach(s => console.log(s)); console.log(`${ok} bestanden, ${schlecht.length} Fehler`); process.exitCode = schlecht.length ? 1 : 0;

@@ -1,0 +1,233 @@
+Submodule Loop contains modified content
+diff --git a/Loop/Loop/Managers/Alerts/AlertManager.swift b/Loop/Loop/Managers/Alerts/AlertManager.swift
+index 83f2a12..f7d9521 100644
+--- a/Loop/Loop/Managers/Alerts/AlertManager.swift
++++ b/Loop/Loop/Managers/Alerts/AlertManager.swift
+@@ -192,6 +192,9 @@ public final class AlertManager {
+     }
+ 
+     func scheduleLoopNotRunningNotifications(_ lastLoopDate: Date) {
++        #if TESTFASSUNG // PFLICHT-05-3
++        return
++        #else
+         // Give a little extra time for a loop-in-progress to complete
+         let gracePeriod = TimeInterval(minutes: 0.5)
+ 
+@@ -251,6 +254,7 @@ public final class AlertManager {
+             UNUserNotificationCenter.current().add(request)
+         }
+         UserDefaults.appGroup?.loopNotRunningNotifications = scheduledNotifications
++        #endif
+     }
+ 
+     func inferDeliveredLoopNotRunningNotifications() {
+@@ -380,19 +384,29 @@ extension AlertManager: AlertIssuer {
+             deferredAlerts.append(alert)
+             return
+         }
++        #if TESTFASSUNG // PFLICHT-05-1
++        Loopmeldung.kommt(alert.identifier)
++        #else
+         if alert.trigger == .immediate {
+             analyticsServicesManager.didDisplayAlert(identifier: alert.identifier.value, interruptionLevel: alert.interruptionLevel, scheduled: false)
+         }
+         scheduleAlertWithSchedulers(alert)
++        #endif
+         alertStore.recordIssued(alert: alert)
+     }
+ 
+     public func retractAlert(identifier: Alert.Identifier) {
++        #if TESTFASSUNG // PFLICHT-05-11
++        Loopmeldung.geht(identifier)
++        #endif
+         unscheduleAlertWithSchedulers(identifier: identifier)
+         alertStore.recordRetraction(of: identifier)
+     }
+ 
+     private func replayAlert(_ alert: Alert) {
++        #if TESTFASSUNG // PFLICHT-05-2
++        return
++        #else
+         guard alert.identifier != AlertPermissionsChecker.unsafeNotificationPermissionsAlertIdentifier else {
+             // this alert does not replay through the alert system, since it provides a button to navigate to settings
+             presentUnsafeNotificationPermissionsInAppAlert()
+@@ -403,6 +417,7 @@ extension AlertManager: AlertIssuer {
+         if alert.foregroundContent != nil {
+             modalAlertScheduler.scheduleAlert(alert)
+         }
++        #endif
+     }
+ 
+     private func scheduleAlertWithSchedulers(_ alert: Alert, issuedDate: Date = Date()) {
+diff --git a/Loop/Loop/Managers/Alerts/UserNotificationAlertScheduler.swift b/Loop/Loop/Managers/Alerts/UserNotificationAlertScheduler.swift
+index a1eb654..5ae4fd5 100644
+--- a/Loop/Loop/Managers/Alerts/UserNotificationAlertScheduler.swift
++++ b/Loop/Loop/Managers/Alerts/UserNotificationAlertScheduler.swift
+@@ -32,6 +32,9 @@ public class UserNotificationAlertScheduler {
+     }
+ 
+     func scheduleAlert(_ alert: Alert, timestamp: Date, muted: Bool = false) {
++        #if TESTFASSUNG // PFLICHT-05-12
++        return
++        #else
+         DispatchQueue.main.async {
+             let request = UNNotificationRequest(from: alert, timestamp: timestamp, muted: muted)
+             self.userNotificationCenter.add(request) { error in
+@@ -41,6 +44,7 @@ public class UserNotificationAlertScheduler {
+             }
+             // For now, UserNotifications do not not acknowledge...not yet at least
+         }
++        #endif
+     }
+     
+     func unscheduleAlert(identifier: Alert.Identifier) {
+diff --git a/Loop/Loop/Managers/AppExpirationAlerter.swift b/Loop/Loop/Managers/AppExpirationAlerter.swift
+index d5dd845..bff9565 100644
+--- a/Loop/Loop/Managers/AppExpirationAlerter.swift
++++ b/Loop/Loop/Managers/AppExpirationAlerter.swift
+@@ -17,6 +17,9 @@ class AppExpirationAlerter {
+     static let settingsPageExpirationWarningModeWindow: TimeInterval = .days(3)
+ 
+     static func alertIfNeeded(viewControllerToPresentFrom: UIViewController) {
++        #if TESTFASSUNG // PFLICHT-05-10
++        return
++        #else
+         
+         let now = Date()
+ 
+@@ -73,6 +76,7 @@ class AppExpirationAlerter {
+         viewControllerToPresentFrom.present(dialog, animated: true, completion: nil)
+         
+         UserDefaults.appGroup?.lastProfileExpirationAlertDate = now
++        #endif
+     }
+     
+     static func createVerboseAlertMessage(timeUntilExpirationStr:String) -> String {
+diff --git a/Loop/Loop/Managers/DeviceDataManager.swift b/Loop/Loop/Managers/DeviceDataManager.swift
+index cabca1e..9fbce99 100644
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -1051,6 +1051,9 @@ extension DeviceDataManager: CGMManagerDelegate {
+     func cgmManagerDidUpdateState(_ manager: CGMManager) {
+         dispatchPrecondition(condition: .onQueue(queue))
+         rawCGMManager = manager.rawValue
++        #if TESTFASSUNG // PFLICHT-05-14
++        Loopmeldung.sensorZustandNeu()
++        #endif
+     }
+ 
+     func credentialStoragePrefix(for manager: CGMManager) -> String {
+diff --git a/Loop/Loop/Managers/LoopAppManager.swift b/Loop/Loop/Managers/LoopAppManager.swift
+index efe8d2a..4b0dc39 100644
+--- a/Loop/Loop/Managers/LoopAppManager.swift
++++ b/Loop/Loop/Managers/LoopAppManager.swift
+@@ -487,9 +487,13 @@ class LoopAppManager: NSObject {
+ 
+ extension LoopAppManager: AlertPresenter {
+     func present(_ viewControllerToPresent: UIViewController, animated: Bool, completion: (() -> Void)?) {
++        #if TESTFASSUNG // PFLICHT-05-13
++        log.default("Kein Fenster von Loop: %{public}@", String(describing: type(of: viewControllerToPresent)))
++        #else
+         DispatchQueue.main.async {
+             self.rootViewController?.topmostViewController.present(viewControllerToPresent, animated: animated, completion: completion)
+         }
++        #endif
+     }
+ 
+     func dismissTopMost(animated: Bool, completion: (() -> Void)?) {
+diff --git a/Loop/Loop/Managers/NotificationManager.swift b/Loop/Loop/Managers/NotificationManager.swift
+index 996d147..55359c3 100644
+--- a/Loop/Loop/Managers/NotificationManager.swift
++++ b/Loop/Loop/Managers/NotificationManager.swift
+@@ -80,6 +80,9 @@ extension NotificationManager {
+     // MARK: - Notifications
+     
+     static func sendBolusFailureNotification(for error: PumpManagerError, units: Double, at startDate: Date, activationType: BolusActivationType) {
++        #if TESTFASSUNG // PFLICHT-05-4
++        return
++        #else
+         let notification = UNMutableNotificationContent()
+ 
+         notification.title = NSLocalizedString("Bolus Issue", comment: "The notification title for a bolus issue")
+@@ -113,10 +116,14 @@ extension NotificationManager {
+         )
+ 
+         UNUserNotificationCenter.current().add(request)
++        #endif
+     }
+     
+     @MainActor
+     static func sendRemoteBolusNotification(amount: Double) {
++        #if TESTFASSUNG // PFLICHT-05-5
++        return
++        #else
+         let notification = UNMutableNotificationContent()
+         let quantityFormatter = QuantityFormatter(for: .internationalUnit())
+         guard let amountDescription = quantityFormatter.numberFormatter.string(from: amount) else {
+@@ -136,10 +143,14 @@ extension NotificationManager {
+         )
+ 
+         UNUserNotificationCenter.current().add(request)
++        #endif
+     }
+     
+     @MainActor
+     static func sendRemoteBolusFailureNotification(for error: Error, amountInUnits: Double) {
++        #if TESTFASSUNG // PFLICHT-05-6
++        return
++        #else
+         let notification = UNMutableNotificationContent()
+         let quantityFormatter = QuantityFormatter(for: .internationalUnit())
+         guard let amountDescription = quantityFormatter.numberFormatter.string(from: amountInUnits) else {
+@@ -157,10 +168,14 @@ extension NotificationManager {
+         )
+ 
+         UNUserNotificationCenter.current().add(request)
++        #endif
+     }
+     
+     @MainActor
+     static func sendRemoteCarbEntryNotification(amountInGrams: Double) {
++        #if TESTFASSUNG // PFLICHT-05-7
++        return
++        #else
+         let notification = UNMutableNotificationContent()
+ 
+         let leadingBody = remoteCarbEntryNotificationBody(amountInGrams: amountInGrams)
+@@ -178,10 +193,14 @@ extension NotificationManager {
+         )
+ 
+         UNUserNotificationCenter.current().add(request)
++        #endif
+     }
+     
+     @MainActor
+     static func sendRemoteCarbEntryFailureNotification(for error: Error, amountInGrams: Double) {
++        #if TESTFASSUNG // PFLICHT-05-8
++        return
++        #else
+         let notification = UNMutableNotificationContent()
+         
+         let leadingBody = remoteCarbEntryNotificationBody(amountInGrams: amountInGrams)
+@@ -199,9 +218,13 @@ extension NotificationManager {
+         )
+ 
+         UNUserNotificationCenter.current().add(request)
++        #endif
+     }
+     
+     static func sendMissedMealNotification(mealStart: Date, amountInGrams: Double, delay: TimeInterval? = nil) {
++        #if TESTFASSUNG // PFLICHT-05-9
++        Loopmeldung.zuckerSteigt()
++        #else
+         let notification = UNMutableNotificationContent()
+         /// Notifications should expire after the missed meal is no longer relevant
+         let expirationDate = mealStart.addingTimeInterval(LoopCoreConstants.defaultCarbAbsorptionTimes.slow)
+@@ -230,6 +253,7 @@ extension NotificationManager {
+         )
+ 
+         UNUserNotificationCenter.current().add(request)
++        #endif
+     }
+ 
+     static func removeExpiredMealNotifications(now: Date = Date()) {

@@ -1,0 +1,7 @@
+PersistentDeviceLog.swift
+DeviceLogEntry+CoreDataClass.swift
+StoredDeviceLogEntry.swift
+FavoriteFood.swift
+NewFavoriteFood.swift
+StoredFavoriteFood.swift
+DateFormatter.swift

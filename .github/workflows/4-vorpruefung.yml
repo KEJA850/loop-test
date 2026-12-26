@@ -1,0 +1,68 @@
+name: 4. Vorprüfung der Testfassung
+run-name: "Vorprüfung der Testfassung"
+# Alles, was ohne Mac geht: Sperren und Patches, Quelltext, Speicher, Loops echte Rechnung, Bildschirme. Die langen Beweise der Bildschirme laufen daneben im zweiten Teil
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['bau/loop-app/**', '.github/workflows/4-vorpruefung.yml']
+
+# Kein Schlüssel, nur lesen, nichts geht zu Apple (ablaeufe_pruefen.py)
+permissions:
+  contents: read
+
+concurrency:
+  group: vorpruefung-testfassung
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Vorprüfung auf Linux
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Was gibt es auf diesem Rechner?
+        run: |
+          for p in swift node google-chrome ruby rsync; do printf '%s: ' "$p"; command -v "$p" || echo fehlt; done
+          swift --version || true
+          python3 -c "import yaml; print('yaml', yaml.__version__)" || true
+      - name: Loops Original holen (3.14.15)
+        uses: actions/checkout@v5
+        with:
+          repository: LoopKit/LoopWorkspace
+          ref: c35bca46311e1a1f5b587168b0524614a970404a
+          submodules: recursive
+          persist-credentials: false
+      - name: Unser Projekt holen
+        uses: actions/checkout@v5
+        with:
+          path: eigen
+          persist-credentials: false
+      - name: Original prüfen und unseren Ordner darüberlegen
+        run: python3 eigen/bau/loop-app/Mitlauf/darueberlegen.py
+      - name: Vorprüfung
+        run: bash Mitlauf/vorpruefung.sh alle ohne-beweise
+
+  beweise:
+    name: Beweise der Bildschirme
+    if: github.event_name != 'push' || !github.event.repository.private
+    runs-on: ubuntu-26.04
+    timeout-minutes: 300
+    steps:
+      - name: Loops Original holen (3.14.15)
+        uses: actions/checkout@v5
+        with:
+          repository: LoopKit/LoopWorkspace
+          ref: c35bca46311e1a1f5b587168b0524614a970404a
+          submodules: recursive
+          persist-credentials: false
+      - name: Unser Projekt holen
+        uses: actions/checkout@v5
+        with:
+          path: eigen
+          persist-credentials: false
+      - name: Original prüfen und unseren Ordner darüberlegen
+        run: python3 eigen/bau/loop-app/Mitlauf/darueberlegen.py
+      - name: Beweise
+        run: bash Mitlauf/vorpruefung.sh alle nur-beweise

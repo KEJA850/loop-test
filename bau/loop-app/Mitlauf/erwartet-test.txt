@@ -1,0 +1,20 @@
+# T7: erwartete Fehlschläge mit TESTFASSUNG, jeder mit Grund. Nach dem ersten echten Lauf ergänzen.
+rot AlertManagerTests/testIssueAlertOnHandlerCalled T23 gibt Loops Meldungen nicht weiter
+rot AlertManagerTests/testScheduleAlertForWorkoutReminder T23 gibt Loops Meldungen nicht weiter
+rot AlertManagerTests/testLoopDidCompleteRecordsNotifications T23 plant die Mitteilungen zu „Loop rechnet nicht“ nicht ein
+rot AlertManagerTests/testPlaybackPendingImmediateAlert T23 gibt Loops Meldungen nicht weiter
+rot AlertManagerTests/testPlaybackPendingExpiredDelayedNotification T23 gibt Loops Meldungen nicht weiter
+rot AlertManagerTests/testPlaybackPendingDelayedNotification T23 gibt Loops Meldungen nicht weiter
+rot AlertManagerTests/testPlaybackPendingRepeatingNotification T23 gibt Loops Meldungen nicht weiter
+# Aus jedem Testbündel eine Klasse, die es nur dort gibt. Die Zahlen sind im Quelltext gezählt, die richtigen kommen aus dem Lauf original.
+muss BolusEntryViewModelTests 59
+muss InsulinMathTests 38
+muss G7GlucoseMessageTests 11
+# Unsere eigenen Tests, beim Zusammenstellen gezählt
+muss DurchgangTests 1
+muss GanzerWegTests 1
+muss LoopspeicherTests 24
+muss MitschriftTests 25
+muss RechenteileTests 14
+muss SperrenTests 11
+muss VergleichTests 1

@@ -1,0 +1,4 @@
+import { beweis } from './lauf.mjs';
+await beweis('Neue Basalrate: Rat „Tipp dort danach auf ‚Vorzeitig beendet‘“, den Knopf gibt es dort nicht', `
+lage("normal");basal("Weniger","0,4","4",120);pause(60);wieder(55);k("tab","einstellungen");k("werteblatt");k("wert","Basalrate");tipp("0,9");k("zeit","wert");k("vor","60");k("vor","+5");k("zeitok");k("wertspeichern");const f=glatt(S.frage.text);k("ja");k("blattzurueck");k("tab","verlauf");const e=W.eintraege.find(e=>e.art==="Weniger"&&e.id>10);k("oeffne",e.id);const kn=[...T.querySelectorAll(".blatt .rumpf button")].map(b=>b.innerText.trim());
+pruefe("Weniger ab 10:41, Pause ab 11:41, Basalrate gilt seit 11:36: „"+(f.match(/Hast du die Pumpe.*?beendet“\\./)||["kein Rat"])[0]+"“","kein Rat, oder der Knopf ist da","Knöpfe: "+kn.join(", "),!/Vorzeitig beendet/.test(f)||kn.includes("Vorzeitig beendet"));`);

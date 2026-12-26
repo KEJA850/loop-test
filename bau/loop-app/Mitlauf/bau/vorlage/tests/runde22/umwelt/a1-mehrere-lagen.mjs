@@ -1,0 +1,13 @@
+// In der App gelten mehrere Lagen zugleich. Oben steht immer genau ein Hinweis, der wichtigste zuerst (T23), und keine Lage verschluckt eine andere
+import { beweis } from './gemein.mjs';
+await beweis('Mehrere Lagen zugleich', `
+const REIHENFOLGE=[["bluetooth_aus","Bluetooth ist aus"],["bluetooth_verboten","Loop Test darf Bluetooth nicht benutzen"],["uhr_falsch","Uhr an deinem iPhone stimmt nicht"],["aenderung_fehlt","Deine letzte Änderung fehlt vielleicht."],["uhr_neu","Neue Uhrzeit am iPhone"],["laeuft_bald_ab","App läuft am 23. März 2027 ab"],["zucker_steigt","Dein Zucker steigt"],["senden","Bitte Daten an Kevin senden"],["update","Zeit für ein Update"],["mitteilungen_aus","Mitteilungen sind aus"]];
+const da=l=>{lage("normal");leer();W.geteilt=1110-4320;W.dazu=l;S=start();zeichne()},oben=()=>[...T.querySelectorAll(".wichtig b:first-child")].map(b=>b.innerText).join(" + ");
+const falsch=[];for(let i=0;i<10;i++)for(let j=0;j<10;j++){da([REIHENFOLGE[j][0],REIHENFOLGE[i][0]]);const soll=REIHENFOLGE[Math.min(i,j)][1];if(!oben().startsWith(soll)||T.querySelectorAll(".wichtig").length!==1)falsch.push(REIHENFOLGE[i][0]+" und "+REIHENFOLGE[j][0]+": "+oben())}
+pruefe("alle Paare, in beiden Reihenfolgen","genau ein Hinweis, der wichtigere",falsch.slice(0,5).join("; ")||"100 Paare richtig",!falsch.length);
+da(REIHENFOLGE.map(x=>x[0]).slice(3));const weg=[];for(const [w,b] of [["aenderung_fehlt","hinweisweg"],["uhr_neu",null],["laeuft_bald_ab",null]]){weg.push(oben());if(b)k(b)}pruefe("„Verstanden“ bei „Deine letzte Änderung fehlt vielleicht.“","danach steht der nächste da, ohne Meldung",weg.join(" => ")+" | "+S.meldung,/fehlt vielleicht/.test(weg[0])&&/Neue Uhrzeit/.test(weg[1])&&!S.meldung);
+da(["zucker_steigt","update"]);k("hinweisweg");pruefe("„Nein“ bei „Dein Zucker steigt“","ausgeblendet, das Update steht da",oben()+" | "+S.meldung,/Update/.test(oben())&&S.meldung==="Hinweis ausgeblendet.");
+da(["uhr_neu","laeuft_bald_ab"]);W.pumpenuhr.abstand-=60;k("pumpenuhr","ja");k("zeitok");if(S.frage)k("ja");pruefe("Pumpenuhr beantwortet","der Hinweis geht weg, der Ablauf steht da",oben(),/App läuft/.test(oben()));
+da(["bluetooth_aus","uhr_neu","lernt"]);k("eintragen");tipp("45");k("feld","dosis");tipp("4");k("fragen");k("ja");pruefe("Bluetooth aus und erste 24 Stunden: Dosis eintragen","gespeichert, ohne Vergleich, mit dem Zeitpunkt",bl(),neuest().grund==="lernt"&&/Los geht es am 24\\. Dezember um 09:10 Uhr\\./.test(bl()));
+da(["uhr_falsch"]);k("eintragen");tipp("45");k("feld","dosis");tipp("4");k("fragen");k("ja");pruefe("Uhr am iPhone falsch","kein Vergleich, Loop kann nicht rechnen",neuest().grund,neuest().grund==="unklar");
+`);

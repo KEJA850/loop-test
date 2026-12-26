@@ -1,0 +1,43 @@
+{
+ "bruecke": 1,
+ "auftrag": "sichern",
+ "nummer": "00000C9D-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "inhalt": {
+  "folge": 123,
+  "inhalt": {
+   "version": 1,
+   "um": "2027-02-03T12:41:33.412+01:00",
+   "ansicht": "einstellungen",
+   "blatt": "wert",
+   "teile": [
+    {
+     "teil": "haupt",
+     "nummer": "00000D0A-7A52-4C0B-9A57-0D1E5B7C2A11",
+     "id": null
+    }
+   ],
+   "bezug": {
+    "art": "wert",
+    "name": "Kohlenhydrate zu Insulin",
+    "beim_oeffnen": {
+     "staende": 1
+    }
+   },
+   "frage": null,
+   "zeiten": {
+    "gilt_seit": null
+   },
+   "felder": {
+    "feld": "0",
+    "frisch": false,
+    "zeilen": [
+     [
+      "00:00",
+      "9"
+     ]
+    ]
+   }
+  }
+ }
+}

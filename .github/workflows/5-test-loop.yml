@@ -1,0 +1,131 @@
+name: 5. Test Loop
+run-name: "Test Loop: ${{ inputs.fassung }}"
+# Baut die gewählte Fassung für den Simulator und lässt Loops Tests und unsere laufen
+on:
+  workflow_dispatch:
+    inputs:
+      fassung:
+        description: Was testen?
+        type: choice
+        options: [bitte wählen, original, test, pruef]
+
+# Kein Schlüssel, nur lesen, nichts geht zu Apple (ablaeufe_pruefen.py)
+permissions:
+  contents: read
+
+env:
+  FASSUNG: ${{ inputs.fassung }}
+
+# Beide Teile laufen zugleich, der Mac wartet nicht auf Linux: Im öffentlichen Projekt kostet er nichts, und hochgeladen wird hier nie etwas. Grün ist der Lauf nur, wenn beide grün sind
+jobs:
+  vorpruefung:
+    name: Vorprüfung auf Linux
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Richtiges Projekt?
+        if: github.event.repository.private
+        run: |
+          echo "::error::„5. Test Loop“ läuft nur im öffentlichen Projekt, dort kostet es nichts."
+          exit 1
+      - name: Etwas ausgewählt?
+        run: case "$FASSUNG" in original|test|pruef) ;; *) echo "::error::Keine Fassung gewählt ($FASSUNG)"; exit 1 ;; esac
+      - name: Loops Original holen (3.14.15)
+        uses: actions/checkout@v5
+        with:
+          repository: LoopKit/LoopWorkspace
+          ref: c35bca46311e1a1f5b587168b0524614a970404a
+          submodules: recursive
+          persist-credentials: false
+      - name: Unser Projekt holen
+        uses: actions/checkout@v5
+        with:
+          path: eigen
+          persist-credentials: false
+      - name: Original prüfen und unseren Ordner darüberlegen
+        run: python3 eigen/bau/loop-app/Mitlauf/darueberlegen.py
+      - name: Vorprüfung
+        run: bash Mitlauf/vorpruefung.sh "$FASSUNG" ohne-beweise
+
+  tests:
+    name: Tests im Simulator
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - name: Richtiges Projekt?
+        if: github.event.repository.private
+        run: |
+          echo "::error::„5. Test Loop“ läuft nur im öffentlichen Projekt, dort kostet es nichts."
+          exit 1
+      - name: Etwas ausgewählt?
+        run: case "$FASSUNG" in original|test|pruef) ;; *) echo "::error::Keine Fassung gewählt ($FASSUNG)"; exit 1 ;; esac
+      - name: Xcode wählen
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          which xcbeautify || echo "::warning::xcbeautify fehlt"
+      - name: Loops Original holen (3.14.15)
+        uses: actions/checkout@v5
+        with:
+          repository: LoopKit/LoopWorkspace
+          ref: c35bca46311e1a1f5b587168b0524614a970404a
+          submodules: recursive
+          persist-credentials: false
+      - name: Unser Projekt holen
+        uses: actions/checkout@v5
+        with:
+          path: eigen
+          persist-credentials: false
+      - name: Original prüfen und unseren Ordner darüberlegen
+        run: python3 eigen/bau/loop-app/Mitlauf/darueberlegen.py
+      - name: Patches anwenden
+        if: inputs.fassung != 'original'
+        run: bash Mitlauf/schritt_neu.sh
+      - name: Fassung eintragen
+        run: printf '\n#include "Mitlauf/Fassung-%s.xcconfig"\n' "$FASSUNG" >> LoopConfigOverride.xcconfig
+      - name: Projekt vorbereiten
+        if: inputs.fassung != 'original'
+        run: |
+          python3 Mitlauf/projekt_vorbereiten.py "$FASSUNG"
+          python3 Mitlauf/tor2.py "$FASSUNG" Debug
+      # Nach einem Fehler weiterbauen, dann stehen alle auf einmal da und nicht nur der erste
+      - name: Übersetzen
+        id: bau
+        run: |
+          set -o pipefail
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+          case "$FASSUNG" in original) liste=LoopWorkspace ;; *) liste=LoopTest ;; esac
+          echo "LISTE=$liste" >> "$GITHUB_ENV"
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$liste" -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation build-for-testing 2>&1 | tee bauen.log | { xcbeautify --quiet || cat > /dev/null; }
+      - name: Fehler vom Übersetzen
+        if: failure() && steps.bau.outcome == 'failure'
+        run: |
+          { echo "### Fehler beim Übersetzen"; echo '```'; grep -E "error:" bauen.log | sed "s#$GITHUB_WORKSPACE/##g" | sort -u | head -150; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Testen
+        env:
+          # Mit dieser Datei vergleicht der nächste Schritt Loops Rechnung mit dem Programm am PC (T18). Alles nach TEST_RUNNER_ reicht xcodebuild an die Tests weiter
+          TEST_RUNNER_LOOP_VERGLEICH: ${{ runner.temp }}/lagen.txt
+          TEST_RUNNER_LOOP_DURCHGAENGE: ${{ runner.temp }}/durchgaenge
+        run: |
+          mkdir -p "$RUNNER_TEMP/durchgaenge"
+          # Diese zwei Tests greifen in der Testfassung auf einen leeren Wert zu und lassen das Testprogramm abstürzen (T7)
+          weg=""; a=LoopTests/AlertManagerTests/testLoopFailureFor
+          [ "$FASSUNG" = original ] || weg="-skip-testing:${a}30MinutesRecordsTimeSensitiveAlert -skip-testing:${a}65MinutesRecordsCriticalAlert"
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation $weg test-without-building 2>&1 | tee test.log | xcbeautify --report junit --report-path ergebnis || true
+          python3 Mitlauf/testergebnis.py "$FASSUNG" ergebnis/junit.xml | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+      - name: Vergleich mit dem Programm am PC
+        if: (success() || failure()) && steps.bau.outcome == 'success' && inputs.fassung != 'original'
+        run: |
+          python3 Mitlauf/loopprobe/pruefung/vergleiche.py "$RUNNER_TEMP/lagen.txt" Mitlauf/pc
+          python3 Mitlauf/loopprobe/pruefung/durchgaenge_vergleichen.py "$RUNNER_TEMP/durchgaenge" Mitlauf/pc
+      - name: Testbericht aufheben
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: testbericht
+          retention-days: 3
+          path: |
+            bauen.log
+            test.log
+            ergebnis

@@ -1,0 +1,167 @@
+{
+ "umgebung": {
+  "jetzt": "2027-02-03T12:41:33.412+01:00",
+  "zone": "Europe/Zurich",
+  "zonen": {
+   "Europe/Zurich": [
+    [
+     "2026-10-25T02:00:00.000+01:00",
+     60
+    ],
+    [
+     "2027-03-28T03:00:00.000+02:00",
+     120
+    ]
+   ],
+   "America/New_York": [
+    [
+     "2026-11-01T01:00:00.000-05:00",
+     -300
+    ],
+    [
+     "2027-03-14T03:00:00.000-04:00",
+     -240
+    ]
+   ],
+   "Europe/London": [
+    [
+     "2026-10-25T01:00:00.000+00:00",
+     0
+    ],
+    [
+     "2027-03-28T02:00:00.000+01:00",
+     60
+    ]
+   ],
+   "Africa/Tunis": [
+    [
+     "2020-01-01T00:00:00.000+01:00",
+     60
+    ]
+   ],
+   "Pacific/Auckland": [
+    [
+     "2026-09-27T03:00:00.000+13:00",
+     780
+    ],
+    [
+     "2027-04-04T02:00:00.000+12:00",
+     720
+    ]
+   ]
+  },
+  "zucker": {
+   "zustand": "kein_sensor"
+  },
+  "uhr_falsch": false,
+  "lagen": []
+ },
+ "protokoll": {
+  "format": 1,
+  "stand": 6,
+  "geschrieben": "2027-02-03T12:05:10.020+01:00",
+  "test_beginn": null,
+  "einrichtung": {
+   "schritt": 4,
+   "insulin": "Lyumjev",
+   "werte": [
+    {
+     "name": "Basalrate",
+     "zeilen": [
+      [
+       "00:00",
+       0.8
+      ],
+      [
+       "06:00",
+       0.95
+      ]
+     ]
+    },
+    {
+     "name": "Kohlenhydrate zu Insulin",
+     "zeilen": [
+      [
+       "00:00",
+       10
+      ]
+     ]
+    },
+    {
+     "name": "Korrekturfaktor",
+     "zeilen": [
+      [
+       "00:00",
+       45
+      ]
+     ]
+    },
+    {
+     "name": "Korrekturbereich",
+     "zeilen": [
+      [
+       "00:00",
+       100,
+       110
+      ]
+     ]
+    },
+    {
+     "name": "Sicherheitsgrenze",
+     "zeilen": [
+      [
+       "00:00",
+       80
+      ]
+     ]
+    },
+    {
+     "name": "Maximaler Bolus",
+     "zeilen": [
+      [
+       "00:00",
+       10
+      ]
+     ]
+    },
+    {
+     "name": "Maximale Basalrate",
+     "zeilen": [
+      [
+       "00:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "pumpenuhr": {
+    "abstand": 60,
+    "um": "2027-02-03T12:33:05.900+01:00"
+   }
+  },
+  "eintraege": [],
+  "pumpe": [],
+  "fingertests": [],
+  "werte": [],
+  "insulin": [],
+  "pumpenuhr": [],
+  "umstaende": [],
+  "notizen": [],
+  "tage": [],
+  "zeitzonen": [
+   {
+    "ab": "2027-02-03T12:20:00.000+01:00",
+    "zone": "Europe/Zurich"
+   }
+  ],
+  "merker": {
+   "uhr_antwort": null,
+   "aenderung_fehlt": null
+  },
+  "gebucht": [],
+  "rest": {
+   "folge": 9,
+   "inhalt": null
+  }
+ }
+}

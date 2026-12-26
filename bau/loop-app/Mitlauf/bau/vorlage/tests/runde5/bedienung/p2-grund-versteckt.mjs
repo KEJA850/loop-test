@@ -1,0 +1,6 @@
+import { beweis } from './starter.mjs';
+await beweis('Eintragen: Knopf ist grau, und der Grund ist nicht lesbar', async c => { const o = [];
+  for (const [n, b, h, weg] of [['45 g, 4 IE, davon später 2 IE, verteilt über 9 h', 393, 852, `kl('eintragen');ti('45');kl('feld','dosis');ti('4');kl('verz');ti('2');kl('feld','std');ti('9')`], ['45 g, 4 IE, davon später 5 IE, verteilt über 2 h', 393, 852, `kl('eintragen');ti('45');kl('feld','dosis');ti('4');kl('verz');ti('5');kl('feld','std');ti('2')`], ['Neues Lieblingsessen „Kuchen“ mit 300 g', 375, 667, `kl('eintragen');kl('essen');kl('favneu');eing('favname','Kuchen');ti('300')`]]) {
+    const r = await c.js(`(()=>{const l=[];let gut=true,t='';for(const d of Object.keys(DESIGNS)){kleid(d);gr(${b},${h});nu();${weg};const w=T.querySelector('.warn'),r=T.querySelector('.rumpf'),k=T.querySelector('.aktion .haupt'),s=w.closest('.aktion')?w.offsetHeight:sicht(w,r),f=T.querySelector('.fehlt')?.innerText||'';t=w.innerText;if(k.disabled&&s<w.offsetHeight-4&&!f)gut=false;l.push(d+': '+s+' von '+w.offsetHeight+' Punkten, Knopf gesperrt '+k.disabled+', Zeile über dem Knopf „'+f+'“')}return{gut,t,l:l.join(' | ')}})()`);
+    o.push({ was: `${n} (${b} x ${h})`, erwartet: `Speichern ist gesperrt, also ist der Grund „${r.t}“ ganz zu sehen`, geliefert: r.l, gut: r.gut }); }
+  return o; });

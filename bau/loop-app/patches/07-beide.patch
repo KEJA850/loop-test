@@ -1,0 +1,325 @@
+Submodule Loop contains modified content
+diff --git a/Loop/Loop Widget Extension/Timeline/StatusWidgetTimelineProvider.swift b/Loop/Loop Widget Extension/Timeline/StatusWidgetTimelineProvider.swift
+index beb8bd2..7a587d8 100644
+--- a/Loop/Loop Widget Extension/Timeline/StatusWidgetTimelineProvider.swift	
++++ b/Loop/Loop Widget Extension/Timeline/StatusWidgetTimelineProvider.swift	
+@@ -114,12 +114,14 @@ class StatusWidgetTimelineProvider: TimelineProvider {
+         Task { @MainActor in
+             guard let defaults = self.defaults,
+                   let context = defaults.statusExtensionContext,
+-                  let contextUpdatedAt = context.createdAt,
+-                  let unit = await healthStore.cachedPreferredUnits(for: .bloodGlucose)
++                  let contextUpdatedAt = context.createdAt
+             else {
+                 return
+             }
+ 
++            // Fest, sonst bleibt das Widget leer, wenn Apple Health keine Einheit nennt (T20)
++            let unit = HKUnit.milligramsPerDeciliter
++
+             let lastCompleted = context.lastLoopCompleted
+ 
+             let closeLoop = context.isClosedLoop ?? false
+diff --git a/Loop/Loop/Managers/DeviceDataManager.swift b/Loop/Loop/Managers/DeviceDataManager.swift
+index cabca1e..f191925 100644
+--- a/Loop/Loop/Managers/DeviceDataManager.swift
++++ b/Loop/Loop/Managers/DeviceDataManager.swift
+@@ -463,18 +463,7 @@ final class DeviceDataManager {
+             .assign(to: \.automaticDosingStatus.isAutomaticDosingAllowed, on: self)
+             .store(in: &cancellables)
+ 
+-        NotificationCenter.default.addObserver(forName: .HealthStorePreferredGlucoseUnitDidChange, object: healthStore, queue: nil) { [weak self] _ in
+-            guard let self else {
+-                return
+-            }
+-
+-            Task { @MainActor in
+-                if let unit = await self.healthStore.cachedPreferredUnits(for: .bloodGlucose) {
+-                    self.displayGlucosePreference.unitDidChange(to: unit)
+-                    self.notifyObserversOfDisplayGlucoseUnitChange(to: unit)
+-                }
+-            }
+-        }
++        // Die Einheit bleibt fest mg/dL. Apple Health darf sie nicht verstellen (T20)
+     }
+ 
+     var availablePumpManagers: [PumpManagerDescriptor] {
+diff --git a/Loop/Loop/Managers/Live Activity/GlucoseActivityAttributes.swift b/Loop/Loop/Managers/Live Activity/GlucoseActivityAttributes.swift
+index 1b3328d..850541c 100644
+--- a/Loop/Loop/Managers/Live Activity/GlucoseActivityAttributes.swift	
++++ b/Loop/Loop/Managers/Live Activity/GlucoseActivityAttributes.swift	
+@@ -39,6 +39,18 @@ public struct GlucoseActivityAttributes: ActivityAttributes {
+         public let predicatedStartDate: Date?
+         public let predicatedInterval: TimeInterval?
+         public let yAxisMarks: [Double]
++
++        // Was die Ansicht ausserhalb der App sonst nicht erfaehrt (T24). Immer `var`:
++        // Ein `let` mit Vorgabewert laesst Swift beim Uebertragen weg
++        public var tief: Bool = false
++        public var hoch: Bool = false
++        public var bluetoothAus: Bool = false
++        public var waermtAufBis: Date? = nil
++        public var sucheBis: Date? = nil
++        /// Muster aus dem Blatt „Aussehen“
++        public var design: String = "klar"
++        /// Leer heisst wie am iPhone
++        public var dunkel: Bool? = nil
+     }
+     
+     public let mode: LiveActivityMode
+@@ -48,6 +60,9 @@ public struct GlucoseActivityAttributes: ActivityAttributes {
+     public let lowerLimitChartMmol: Double
+     public let upperLimitChartMg: Double
+     public let lowerLimitChartMg: Double
++
++    /// Nach 8 Stunden beendet iOS die Anzeige. Ueberlebt den App-Start, weil iOS es mit ihr aufhebt
++    public let angelegt: Date
+ }
+ 
+ public struct Preset: Codable, Hashable {
+diff --git a/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift b/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift
+index 5d9122c..e8d21c7 100644
+--- a/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift	
++++ b/Loop/Loop/Managers/Live Activity/LiveActivityManager.swift	
+@@ -19,9 +19,7 @@ extension Notification.Name {
+ 
+ @available(iOS 16.2, *)
+ class LiveActivityManager : LiveActivityManagerProxy {
+-    private let activityInfo = ActivityAuthorizationInfo()
+     private var activity: Activity<GlucoseActivityAttributes>?
+-    private let healthStore = HKHealthStore()
+     
+     private let glucoseStore: GlucoseStoreProtocol
+     private let doseStore: DoseStoreProtocol
+@@ -51,11 +49,7 @@ class LiveActivityManager : LiveActivityManagerProxy {
+     }()
+     
+     init?(glucoseStore: GlucoseStoreProtocol, doseStore: DoseStoreProtocol, loopSettings: LoopSettings) {
+-        guard self.activityInfo.areActivitiesEnabled else {
+-            print("ERROR: Live Activities are not enabled...")
+-            return nil
+-        }
+-        
++        // Keine Pruefung, ob sie erlaubt ist: Erlaubt sie jemand spaeter, legt das naechste Oeffnen sie an
+         self.glucoseStore = glucoseStore
+         self.doseStore = doseStore
+         self.loopSettings = loopSettings
+@@ -68,11 +62,18 @@ class LiveActivityManager : LiveActivityManagerProxy {
+         let nc = NotificationCenter.default
+         nc.addObserver(self, selector: #selector(self.appMovedToForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
+         nc.addObserver(self, selector: #selector(self.settingsChanged), name: .LiveActivitySettingsChanged, object: nil)
++        nc.addObserver(self, selector: #selector(self.livelageChanged), name: Livelage.geaendert, object: nil)
+         guard self.settings.enabled else {
+             return
+         }
+         
+-        initEmptyActivity(settings: self.settings)
++        // Im Hintergrund darf keine neue entstehen, und eine unbekannte beendet Loop. Darum zuerst die laufende uebernehmen
++        if let running = Activity<GlucoseActivityAttributes>.activities.first(where: { $0.activityState == .active || $0.activityState == .stale }) {
++            self.activity = running
++            self.startDate = .distantPast
++        } else {
++            initEmptyActivity(settings: self.settings)
++        }
+         update()
+         
+         Task {
+@@ -87,15 +88,21 @@ class LiveActivityManager : LiveActivityManagerProxy {
+     
+     private func update() {
+         Task {
++            if let activity = self.activity,
++               Livezeiten.laeuftZuLange(angelegt: activity.attributes.angelegt, jetzt: Date.now),
++               await UIApplication.shared.applicationState == .background {
++                // iOS beendet sie gleich, und der letzte Stand bliebe noch Stunden stehen
++                await activity.end(nil, dismissalPolicy: .immediate)
++                self.activity = nil
++                return
++            }
++            
+             if self.needsRecreation(), await UIApplication.shared.applicationState == .active {
+                 // activity is no longer visible or old. End it and try to push the update again
+                 await endActivity()
+             }
+             
+-            guard let unit = await self.healthStore.cachedPreferredUnits(for: .bloodGlucose) else {
+-                print("ERROR: No unit found...")
+-                return
+-            }
++            let unit = HKUnit.milligramsPerDeciliter
+             
+             let isMmol = unit == HKUnit.millimolesPerLiter
+             await self.endUnknownActivities()
+@@ -105,7 +112,7 @@ class LiveActivityManager : LiveActivityManagerProxy {
+             
+             let glucoseSamples = await self.getGlucoseSample(unit: unit)
+             guard let currentGlucose = glucoseSamples.last else {
+-                print("ERROR: No glucose sample found...")
++                await self.activity?.update(self.contentWithoutChart())
+                 return
+             }
+ 
+@@ -177,14 +184,14 @@ class LiveActivityManager : LiveActivityManagerProxy {
+                 isMmol: unit == HKUnit.millimolesPerLiter
+             )
+ 
+-            let state = GlucoseActivityAttributes.ContentState(
++            var state = GlucoseActivityAttributes.ContentState(
+                 date: currentGlucose.startDate,
+                 ended: false,
+                 preset: presetContext,
+                 glucoseRanges: glucoseRanges,
+                 currentGlucose: current,
+                 eventualGlucose: statusContext?.predictedGlucose?.values.last,
+-                trendType: statusContext?.glucoseDisplay?.trendType,
++                trendType: currentGlucose.trend,
+                 delta: delta,
+                 isMmol: isMmol,
+                 isCloseLoop: statusContext?.isClosedLoop ?? false,
+@@ -200,10 +207,11 @@ class LiveActivityManager : LiveActivityManagerProxy {
+                 predicatedInterval: statusContext?.predictedGlucose?.interval,
+                 yAxisMarks: chartYAxis
+             )
++            state.add(Livelage.jetzt, condition: currentGlucose.condition)
+             
+             await self.activity?.update(ActivityContent(
+                 state: state,
+-                staleDate: Date.now.addingTimeInterval(.hours(1))
++                staleDate: state.staleDate
+             ))
+         }
+     }
+@@ -213,8 +221,9 @@ class LiveActivityManager : LiveActivityManagerProxy {
+             let newSettings = UserDefaults.standard.liveActivity ?? LiveActivitySettings()
+             
+             // Update live activity if needed
+-            if !newSettings.enabled, let activity = self.activity {
+-                await activity.end(nil, dismissalPolicy: .immediate)
++            if !newSettings.enabled {
++                self.settings = newSettings
++                await self.activity?.end(nil, dismissalPolicy: .immediate)
+                 self.activity = nil
+                 
+                 return
+@@ -233,6 +242,11 @@ class LiveActivityManager : LiveActivityManagerProxy {
+         }
+     }
+     
++    /// Bluetooth, Aufwaermen, Suche oder Aussehen: Davon weiss Loop nichts
++    @objc private func livelageChanged() {
++        update()
++    }
++    
+     @objc private func appMovedToForeground() {
+         guard self.settings.enabled else {
+             return
+@@ -279,9 +293,10 @@ class LiveActivityManager : LiveActivityManagerProxy {
+                         upperLimitChartMmol: self.settings.upperLimitChartMmol,
+                         lowerLimitChartMmol: self.settings.lowerLimitChartMmol,
+                         upperLimitChartMg: self.settings.upperLimitChartMg,
+-                        lowerLimitChartMg: self.settings.lowerLimitChartMg
++                        lowerLimitChartMg: self.settings.lowerLimitChartMg,
++                        angelegt: Date.now
+                     ),
+-                    content: .init(state: dynamicState, staleDate: nil),
++                    content: .init(state: dynamicState, staleDate: dynamicState.staleDate),
+                     pushType: .token
+                 )
+             }
+@@ -523,26 +538,6 @@ class LiveActivityManager : LiveActivityManagerProxy {
+     
+     private func initEmptyActivity(settings: LiveActivitySettings) {
+         do {
+-            let dynamicState = GlucoseActivityAttributes.ContentState(
+-                date: Date.now,
+-                ended: true,
+-                preset: nil,
+-                glucoseRanges: [],
+-                currentGlucose: 0,
+-                eventualGlucose: nil,
+-                trendType: nil,
+-                delta: "",
+-                isMmol: true,
+-                isCloseLoop: false,
+-                lastCompleted: nil,
+-                bottomRow: [],
+-                glucoseSamples: [],
+-                predicatedGlucose: [],
+-                predicatedStartDate: nil,
+-                predicatedInterval: nil,
+-                yAxisMarks: []
+-            )
+-            
+             self.activity = try Activity.request(
+                 attributes: GlucoseActivityAttributes(
+                     mode: settings.mode,
+@@ -551,15 +546,67 @@ class LiveActivityManager : LiveActivityManagerProxy {
+                     upperLimitChartMmol: settings.upperLimitChartMmol,
+                     lowerLimitChartMmol: settings.lowerLimitChartMmol,
+                     upperLimitChartMg: settings.upperLimitChartMg,
+-                    lowerLimitChartMg: settings.lowerLimitChartMg
++                    lowerLimitChartMg: settings.lowerLimitChartMg,
++                    angelegt: Date.now
+                 ),
+-                content: .init(state: dynamicState, staleDate: nil),
++                content: self.contentWithoutChart(),
+                 pushType: .token
+             )
+         } catch {
+             print("ERROR: Error while creating empty live activity: \(error.localizedDescription)")
+         }
+     }
++    
++    /// Der letzte Wert ueberhaupt mit seiner Uhrzeit, egal wie alt, ohne Kurve und ohne alles, was Loop rechnet.
++    /// Gab es noch nie einen, ist `ended` wahr. Die 0 darf dann nirgends zu sehen sein
++    private func contentWithoutChart() -> ActivityContent<GlucoseActivityAttributes.ContentState> {
++        let latest = self.glucoseStore.latestGlucose
++        // Gleich nach dem App-Start kennt der Speicher seinen letzten Wert noch nicht. Dann bleibt, was schon dasteht
++        let shown = latest == nil ? self.activity?.content.state : nil
++        var state = GlucoseActivityAttributes.ContentState(
++            date: latest?.startDate ?? shown?.date ?? Date.now,
++            ended: latest == nil && shown?.ended != false,
++            preset: nil,
++            glucoseRanges: [],
++            currentGlucose: latest?.quantity.doubleValue(for: .milligramsPerDeciliter) ?? shown?.currentGlucose ?? 0,
++            eventualGlucose: nil,
++            trendType: latest == nil ? shown?.trendType : latest?.trend,
++            delta: "",
++            isMmol: false,
++            isCloseLoop: false,
++            lastCompleted: nil,
++            bottomRow: [],
++            glucoseSamples: [],
++            predicatedGlucose: [],
++            predicatedStartDate: nil,
++            predicatedInterval: nil,
++            yAxisMarks: []
++        )
++        state.add(Livelage.jetzt, condition: latest?.condition)
++        if let shown {
++            state.tief = shown.tief
++            state.hoch = shown.hoch
++        }
++        return ActivityContent(state: state, staleDate: state.staleDate)
++    }
++}
++
++@available(iOS 16.2, *)
++private extension GlucoseActivityAttributes.ContentState {
++    mutating func add(_ lage: Livelage, condition: GlucoseCondition?) {
++        tief = condition == .belowRange
++        hoch = condition == .aboveRange
++        bluetoothAus = lage.bluetoothAus
++        waermtAufBis = lage.waermtAufBis
++        sucheBis = lage.sucheBis
++        design = lage.design
++        dunkel = lage.dunkel
++    }
++    
++    /// Damit die Anzeige umschaltet, ohne dass iOS die App weckt
++    var staleDate: Date? {
++        Livezeiten.veraltetAb(gemessen: ended ? nil : date, waermtAufBis: waermtAufBis, sucheBis: sucheBis, jetzt: Date.now)
++    }
+ }
+ 
+ extension TemporaryScheduleOverride {

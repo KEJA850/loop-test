@@ -1,0 +1,30 @@
+{
+ "stand": 7,
+ "einrichtung": {
+  "schritt": 3,
+  "insulin": "Lyumjev",
+  "werte": [
+   {
+    "name": "Basalrate",
+    "zeilen": [
+     [
+      "00:00",
+      0.8
+     ],
+     [
+      "06:00",
+      0.95
+     ]
+    ]
+   }
+  ],
+  "pumpenuhr": {
+   "abstand": 60,
+   "um": "2027-02-03T12:41:33.412+01:00"
+  }
+ },
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

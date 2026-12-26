@@ -1,0 +1,2 @@
+// Hier steht im Projekt absichtlich keine Fassung. Der Ablauf bei GitHub hängt beim Bauen die eine Zeile
+// #include "Mitlauf/Fassung-….xcconfig" unten an (T2). Ohne sie stoppt Mitlauf/Gemeinsam/Wache.swift jeden Bau.

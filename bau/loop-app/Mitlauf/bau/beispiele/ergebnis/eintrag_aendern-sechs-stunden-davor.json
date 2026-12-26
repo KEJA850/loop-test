@@ -1,0 +1,78 @@
+{
+ "eintraege": [
+  {
+   "id": "00000102-7A52-4C0B-9A57-0D1E5B7C2A11",
+   "art": "mahlzeit",
+   "zeit": "2027-02-03T01:20:00.000+01:00",
+   "eingabe": "2027-02-03T07:20:31.900+01:00",
+   "gramm": 38,
+   "essen_zeit": "2027-02-03T01:20:00.000+01:00",
+   "tempo": "normal",
+   "gegen_unterzucker": false,
+   "dosis": 3.5,
+   "womit": "pumpe",
+   "verzoegert": null,
+   "vergleich": "keiner",
+   "loop": null,
+   "ohne_vergleich": "geaendert",
+   "loop_fehler": null,
+   "bewertungen": [
+    {
+     "zeit": "2027-02-03T07:20:31.900+01:00",
+     "note": "zu viel"
+    },
+    {
+     "zeit": "2027-02-04T16:20:00.000+01:00",
+     "note": null
+    }
+   ],
+   "geloescht": null,
+   "frueher": [
+    {
+     "bis": "2027-02-04T16:20:00.000+01:00",
+     "stand": {
+      "id": "00000102-7A52-4C0B-9A57-0D1E5B7C2A11",
+      "art": "mahlzeit",
+      "zeit": "2027-02-03T07:20:31.900+01:00",
+      "eingabe": "2027-02-03T07:20:31.900+01:00",
+      "gramm": 38,
+      "essen_zeit": "2027-02-03T07:20:31.900+01:00",
+      "tempo": "normal",
+      "gegen_unterzucker": false,
+      "dosis": 3.5,
+      "womit": "pumpe",
+      "verzoegert": null,
+      "vergleich": "da",
+      "loop": {
+       "ie": 4.1,
+       "ie_genau": 4.1137,
+       "begrenzt": false,
+       "null_grund": null,
+       "berechnet": "2027-02-03T07:20:31.900+01:00",
+       "zucker": 142,
+       "zucker_zeit": "2027-02-03T07:18:51.900+01:00",
+       "insulin_aktiv": 0.8,
+       "essen_aktiv": 0,
+       "fingertest": null,
+       "fingertest_id": null
+      },
+      "ohne_vergleich": null,
+      "loop_fehler": null,
+      "bewertungen": [
+       {
+        "zeit": "2027-02-03T07:20:31.900+01:00",
+        "note": "zu viel"
+       }
+      ],
+      "geloescht": null
+     }
+    }
+   ]
+  }
+ ],
+ "stand": 413,
+ "rest": {
+  "folge": 119,
+  "inhalt": null
+ }
+}

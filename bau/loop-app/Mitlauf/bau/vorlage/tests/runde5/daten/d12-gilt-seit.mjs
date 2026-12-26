@@ -1,0 +1,6 @@
+import { beweis } from '../../beweise/lauf.mjs';
+const VOR = String.raw`const kb=(t,x)=>{sperrBis=0;const b=[...T.querySelectorAll('.blatt [data-tu="'+t+'"],.teilen [data-tu="'+t+'"],.frage [data-tu="'+t+'"]')].find(e=>x===undefined||e.dataset.w===x);if(!b||b.disabled)throw Error("Knopf fehlt: "+t);b.click()},glatt=s=>String(s).replace(/<br>/g," ").replace(/<[^>]*>/g,"").replace(/\s+/g," "),gew=()=>[...T.querySelectorAll(".blatt .feld[aria-pressed=true]")].map(e=>e.innerText.replace(/\s+/g," ")).join(" + ")||"kein Feld";`;
+await beweis('"Gilt seit" wird gefragt und bestätigt, aber weder gespeichert noch später gezeigt', VOR + String.raw`
+lage("normal");k("tab","einstellungen");k("werteblatt");k("wert","Korrekturfaktor");tipp("54");k("zeit","wert");k("vor","+60");k("vor","+60");k("zeitok");k("wertspeichern");const f=glatt(S.frage.text);k("ja");
+const w0=JSON.stringify(W.werte)+JSON.stringify(Object.keys(W));k("wert","Korrekturfaktor");const b=glatt(T.querySelector(".blatt").innerText);
+pruefe("Bestätigt: "+f,"10:41 und der alte Wert 45 stehen noch irgendwo","in W.werte: "+JSON.stringify(W.werte.Korrekturfaktor)+", im Blatt: "+(/10:41/.test(b)?"10:41":"kein Datum")+", das Blatt verspricht: "+(b.match(/Der alte Wert[^.]*\./)||[""])[0],/10:41|641|"45"|vorher.{0,9}45/.test(JSON.stringify(W.werte)+JSON.stringify(W.eintraege)+b.replace(/.*Der alte/,"")));`);

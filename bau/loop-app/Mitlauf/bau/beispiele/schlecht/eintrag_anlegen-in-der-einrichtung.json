@@ -1,0 +1,23 @@
+{
+ "bruecke": 1,
+ "auftrag": "eintrag_anlegen",
+ "nummer": "00000C20-7A52-4C0B-9A57-0D1E5B7C2A11",
+ "jetzt": "2027-02-03T12:41:33.412+01:00",
+ "basis": 6,
+ "danach": {
+  "folge": 119,
+  "inhalt": null
+ },
+ "inhalt": {
+  "id": "00000901-7A52-4C0B-9A57-0D1E5B7C2A11",
+  "art": "mahlzeit",
+  "zeit": "2027-02-03T12:41:02.118+01:00",
+  "gramm": 45,
+  "tempo": "normal",
+  "essen_abstand": 0,
+  "gegen_unterzucker": false,
+  "dosis": 4,
+  "womit": "pumpe",
+  "verzoegert": null
+ }
+}

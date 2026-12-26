@@ -1,0 +1,25 @@
+// Zufallsprobe: Vor und nach jedem Speichern wird der ganze Text aller anderen Einträge verglichen, so wie er im Blatt steht. Wessen Text sich ändert, dessen Uhrzeit muss die Rückfrage nennen.
+// Umgekehrt: Wen sie mit „ändert sich dadurch“ oder „fällt der Hinweis damit weg“ nennt, der ändert sich auch. Und das Durchspielen vorher hinterlässt nichts, auch nicht nach „Zurück“
+import { beweis } from './gemein.mjs';
+await beweis('Die Rückfrage nennt jeden Eintrag, dessen Text sich ändert', `
+const lauf=(SAAT,LAEUFE)=>{let x=SAAT;const zufall=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296},w1=a=>a[Math.floor(zufall()*a.length)],f={};let schritte=0,geaendert=0;
+const merke=(n,i)=>{const o=f[n]||={n:0,b:[]};o.n++;o.b.push(i)},nackt=s=>s.replace(/<br>/g," / ").replace(/<[^>]*>/g,"");
+const texte=()=>new Map(W.eintraege.map(e=>[e.id,{um:uhr(abs(e)),t:nackt(blatt(start({blatt:"eintrag",id:e.id}))).replace(/\\s+/g," ")}]));
+for(let i=0;i<LAEUFE;i++){leer();const spur=[];
+ for(let j=0;j<8;j++){const was=w1(["pumpe","pumpe","dosis","verz","verz","jetzt","wieder","ende","weg","aendern","aendern","stand","uhr"]);let zeit=w1([0,20,40,60,90,120,180,240,300])+Math.floor(zufall()*7);const belegt=m=>W.eintraege.some(e=>abs(e)===m||e.bis===m)||[W.werteAlt.Basalrate||[],W.insulinAlt,W.uhrAlt].flat().some(a=>a.bis===m);while(belegt(JETZT-zeit))zeit++;S=start();let selbst=null,n=was;const davor=texte();
+  if(was==="pumpe"){const a=w1(["Pausiert","Weniger","Null"]);S=start({blatt:"eintragen",art:"Pumpe",pumpe:a==="Null"?"Weniger":a,vor:zeit,max:1440,prozent:a==="Null",rate:a==="Null"?"100":"0,4",dauer:w1(["1","2","4"])});if(falsch(S))continue;TU.fragen();n=a+" "+uhr(JETZT-zeit)}
+  else if(was==="dosis"||was==="verz"||was==="jetzt"){const v=was==="verz";if(was==="jetzt"){zeit=0;if(belegt(JETZT))continue}S=start({blatt:"eintragen",art:w1(["Korrektur","Mahlzeit"]),kh:"30",dosis:w1(["1","3","6"]),vor:zeit,max:1440,verz:v,spaeter:v?"1":"",std:v?w1(["1","2","4"]):""});if(v&&lies(S.dosis)<=1)S.dosis="3";TU.fragen();n=(v?"verz "+S.std+" h ":"Dosis "+S.dosis+" ")+uhr(JETZT-zeit)}
+  else if(was==="wieder"){const l=laufend();if(!l||l.art!=="Pausiert")continue;TU.laeuft();S.vor=Math.floor(zufall()*(S.max+1));if(belegt(JETZT-S.vor))continue;TU.zeitok();selbst=l.id;n="läuft wieder"}
+  else if(was==="ende"){const e=w1(W.eintraege.filter(beendbar));if(!e)continue;TU.laeuft(String(e.id));S.vor=S.vmin+1+Math.floor(zufall()*(S.max-S.vmin));if(belegt(JETZT-S.vor)||S.vor>S.max)continue;TU.zeitok();selbst=e.id;n="vorzeitig "+uhr(abs(e))}
+  else if(was==="weg"){const e=w1(W.eintraege);if(!e)continue;TU.oeffne(String(e.id));TU.loeschen();selbst=e.id;n="gelöscht "+name(e)+" "+uhr(abs(e))}
+  else if(was==="stand"){if(zufall()<.5){const alt=String(lies(W.werte.Basalrate[1][1]));S=start({ansicht:"einstellungen",blatt:"werteblatt"});TU.wert("Basalrate");S.zeilen[1][1]=w1(["0,85","0,90","1,00"].filter(q=>String(lies(q))!==alt));S.seit=zeit;TU.wertspeichern();n="Basalrate ab "+uhr(JETZT-zeit)}else{S=start({ansicht:"einstellungen",blatt:"insulinblatt"});TU.insulin(w1(["Lyumjev","Fiasp","Humalog"].filter(q=>q!==W.insulin)));S.vor=zeit;TU.zeitok();n="Insulin ab "+uhr(JETZT-zeit)}}
+  else if(was==="uhr"){S=start({ansicht:"einstellungen",blatt:"pumpenuhr"});S.zeitVon="pumpenuhr";const ab=w1([0,60,65,120].filter(q=>q!==W.pumpenuhr.abstand));uhrMerken(60-ab,JETZT-zeit,"");n="Pumpenuhr "+ab+" ab "+uhr(JETZT-zeit)}
+  else{const e=w1(W.eintraege.filter(e=>e.du));if(!e)continue;TU.oeffne(String(e.id));TU.aendern();TU.zeit("eintrag");S.vor=Math.min(S.max,zeit);TU.zeitok();if(falsch(S)||fehlt(S)||eingaben(S)===S.stand)continue;TU.fragen();selbst=e.id;n="geändert "+uhr(abs(e))+" auf "+uhr(JETZT-zeit)}
+  spur.push(n);const frage=S.frage?.text||"",rest=nackt(frage.split("<br>").slice(was==="uhr"?0:1).join(" / "));
+  if(was!=="uhr"){const jetzt=texte();if(JSON.stringify([...davor])!==JSON.stringify([...jetzt]))merke("Durchspielen hat etwas verändert",spur.join(" > "));if(!S.frage){merke("keine Rückfrage",spur.join(" > "));continue}TU.ja()}
+  schritte++;const danach=texte();for(const [id,a] of davor)if(id!==selbst&&danach.has(id)){const anders=danach.get(id).t!==a.t;if(anders)geaendert++;if(anders&&!rest.includes(a.um))merke(was+": Text geändert, nicht genannt",spur.join(" > ")+" || "+a.um+" || "+rest+" || davor: "+a.t.slice(60,420)+" || danach: "+danach.get(id).t.slice(60,420));
+   const m=rest.match(/(?:Auch der Eintrag|Auch die Einträge|Beim Eintrag|Bei den Einträgen)[^/]*/g)||[];if(!anders&&m.some(z=>(z.split(/ändert sich|ändern sich|fällt der/)[0]).includes(a.um)))merke(was+": genannt, Text gleich",spur.join(" > ")+" || "+a.um+" || "+rest)}
+ }}
+return {f,schritte,geaendert}};
+for(const s of [15,1507]){const {f,schritte,geaendert}=lauf(s,350);pruefe("Startzahl "+s+": "+schritte+" Schritte, "+geaendert+"-mal änderte sich ein anderer Eintrag","immer genannt",Object.entries(f).map(([n,o])=>n+": "+o.n+"x, zum Beispiel "+o.b.sort((a,b)=>a.length-b.length)[0].slice(0,1300)).join("\\n              ")||"immer",!Object.keys(f).length&&schritte>1200&&geaendert>150)}
+`);

@@ -1,0 +1,4 @@
+.build/
+__pycache__/
+datei-aus-dem-test.json
+datei-aus-der-fertigen.json

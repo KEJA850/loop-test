@@ -1,0 +1,4 @@
+import { beweis } from './lauf.mjs';
+await beweis('"Deine Werte" nimmt unmögliche Zahlen ohne Warnung an', `
+const setze=(n,v)=>{lage("normal");k("tab","einstellungen");k("werteblatt");k("wert",n);v.forEach((x,i)=>{k("feld",String(i));tipp(x)});k("zeit","wert");k("zeitok");const zu=q("wertspeichern").disabled,h=T.querySelector(".warn")?.innerText||"";return{zu,h}};
+for(const [n,v,soll] of [["Basalrate",["80"],"mehr als 30 IE/h kann der DASH nicht, gemeint war 0,80"],["Basalrate",["0,83"],"DASH nur in 0,05er-Schritten"],["Maximaler Bolus",["50"],"DASH höchstens 30 IE"],["Maximale Basalrate",["0,5"],"kleiner als die normale Basalrate 0,95"],["Korrekturbereich",["70","75"],"liegt unter der Sicherheitsgrenze 80, Loop lässt erst ab 87 zu"],["Korrekturfaktor",["500"],"DASH höchstens 400 mg/dL"]]){const r=setze(n,v);pruefe(n+" "+v.join(" bis "),"gesperrt oder Warnung: "+soll,"gesperrt: "+r.zu+", Hinweis: "+(r.h||"keiner"),r.zu||r.h)}`);
