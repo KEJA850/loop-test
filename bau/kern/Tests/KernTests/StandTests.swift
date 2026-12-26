@@ -295,7 +295,7 @@ final class StandTests: XCTestCase {
         let jetzt = try zeitUm("12:41:33.412").datum
         let mit = try stand(bau(wirkung: Spielloop.wirkung(um: jetzt - 60, insulin: -0.35)))
         XCTAssertEqual(mit["wirkt.um"], .text("2027-02-03T12:40:33.412+01:00"))
-        XCTAssertEqual(mit["wirkt.insulin"], .zahl(-0.35))
+        XCTAssertEqual(mit["wirkt.insulin"], .zahl(-0.4))
         XCTAssertEqual(mit["wirkt.essen_kurve"]?.alsListe.count, 25)
     }
 
@@ -336,6 +336,25 @@ final class StandTests: XCTestCase {
         XCTAssertFalse(umwelt.uhrFalsch)
         XCTAssertEqual(umwelt.zucker, .alt(letzter: nil))
         XCTAssertEqual(umwelt.zuckerwerte, 0)
+    }
+
+    /// Loop liefert ungerundet. So steht „2,1 IE, 18 g“ da und nie „1,35 IE, 23,47 g“ (bruecke.md 4.1).
+    func testWirktNochIstGerundet() throws {
+        let jetzt = try zeitUm("12:41:33.412").datum
+        for (insulin, essen, gerundet) in [(1.3547, 23.47, (1.4, 23.0)), (-0.04, 0.4, (0, 0)), (-1.26, 17.5, (-1.3, 18)), (2.1, 18, (2.1, 18)), (0.05, 0.5, (0.1, 1))] {
+            var wirkung = Spielloop.wirkung(um: jetzt, insulin: insulin)
+            wirkung.essen = essen
+            wirkung.insulinKurve[0] = 1.23456
+            wirkung.insulinKurve[1] = -0.004
+            wirkung.essenKurve[0] = 17.999
+            let post = try stand(bau(wirkung: wirkung))
+            XCTAssertEqual(post["wirkt.insulin"], .zahl(gerundet.0), "\(insulin)")
+            XCTAssertEqual(post["wirkt.essen"], .zahl(gerundet.1), "\(essen)")
+            XCTAssertEqual(post["wirkt.insulin_kurve.0"], .zahl(1.23))
+            XCTAssertEqual(post["wirkt.insulin_kurve.1"]?.festerText, "0", "nie „-0“")
+            XCTAssertEqual(post["wirkt.essen_kurve.0"], .zahl(18))
+            XCTAssertFalse(post["wirkt"]?.festerText.contains("-0,") ?? true)
+        }
     }
 
     func testWieLangeWirkungGilt() {

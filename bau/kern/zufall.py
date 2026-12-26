@@ -11,6 +11,7 @@ Sieben Abweichungen des Modells vom Vertrag sind hier nachgebessert und stehen b
 import copy
 import collections
 import json
+import math
 import os
 import random
 import sys
@@ -101,6 +102,11 @@ class Vorbild(m.Kern):
         if self.unlesbar:
             return n
         n = {**n, "stand": self.p["stand"]}
+        if n["wirkt"]:
+            # 4.1, Nachtrag vom 26.12.: Gerundet wird nur im Kern, das Modell gibt Loops Zahlen so weiter
+            rund = lambda x, stufen: (math.floor(abs(x) * stufen + .5) / stufen * (-1 if x < 0 else 1)) or 0
+            w = n["wirkt"]
+            n["wirkt"] = {**w, "insulin": rund(w["insulin"], 10), "essen": rund(w["essen"], 1), **{k: [rund(x, 100) for x in w[k]] for k in ("insulin_kurve", "essen_kurve")}}
         if not self.p["einrichtung"]:
             # Entscheidung 39: „Bitte Daten senden“ rechnet der Kern selbst, drei Tage nach dem letzten Senden, vorher drei Tage nach Testbeginn. Im Modell kommt es noch von außen
             seit = (self._gesendet()["zuletzt"] or {}).get("um") or self.p["test_beginn"]

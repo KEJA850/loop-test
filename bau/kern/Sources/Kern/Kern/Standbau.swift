@@ -188,11 +188,18 @@ struct Standbau {
         }
         return Nachricht.Wirkt(
             um: um,
-            insulin: wirkung.insulin,
-            essen: wirkung.essen,
-            insulinKurve: wirkung.insulinKurve,
-            essenKurve: wirkung.essenKurve
+            insulin: Self.gerundet(wirkung.insulin, 10),
+            essen: Self.gerundet(wirkung.essen, 1),
+            insulinKurve: wirkung.insulinKurve.map { Self.gerundet($0, 100) },
+            essenKurve: wirkung.essenKurve.map { Self.gerundet($0, 100) }
         )
+    }
+
+    /// Zur naechsten Stufe. Nur hier wird gerundet, Loop liefert alle Stellen, und die Seite zeigt, was kommt.
+    private static func gerundet(_ zahl: Double, _ stufen: Double) -> Double {
+        let neu = (zahl * stufen).rounded() / stufen
+        // Aus -0,04 wird 0. Sonst stuende da „−0“.
+        return neu == 0 ? 0 : neu
     }
 
     private func daten(_ p: Protokoll) -> Nachricht.Daten? {
