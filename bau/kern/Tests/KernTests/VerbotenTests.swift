@@ -4,10 +4,10 @@ import XCTest
 /// Kein Absturz durch Daten: Was abstuerzen kann, kommt im Kern nicht vor.
 final class VerbotenTests: XCTestCase {
 
-    private func quellen() throws -> [(name: String, zeilen: [String])] {
+    private func quellen(_ wo: String = "Sources/Kern") throws -> [(name: String, zeilen: [String])] {
         let ordner = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/Kern")
+            .appendingPathComponent(wo)
         guard let alle = FileManager.default.enumerator(at: ordner, includingPropertiesForKeys: nil) else {
             throw XCTSkip("Quellen nicht da")
         }
@@ -111,6 +111,18 @@ final class VerbotenTests: XCTestCase {
                         rest.range(of: muster, options: .regularExpression),
                         "\(datei):\(nummer + 1) \(name): \(zeile)")
                 }
+            }
+        }
+    }
+
+    /// `XCTestCase` erbt bei Apple von `NSObject`. Heisst eine Hilfsfunktion wie eine Methode dort, nimmt Swift die Methode,
+    /// und die Tests uebersetzen nur unter Linux.
+    func testKeineHilfsfunktionHeisstWieEineVonApple() throws {
+        let namen = "zone|copy|mutableCopy|description|debugDescription|hash|value|setValue|perform|isEqual|superclass|responds|load|initialize"
+            + "|name|run|record|measure|expectation|wait|add|invokeTest|setUp|tearDown"
+        for (datei, zeilen) in try quellen("Tests/KernTests") {
+            for (nummer, zeile) in zeilen.enumerated() where zeile.range(of: #"^\s*(private |fileprivate |static )*func (\#(namen))\("#, options: .regularExpression) != nil {
+                XCTFail("\(datei):\(nummer + 1) \(zeile)")
             }
         }
     }

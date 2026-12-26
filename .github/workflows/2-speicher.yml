@@ -31,7 +31,7 @@ jobs:
           swift test --package-path bau/kern 2>&1 | tee mac.log | grep -vE "^Test Case.*(started|passed)" | tail -60
       - if: always()
         shell: bash
-        run: grep -E "Executed|error:|warning:|failed" mac.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
+        run: grep -E "Executed|error:|warning:|failed|skipped" mac.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
 
   iphone:
     name: Tests im nachgestellten iPhone
@@ -53,4 +53,4 @@ jobs:
           xcodebuild -scheme Kern -destination 'platform=iOS Simulator,name=iPhone 17' test 2>&1 | tee ../../iphone.log | grep -vE "Test Case.*(started|passed)" | tail -60
       - if: always()
         shell: bash
-        run: grep -E "Executed|error:|warning:|failed" iphone.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
+        run: grep -E "Executed|error:|warning:|failed|skipped" iphone.log | sort -u | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
