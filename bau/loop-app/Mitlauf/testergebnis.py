@@ -8,6 +8,7 @@ Loops Tests aus LoopKitTests warten manchmal nur 10 Sekunden, und der Rechner be
 Für das Bündel LoopTests gilt das nie, denn dort liegen unsere eigenen Tests und alles, was unsere Patches berührt. Ein echter Fehler, der nur manchmal kommt, verschwände sonst.
 Eine Ausnahme: AlertStoreTests (Lauf 51918994861). Diese Tests von Loop warten nur 1,5 Sekunden. Kommt die Antwort später, greift sie auf etwas zu, das der Test schon weggeräumt hat, und das Testprogramm stürzt ab. Unsere Patches ändern AlertStore nicht.
 Auch dort nur, wenn jede Meldung „Exceeded timeout“ heißt oder jeder Absturzbericht von Loop auf AlertStoreTests.swift selbst zeigt (--berichte). Was wiederholt wurde und warum, steht im Ergebnis.
+Eine andere Ausgabe kann die Zeile mit dem Ergebnis zerreißen (Lauf 51923143366). Dann sieht ein grüner Test aus wie abgestürzt. Er gilt nur als grün, wenn Xcode selbst seine Klasse grün abschließt, siehe gruene_klassen.
 Bei original wird nur gezählt."""
 import re
 import sys
@@ -22,6 +23,18 @@ HOECHSTENS, NUR_AUS, AUSNAHME = 5, "LoopKitTests", "AlertStoreTests"
 ZU_LANGSAM = "Asynchronous wait failed: Exceeded timeout"
 
 
+def gruene_klassen(text):
+    """Alle Tests aus Klassen, die Xcode selbst mit „passed“ und „0 failures“ abschließt. Nur, wenn genau so viele begonnen haben, wie Xcode zählt, keiner übersprungen ist, das Testprogramm dazwischen nicht neu startete und der Test nur einmal begann."""
+    aus = set()
+    for m in re.finditer(r"^Test Suite '(\w+)' passed at .*\n\s+Executed (\d+) tests?, with 0 failures", text, re.M):
+        anfang = text.rfind(f"Test Suite '{m[1]}' started at", 0, m.start())
+        teil = text[max(anfang, 0):m.start()]
+        begonnen = {f"{k}/{n}" for _, k, n, was in FALL.findall(teil) if was == "started" and k == m[1]}
+        if anfang >= 0 and "Restarting after" not in teil and len(begonnen) == int(m[2]):
+            aus |= {t for t in begonnen if text.count(f"{t.replace('/', ' ')}]' started") == 1}
+    return aus
+
+
 def lies_protokoll(p):
     """(Ergebnis je Test, Bündel je Test, ist Xcode fertig geworden)"""
     text = p.read_text(encoding="utf-8", errors="replace") if p.is_file() else ""
@@ -33,6 +46,9 @@ def lies_protokoll(p):
             ergebnis.setdefault(test, "abgestürzt")      # bis das Ergebnis kommt. Einmal abgestürzt und beim Neustart grün zählt weiter unten trotzdem
         elif ergebnis.get(test) != "failed":
             ergebnis[test] = was
+    for test in sorted(t for t in gruene_klassen(text) if ergebnis[t] == "abgestürzt"):
+        ergebnis[test] = "passed"
+        print(f"::notice::Die Zeile mit dem Ergebnis ist zerrissen, Xcode schließt die ganze Klasse aber grün ab: {test}")
     for liste in re.findall(r"^Failing tests:\n((?:[ \t]+\S.*\n)+)", text, re.M):
         for klasse, name in re.findall(r"^\s+(\w+)\.(test\w*)", liste, re.M):
             if ergebnis.get(f"{klasse}/{name}") != "failed":

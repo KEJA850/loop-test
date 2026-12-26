@@ -101,6 +101,8 @@ jobs:
         if: failure() && steps.bau.outcome == 'failure'
         run: |
           { echo "### Fehler beim Übersetzen"; echo '```'; grep -E "error:" bauen.log | sed "s#$GITHUB_WORKSPACE/##g" | sort -u | head -150; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Simulator starten und warten, bis der Mac ruhig ist
+        run: python3 Mitlauf/simulator.py starten
       - name: Testen
         env:
           # Mit dieser Datei vergleicht der nächste Schritt Loops Rechnung mit dem Programm am PC (T18). Alles nach TEST_RUNNER_ reicht xcodebuild an die Tests weiter
@@ -111,15 +113,17 @@ jobs:
           # Diese zwei Tests greifen in der Testfassung auf einen leeren Wert zu und lassen das Testprogramm abstürzen (T7)
           weg=""; a=LoopTests/AlertManagerTests/testLoopFailureFor
           [ "$FASSUNG" = original ] || weg="-skip-testing:${a}30MinutesRecordsTimeSensitiveAlert -skip-testing:${a}65MinutesRecordsCriticalAlert"
-          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation $weg test-without-building 2>&1 | tee test.log | xcbeautify --report junit --report-path ergebnis || true
+          python3 Mitlauf/simulator.py messen last.txt & messen=$!
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination "$ZIEL" -parallel-testing-enabled NO -skipMacroValidation -skipPackagePluginValidation $weg test-without-building 2>&1 | tee test.log | xcbeautify --report junit --report-path ergebnis || true
           pruefe() { python3 Mitlauf/testergebnis.py "$FASSUNG" ergebnis/junit.xml test.log --berichte ~/Library/Logs/DiagnosticReports "$@"; }
           pruefe --nochmal nochmal.txt > ergebnis.txt 2>&1 && gut=0 || gut=1
           # Loops Tests aus LoopKitTests warten manchmal nur 10 Sekunden. Waren höchstens fünf davon unerwartet rot, laufen genau die noch einmal, einzeln. Aus LoopTests nie, außer AlertStoreTests in dem einen Fall, der in testergebnis.py steht
           if [ $gut -ne 0 ] && [ -s nochmal.txt ]; then
-            xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation $(sed 's/^/-only-testing:/' nochmal.txt) test-without-building > nochmal.log 2>&1 || true
+            xcodebuild -workspace LoopWorkspace.xcworkspace -scheme "$LISTE" -destination "$ZIEL" -parallel-testing-enabled NO -skipMacroValidation -skipPackagePluginValidation $(sed 's/^/-only-testing:/' nochmal.txt) test-without-building > nochmal.log 2>&1 || true
             pruefe --zweiter nochmal.log > ergebnis.txt 2>&1 && gut=0 || gut=1
           fi
-          tee -a "$GITHUB_STEP_SUMMARY" < ergebnis.txt; exit $gut
+          kill $messen 2> /dev/null || true
+          { cat ergebnis.txt; python3 Mitlauf/simulator.py auswerten last.txt; } | tee -a "$GITHUB_STEP_SUMMARY"; exit $gut
       - name: Warum ist etwas abgestürzt?
         if: always() && steps.bau.outcome == 'success'
         run: |
