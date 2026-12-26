@@ -157,12 +157,14 @@ vorlage() {   # Prüfung 9. Die 90 Tage und die Zeit je Rückfrage stecken in al
   export GRENZE="${GRENZE:-3600}"      # Sekunden für alle Prüfrunden zusammen. Ist der Rechner voll, reichen die 400 aus alle.mjs nicht, am 26.12.2026 auch 1800 nicht. Wird abgebrochen, ist es trotzdem rot
   if [ "$(id -u)" = 0 ]; then export CHROME_ARGS="--no-sandbox ${CHROME_ARGS:-}"; fi   # In Ubuntu auf Kevins PC läuft alles als root, da startet Chrome sonst nicht
   [ -n "$CHROME" ] || { echo "::error::Chrome fehlt, ohne Chrome laufen die Beweise der Vorlage nicht. Wo er liegt, sagst du mit CHROME=…"; return 1; }
-  # Die Beweise sind für die Schrift am PC gemacht (Segoe UI) und verbreitern sie selbst um 15 %, wo das iPhone breiter schreibt. Die Schrift, die Linux sonst nimmt (DejaVu Sans), ist von sich aus schon so viel breiter,
-  # zusammen wäre das doppelt. Liberation Sans ist so breit wie die am PC und kommt mit Chrome mit. Fehlt sie, bleibt es bei der breiten, und die Beweise sind eher rot als grün
+  # Die Beweise sind für die Schrift am PC gemacht (Segoe UI) und prüfen selbst mit 15 % breiterem Text, denn das iPhone schreibt 3 bis 11 % breiter (gemessen am 26.12.2026 an Bildern aus dem Simulator).
+  # Die Schrift, die Linux sonst nimmt (DejaVu Sans), ist vor allem fett noch viel breiter als Apples. Liberation Sans ist so breit wie die am PC und kommt mit Chrome mit. Fehlt sie, bleibt es bei der breiten, und die Beweise sind eher rot als grün
   if [ "$(uname -s)" = Linux ]; then
     { echo '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
       local s; for s in sans-serif system-ui "DejaVu Sans"; do echo "<match target=\"pattern\"><test name=\"family\"><string>$s</string></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>Liberation Sans</string></edit></match>"; done
       echo '</fontconfig>'; } > "$echt/schrift.conf"
+    # Unter Linux rundet Chrome jede Buchstabenbreite auf ganze Punkte. Am PC und am iPhone nicht, so auch hier nicht
+    export CHROME_ARGS="--font-render-hinting=none ${CHROME_ARGS:-}"
     export FONTCONFIG_FILE="$echt/schrift.conf"; echo "Schrift: $(fc-match system-ui 2>/dev/null || echo unbekannt)"
   fi
   laufe "Beweise der Vorlage im Winter" node "$echt/mitlauf-design/tests/alle.mjs" || gut=1
