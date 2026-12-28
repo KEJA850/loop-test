@@ -1,6 +1,8 @@
 """Vergleicht die Einträge der App mit dem Export der Pumpe (Glooko) und sucht Dosen, mit denen sie nach dem Aufdecken auf Loops Zahl nachkorrigiert hat.
 
-Verglichen wird nach der Uhr der Pumpe, so wie ihr Abstand in der App steht. Nach jedem Unterschied beim Insulin rechnete Loop mit etwas Falschem: `stoerungen` nennt die Zeiten, app_daten.auswerten nimmt die Vergleiche danach heraus."""
+Verglichen wird nach der Uhr der Pumpe, so wie ihr Abstand in der App steht. Nach jedem Unterschied beim Insulin rechnete Loop mit etwas Falschem: `stoerungen` nennt die Zeiten, app_daten.auswerten nimmt die Vergleiche danach heraus.
+
+Was sich auch dadurch erklären lässt, dass sie alles zu spät eintrug oder zwei Boli zusammenzählte, heißt nie „fehlt“, „andere Gramm“ oder „anderer Basalplan“. Dann steht da, dass es sich nicht zuordnen lässt."""
 from __future__ import annotations
 
 import math
@@ -46,7 +48,7 @@ class Plan:
     stunden: list                                  # (von, bis, Pumpe, App), Minuten am Tag und IE/h
 
 
-BOLI = ("fehlt_app", "fehlt_pumpe", "menge", "zeit", "verzoegert")      # Unterschiede beim Insulin
+BOLI = ("fehlt_app", "fehlt_pumpe", "menge", "unklar", "zeit", "verzoegert")      # Unterschiede beim Insulin
 LISTEN = (*BOLI, "als_pen", "essen", "basal_fehlt_app", "basal_fehlt_pumpe", "basal_anders", "basal_rate")
 
 
@@ -58,6 +60,7 @@ class Vergleich:
     fehlt_app: list = field(default_factory=list)
     fehlt_pumpe: list = field(default_factory=list)
     menge: list = field(default_factory=list)
+    unklar: list = field(default_factory=list)              # in App und Export blieb in der Nähe etwas übrig, und niemand weiß, was wozu gehört. Fehlt auf einer Seite der Partner, ist sie None
     zeit: list = field(default_factory=list)
     verzoegert: list = field(default_factory=list)          # an der Pumpe teilweise verzögert, in der App nicht
     als_pen: list = field(default_factory=list)             # in der App als Pen, im Export mit derselben Menge
@@ -92,6 +95,11 @@ class Vergleich:
         """Weltzeiten, ab denen Loop mit falschem Insulin rechnete."""
         return sorted([p.welt for n in BOLI for p in getattr(self, n) if p.stoert] + self.basal_ab)
 
+    def wie_viele_unklar(self, liste=None):
+        """So viele Boli sind es auf der Seite, auf der mehr übrig blieben. Sonst zählte derselbe Bolus in App und Export zweimal."""
+        l = self.unklar if liste is None else liste
+        return max(sum(p.app is not None for p in l), sum(p.pumpe is not None for p in l))
+
     def _uhr_satz(self) -> list:
         if all(abs(m) < VERSATZ_AB for _, m in self.uhren):
             return []
@@ -118,10 +126,12 @@ class Vergleich:
         wann, zahl = (lambda p: f"{p.ort:%d.%m. %H:%M}"), lambda v: f"{v:g}".replace(".", ",")
         falsch = ". Loops Zahlen danach stimmen nicht. Bitte nachfragen."
         dauer = lambda p: f"{wann(p)} ({p.was}, {f'{p.minuten} Minuten' if p.minuten else 'Dauer fehlt'})"
+        zusammen = lambda p: f"{wann(p)} (" + (f"App {zahl(p.app)} E" if p.app is not None else "") + (", " if None not in (p.app, p.pumpe) else "") + (f"Pumpe {zahl(p.pumpe)} E" if p.pumpe is not None else "") + (f" um {p.ort + timedelta(minutes=p.minuten):%H:%M}" if None not in (p.app, p.pumpe) and abs(p.minuten) > 10 else "") + ")"
         saetze = (("fehlt_app", "Diese Boli stehen im Pumpenexport und fehlen in der App: ", lambda p: f"{wann(p)} ({zahl(p.pumpe)} E)", ". Loop rechnete danach mit zu wenig Insulin. Bitte nachfragen."),
                   ("fehlt_pumpe", "Diese Dosen stehen in der App als „mit der Pumpe“ und nicht im Pumpenexport: ", lambda p: f"{wann(p)} ({zahl(p.app)} E)", ". Kamen sie vom Pen, oder kam das Insulin nie an? Bitte nachfragen."),
                   ("als_pen", "Diese Dosen stehen in der App als Pen, der Pumpenexport hat zur selben Zeit dieselbe Menge: ", lambda p: f"{wann(p)} ({zahl(p.app)} E)", ". War es nur eine Dosis, hat Loop richtig gerechnet. Bitte nachfragen."),
                   ("menge", "Andere Menge als im Pumpenexport: ", lambda p: f"{wann(p)} (App {zahl(p.app)} E, Pumpe {zahl(p.pumpe)} E)", "."),
+                  ("unklar", "Diese Boli lassen sich nicht zuordnen, die Uhrzeit oder die Menge ist anders: ", zusammen, ". Vielleicht ist eine Menge vertippt, oder in der App steht die Summe. Bitte nachfragen."),
                   ("zeit", "Andere Uhrzeit als im Pumpenexport: ", lambda p: f"{wann(p)} ({abs(p.minuten)} Minuten {'später' if p.minuten > 0 else 'früher'} an der Pumpe)", "."),
                   ("essen", "Andere Gramm als im Pumpenexport: ", lambda p: f"{wann(p)} (App {zahl(p.app)} g, Pumpe {zahl(p.pumpe)} g)", ". Loops Vorschlag rechnete mit den Gramm aus der App. Bitte nachfragen."),
                   ("verzoegert", "An der Pumpe wurde ein Teil verzögert abgegeben, in der App steht davon nichts: ", lambda p: f"{wann(p)} ({zahl(p.app)} E)", ". Loop rechnete danach, als wäre alles sofort gekommen."),
@@ -200,23 +210,42 @@ def _tausche(genau, zeit, app, dort, passt):
                 break
 
 
+def _unklar(app, dort, menge, weit) -> list:
+    """Was in App und Export nahe beieinander übrig bleibt: [(App oder None, Export oder None)]. Vielleicht ist die Menge vertippt, eine Summe eingetragen oder die Uhrzeit weit daneben. „Fehlt“ heißt nur, wofür es keine solche Erklärung gibt. Alle drei Listen werden kürzer."""
+    aus, ab = [], lambda l, r: abs(l[0] - r[0])
+    for l, r in list(menge):                                                   # „andere Menge“, und der Rest liegt auf derselben Seite daneben: Das ist eine Summe
+        ganz, teil, rest = (l, r, dort) if l[1] > r[1] else (r, l, app)
+        nahe = sorted((x for x in rest if ab(x, ganz) <= weit), key=lambda x: ab(x, ganz))[:6]
+        for x in next((c for n in (1, 2, 3) for c in combinations(nahe, n) if abs(teil[1] + sum(x[1] for x in c) - ganz[1]) <= GLEICH), ()):
+            aus.append((None, x) if rest is dort else (x, None)); rest.remove(x)
+            if (l, r) in menge:
+                menge.remove((l, r)); aus.append((l, r))
+    beide = _paare(app, dort, lambda l, r: ab(l, r) if ab(l, r) <= weit else None)
+    for x in [x for x in dort if any(ab(x, l) <= weit for l, _ in beide)]:
+        dort.remove(x); aus.append((None, x))
+    for x in [x for x in app if any(ab(x, r) <= weit for _, r in beide)]:
+        app.remove(x); aus.append((x, None))
+    return aus + beide
+
+
 _welt = lambda z: z.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 def vergleiche(d, pumpe) -> Vergleich:
     v, weg = _einmal(d, pumpe), lambda t: t
+    wege = [weg]
     umst = lambda v: len(v.basal_anders) + len(v.basal_fehlt_app) + len(v.basal_fehlt_pumpe)
     if any(abs(m) >= VERSATZ_AB for _, m in v.uhren):                          # die Uhr geht anders: danach noch einmal vergleichen, sonst wäre jede Uhrzeit falsch
         uhren, lokal, dort, abstaende = v.uhren, _uhr(d), _im_export(pumpe), v.abstaende
         eigene = [("Pause" if p.pause else "geänderte Basalrate", lokal(p.beginn), lokal(p.ende)) for p in d.pumpe if p.ende and not p.geloescht]
-        def mit(abschnitte, einzeln=(), nur_umst=False):
+        def mit(abschnitte, einzeln=(), nur_umst=False, paare=None):
             """Vergleicht, als ginge die Uhr so. `einzeln`: Pausen und Raten, für die der Abstand vom Abschnitt daneben gilt: (von, bis, Minuten)."""
             weg = lambda t: t - timedelta(minutes=[m for a, m in abschnitte if a <= t or a == abschnitte[0][0]][-1])
             weg_basal = lambda t: next((t - timedelta(minutes=m) for a, b, m in einzeln if a <= t < b), weg(t))
             falsch = lambda t: timedelta(minutes=next((m for a, b, m in einzeln if a <= t + timedelta(minutes=m) < b), [m for a, m in abschnitte if weg(a) <= t or a == abschnitte[0][0]][-1]))
             minuten = [0, *(m for _, m in abschnitte)]
             spanne = timedelta(minutes=max(minuten) - min(minuten))            # rund um das Umstellen steht mancher Bolus im falschen Abschnitt
-            return _einmal(d, replace(pumpe, boli=[replace(b, zeit=weg(b.zeit)) for b in pumpe.boli], basal=[replace(b, zeit=weg_basal(b.zeit)) for b in pumpe.basal], ohne_dauer=[(weg(t), art) for t, art in pumpe.ohne_dauer]), spanne, falsch, nur_umst), weg
+            return _einmal(d, replace(pumpe, boli=[replace(b, zeit=weg(b.zeit)) for b in pumpe.boli], basal=[replace(b, zeit=weg_basal(b.zeit)) for b in pumpe.basal], ohne_dauer=[(weg(t), art) for t, art in pumpe.ohne_dauer]), spanne, falsch, nur_umst, paare), weg
         def aus_pausen(i):
             """Um so viele Minuten liegen gleich lange Pausen und Raten in diesem Abschnitt auseinander, die Mitte der größten Gruppe. Trägt sie die Boli zu spät ein, kennt man die Uhr nur von hier."""
             von, bis = uhren[i][0] if i else datetime.min, uhren[i + 1][0] if i + 1 < len(uhren) else datetime.max
@@ -248,23 +277,26 @@ def vergleiche(d, pumpe) -> Vergleich:
         offen = {i for i, (_, x) in enumerate(gilt) if abs(x) >= VERSATZ_AB and not belegt(i)}
         # Ist offen, ob es die Uhr ist, stehen die Boli da, wie sie eingetragen sind: Dass App und Pumpe verschiedene Uhrzeiten haben, stimmt immer. Über 90 Minuten war es eine Reise
         ohne = [(a, 0 if i in offen and abs(x) <= 90 else x) for i, (a, x) in enumerate(gilt)]
-        boli, weg_boli = mit(ohne) if ohne != gilt else (v, weg)
-        boli.zeit = [replace(p, stoert=abs(p.minuten) >= STOERT_AB or ohne[nr(p.ort)] == gilt[nr(p.ort)]) for p in boli.zeit]
+        boli, weg_boli = mit(ohne, paare=lambda t: timedelta(minutes=gilt[nr(t)][1] - ohne[nr(t)][1])) if ohne != gilt else (v, weg)      # wer zu wem gehört, sagt trotzdem der Abstand, der am besten passt
         v.gleich, v.uhr_offen, v.uhren = boli.gleich, stimmt | offen, [(a, m if i in stimmt else x) for i, ((a, m), (_, x)) in enumerate(zip(uhren, gilt))]
         zeigt = lambda t, l, weg: next((x for _, m in l for x in [t + timedelta(minutes=m)] if weg(x) == t), t)      # verglichen ist umgerechnet, hinschreiben muss man die Uhrzeit, die im Export steht
         for n in LISTEN:
             aus, *wie = (v, gilt, weg) if n.startswith("basal") else (boli, ohne, weg_boli)      # Pausen und Raten mit der Uhr, die am besten passt
             setattr(v, n, [replace(p, ort=zeigt(p.ort, *wie), ab_app=p.ab_app and zeigt(p.ab_app, *wie)) for p in getattr(aus, n)])
-        v.unvollstaendig = sorted({p.ort.date() for p in v.fehlt_app})
+        v.unvollstaendig = sorted({p.ort.date() for p in v.fehlt_app}); wege = [weg, lambda t: t, *(lambda t, k=k: weg(t) - k * HALBE for k in range(1, 5) if offen)]      # trägt sie bis zu 2 Stunden zu spät ein, geht die Uhr um so viel weiter vor, als die Boli zeigen
     if v.von and pumpe.basal:
         v.basal_da = True
-        _basalplan(v, d, pumpe.basal, weg)
+        plaene = [Vergleich(von=v.von, bis=v.bis) for _ in wege]
+        for p, w in zip(plaene, wege):
+            _basalplan(p, d, pumpe.basal, w)
+        p = min(plaene, key=lambda p: sum((x.bis - x.von + HALBE for x in p.basalplan), timedelta()))      # ob es die Uhr ist oder sie zu spät einträgt, weiß niemand: Anders ist der Plan nur, wenn er es mit jeder dieser Uhren ist
+        v.basalplan, v.basalplan_geprueft = p.basalplan, p.basalplan_geprueft; v.basal_ab += p.basal_ab
     v.unlesbar = {f.art for f in d.unlesbar if f.weg}
     return v
 
 
-def _einmal(d, pumpe, spanne=timedelta(), falsch=lambda t: timedelta(), nur_umst=False) -> Vergleich:
-    """`spanne`: so weit darf dieselbe Menge zusätzlich danebenliegen, bevor es heißt, sie fehlt. `falsch`: um so viel geht die Uhr in der App zu dieser Zeit falsch. `nur_umst`: nur Beginn und Ende der Pausen und Raten, das reicht beim Ausprobieren der Uhr."""
+def _einmal(d, pumpe, spanne=timedelta(), falsch=lambda t: timedelta(), nur_umst=False, paare=None) -> Vergleich:
+    """`spanne`: so weit darf dieselbe Menge zusätzlich danebenliegen, bevor es heißt, sie fehlt. `falsch`: um so viel geht die Uhr in der App zu dieser Zeit falsch. `nur_umst`: nur Beginn und Ende der Pausen und Raten, das reicht beim Ausprobieren der Uhr. `paare`: um so viel früher sucht jeder Bolus der Pumpe seinen Eintrag, verglichen wird danach mit der Uhrzeit, die dasteht."""
     lokal, v = _uhr(d), Vergleich()
     zeilen = [b.zeit for b in pumpe.basal] + [b.zeit for b in pumpe.boli]
     if not zeilen:
@@ -280,8 +312,9 @@ def _einmal(d, pumpe, spanne=timedelta(), falsch=lambda t: timedelta(), nur_umst
             _basal(v, d, pumpe, lokal, zurueck, drin, falsch, False)
         return v
     app = [(lokal(e.bolus.zeit), e.bolus.einheiten, e.bolus.gramm, e.bolus.zeit, e.bolus.verzoegert) for e in d.eintraege if e.pumpe and e.bolus.einheiten > 0]
+    alle_app, alle_dort = len(app), sum(b.einheiten > 0 for b in pumpe.boli)
     pen = [(lokal(e.bolus.zeit), e.bolus.einheiten, 0.0, e.bolus.zeit, False) for e in d.eintraege if not e.pumpe and e.bolus.einheiten > 0]
-    dort = [(b.zeit, b.einheiten, b.gramm, b.verzoegert) for b in pumpe.boli if b.einheiten > 0]
+    dort = [(b.zeit - (paare(b.zeit) if paare else timedelta()), b.einheiten, b.gramm, b.zeit, b.verzoegert) for b in pumpe.boli if b.einheiten > 0]      # vorne die Uhrzeit fürs Zuordnen, dahinter die echte
     ab = lambda l, r: abs(l[0] - r[0])
     knapp = lambda l, r: timedelta(days=1) * (abs(l[1] - r[1]) > 0.011)          # genau dieselbe Menge geht vor, auch wenn sie weiter weg ist
     selbe = lambda grenze: lambda l, r: ab(l, r) + knapp(l, r) if ab(l, r) <= grenze and abs(l[1] - r[1]) <= GLEICH else None
@@ -289,11 +322,13 @@ def _einmal(d, pumpe, spanne=timedelta(), falsch=lambda t: timedelta(), nur_umst
     zeit = _paare(app, dort, selbe(ANDERE_ZEIT + spanne))
     if abstaende := sorted((r[0] - l[0], i, j) for i, l in enumerate(app) for j, r in enumerate(dort) if abs(l[1] - r[1]) <= GLEICH and ab(l, r) <= ANDERE_UHR):
         # die Uhr geht um mehr als 2 Stunden anders, etwa nach einem Flug: Mehrere Boli haben dieselbe Menge und denselben Abstand, auf 20 Minuten genau
-        dichteste = max((abstaende[i:bisect_right(abstaende, x[0] + 2 * NAH, key=lambda y: y[0])] for i, x in enumerate(abstaende)), key=len)
-        n, mitte = min(len({x[k] for x in dichteste}) for k in (1, 2)), median(x[0] for x in dichteste)
-        weit = lambda l, r: abs(r[0] - l[0] - mitte)
-        if n >= 2 and n >= 0.5 * min(len(app), len(dort)):
-            zeit += _paare(app, dort, lambda l, r: weit(l, r) + knapp(l, r) if abs(l[1] - r[1]) <= GLEICH and weit(l, r) <= 2 * NAH else None)
+        for breite, teil in ((2 * NAH, .5), (6 * NAH, .7)):                    # trägt sie auch noch verstreut zu spät ein, reichen 20 Minuten nicht. Dann müssen es mehr Boli sein
+            dichteste = max((abstaende[i:bisect_right(abstaende, x[0] + breite, key=lambda y: y[0])] for i, x in enumerate(abstaende)), key=len)
+            n, mitte = min(len({x[k] for x in dichteste}) for k in (1, 2)), median(x[0] for x in dichteste)
+            weit = lambda l, r: abs(r[0] - l[0] - mitte)
+            if n >= 2 and n >= teil * min(len(app), len(dort)):
+                zeit += _paare(app, dort, lambda l, r: weit(l, r) + knapp(l, r) if abs(l[1] - r[1]) <= GLEICH and weit(l, r) <= breite else None)
+                break
     for l, r in list(zeit):                                                    # zwei gleiche Mengen kurz nacheinander, über Kreuz zugeordnet: Getauscht passen beide auf 10 Minuten
         if q := next((q for q in genau if selbe(NAH)(l, q[1]) is not None and selbe(NAH)(q[0], r) is not None), None):
             zeit.remove((l, r)); genau.remove(q); genau += [(l, q[1]), (q[0], r)]
@@ -301,21 +336,38 @@ def _einmal(d, pumpe, spanne=timedelta(), falsch=lambda t: timedelta(), nur_umst
     _geteilt(app, dort, genau, zeit, lambda g, t: (g, t)); _geteilt(dort, app, genau, zeit, lambda g, t: (t, g))
     menge = _paare(app, dort, lambda l, r: ab(l, r) if ab(l, r) <= NAH else None)
     als_pen = _paare(pen, dort, selbe(NAH + spanne))
+    if fast_nichts := all(len(l) + len(menge) >= VERSATZ_BOLI and 2 * (len(l) + len(menge)) >= n for l, n in ((app, alle_app), (dort, alle_dort))):      # passt kaum etwas zusammen, liegt es nicht an vergessenen Einträgen, und was zufällig zur selben Zeit steht, ist keine andere Menge
+        app, dort, menge = app + [l for l, _ in menge], dort + [r for _, r in menge], []
+    unklar = _unklar(app, dort, menge, ANDERE_UHR if fast_nichts else ANDERE_ZEIT + spanne)
+    if paare:                                                                  # wer zu wem gehört, ist entschieden. Ab hier zählt die Uhrzeit, die dasteht
+        echt = lambda l: [(a, b and (b[3], *b[1:])) for a, b in l]
+        beide, menge, als_pen, unklar, dort = echt(genau + zeit), echt(menge), echt(als_pen), echt(unklar), [b for _, b in echt([(None, r) for r in dort])]
+        genau, zeit = ([p for p in beide if (ab(*p) <= NAH) == nah] for nah in (True, False))
     minuten = lambda l, r: round((r[0] - l[0]).total_seconds() / 60)
     if len(genau) + len(zeit) >= VERSATZ_BOLI:
         v.abstaende = sorted((r[0], minuten(l, r)) for l, r in [*genau, *zeit]); v.uhren = _uhrabschnitte(v.abstaende)
     alle = sorted([*genau, *zeit, *menge], key=lambda p: p[0][0])
     paar = lambda l, r: Paar(l[0], round(l[1], 2), round(r[1], 2), minuten(l, r), welt=l[3])
+    def offen(l, r):
+        if l and r:
+            return replace(paar(l, r), welt=min(l[3], l[3] + (r[0] - l[0])))
+        return Paar(l[0], round(l[1], 2), None, welt=l[3]) if l else Paar(r[0], None, round(r[1], 2), welt=zurueck(r[0]))
     v.gleich = sum(drin(l[0]) for l, _ in genau)
-    v.zeit = [replace(paar(l, r), welt=min(l[3], l[3] + (r[0] - l[0]))) for l, r in sorted(zeit, key=lambda p: p[0][0]) if drin(l[0])]
+    v.unklar = sorted((offen(l, r) for l, r in unklar if drin((l or r)[0])), key=lambda p: p.ort)
+    v.zeit = [replace(paar(l, r), welt=min(l[3], l[3] + (r[0] - l[0])), stoert=abs(minuten(l, r)) >= STOERT_AB) for l, r in sorted(zeit, key=lambda p: p[0][0]) if drin(l[0])]
     v.menge = [paar(l, r) for l, r in menge if drin(l[0])]
     v.als_pen = [paar(l, r) for l, r in als_pen if drin(l[0])]                 # keine Störung, Loop kannte die Menge
-    v.verzoegert = [paar(l, r) for l, r in alle if drin(l[0]) and r[3] and not l[4]]      # nur diese Richtung: Im Export kann die Spalte fehlen
+    v.verzoegert = [paar(l, r) for l, r in alle if drin(l[0]) and r[4] and not l[4]]      # nur diese Richtung: Im Export kann die Spalte fehlen
     nur = [(lokal(e.bolus.zeit), e.bolus.gramm) for e in d.eintraege if e.bolus.gramm > 0 and not e.bolus.einheiten and not e.gegen]
     getrennt = lambda l, r: any(abs(t - l[0]) <= timedelta(hours=4) and abs(l[2] + g - r[2]) < 1 for t, g in nur)      # Essen als „Nur Essen“ und Insulin als „Korrektur“, so verlangt es die App, wenn das Essen länger her ist
-    v.essen = [Paar(l[0], l[2], r[2], welt=l[3]) for l, r in alle if drin(l[0]) and r[2] > 0 and abs(l[2] - r[2]) >= 1 and not getrennt(l, r)]
+    anders = [l for l, r in alle + unklar if l and abs(l[2] - (r[2] if r else 0.0)) >= 1]
+    def daneben(l, r):
+        """Stehen die Gramm in der App beim Nachbarn, der sie an der Pumpe nicht hat? Dann sind zwei gleiche Mengen vertauscht, oder das Essen ist auf zwei Boli verteilt."""
+        return any(a is not l and abs(a[0] - l[0]) <= ANDERE_ZEIT + spanne and (abs(a[2] - r[2]) < 1 or abs(l[2] + a[2] - r[2]) < 1) for a in anders)
+    v.essen = [Paar(l[0], l[2], r[2], welt=l[3]) for l, r in alle if drin(l[0]) and r[2] > 0 and abs(l[2] - r[2]) >= 1 and not getrennt(l, r) and not daneben(l, r)]
     v.fehlt_app = [Paar(r[0], None, round(r[1], 2), welt=zurueck(r[0])) for r in dort if drin(r[0])]
-    v.fehlt_pumpe = [Paar(l[0], round(l[1], 2), None, welt=l[3]) for l in app if drin(l[0])]
+    erst = von + timedelta(hours=1) if von > lokal(d.beginn) else von           # beginnt der Export mitten im Test, kann der Bolus kurz davor gewesen und danach eingetragen sein
+    v.fehlt_pumpe = [Paar(l[0], round(l[1], 2), None, welt=l[3]) for l in app if erst <= l[0] <= bis]
     v.unvollstaendig = sorted({p.ort.date() for p in v.fehlt_app})
     if pumpe.basal:                                                            # ohne Basaldaten im Export lässt sich nichts sagen
         _basal(v, d, pumpe, lokal, zurueck, drin, falsch)
@@ -368,20 +420,24 @@ def _basal(v, d, pumpe, lokal, zurueck, drin, falsch, mit_rate=True):
         return g[i:j + 1]
     paare = [(x, zusammen(x)) for x in dort]
     grenzen = lambda x: _grenzen(zurueck(x[1]), zurueck(schluss(x)))
+    ohne_app, ohne_pumpe = [], []                                              # ohne Gegenstück
     for x in filter(zaehlt, dort):
         passend = [y for y in hier if trifft(x, y)]
         if not passend:
-            v.basal_fehlt_app.append(Paar(x[1], minuten=lang(x), was=x[0]))
+            ohne_app.append(x)
         elif not zusammen(x):
             v.basal_anders.append(Paar(x[1], max(map(lang, passend)), lang(x), was=x[0], ab_app=min(y[1] for y in passend)))
         else:
             continue
         v.basal_ab += grenzen(x)
-    for y in filter(zaehlt, hier):
+    vorher = lambda y: y[1] < v.von < y[2]                                     # begann vor dem Export und reicht hinein
+    for y in (y for y in hier if zaehlt(y) or vorher(y)):
         passend, raten = [x for x in dort if trifft(x, y)], None
         if not passend and any(beginnt(x, y) for x in offen):
             continue
         eins, teile = next(((x, g) for x, g in paare if any(q is y for q in g)), (None, []))
+        if vorher(y) and not eins:                                             # ob der Export so eine Rate überhaupt zeigt, ist nicht belegt. Andere Zeiten meldet schon die Schleife oben
+            continue
         a, b = y[1], schluss(y)
         if eins:                                                               # nur die Zeit, in der sie in beiden läuft: Ein paar Minuten Versatz sind keine andere Rate
             a, b = max(a, eins[1]), min(b, schluss(eins))
@@ -392,13 +448,17 @@ def _basal(v, d, pumpe, lokal, zurueck, drin, falsch, mit_rate=True):
             rand = 2 * max(raten) / ((b - a).total_seconds() / 60) if None not in raten else 0      # der Export kennt nur ganze Minuten, also darf vorne und hinten je eine zur Nachbarrate gehören
             raten = None if None in raten or abs(raten[0] - raten[1]) <= RATE_GLEICH + rand else raten
         if not passend:
-            v.basal_fehlt_pumpe.append(Paar(y[1], minuten=lang(y), was=y[0]))
+            ohne_pumpe.append(y)
             if y[0] == "Pause" or raten:                                       # bei einer Rate nur, wenn der Export wirklich eine andere nennt
                 v.basal_ab += grenzen(y)
         elif not eins:
             v.basal_ab += grenzen(y)
         elif raten:
-            v.basal_rate.append(Paar(y[1], *raten, was=y[0])); v.basal_ab += grenzen(y)
+            v.basal_rate.append(Paar(anfang(y), *raten, was=y[0])); v.basal_ab += grenzen(y)
+    for x, y in _paare(ohne_app, ohne_pumpe, lambda x, y: abs(x[1] - y[1]) if (x[0] == y[0] or x[4] and y[4]) and abs(lang(x) - lang(y)) <= PAUSE_AB and abs(x[1] - y[1]) <= ANDERE_ZEIT else None):
+        v.basal_anders.append(Paar(x[1], lang(y), lang(x), was=x[0], ab_app=y[1]))      # gleich lang und bis 2 Stunden daneben: Sie fehlt nicht, sie steht zu einer anderen Zeit da
+    v.basal_anders.sort(key=lambda p: p.ort)
+    v.basal_fehlt_app += [Paar(x[1], minuten=lang(x), was=x[0]) for x in ohne_app]; v.basal_fehlt_pumpe += [Paar(y[1], minuten=lang(y), was=y[0]) for y in ohne_pumpe]
 
 
 def _basalplan(v, d, zeilen, weg):
@@ -519,8 +579,8 @@ def nachkorrigiert(d, vergleich=None) -> list:
                 break
         else:
             v = vergleich or Vergleich()
-            fehlt = [p for p in v.fehlt_app if bald(p.welt) and loop > dosis and trifft(dosis + p.pumpe)]
-            statt = [p for p in v.menge if abs(p.welt - e.bolus.zeit) < timedelta(seconds=1) and trifft(p.pumpe)]
+            fehlt = [p for p in v.fehlt_app + [p for p in v.unklar if p.app is None] if bald(p.welt) and loop > dosis and trifft(dosis + p.pumpe)]
+            statt = [p for p in v.menge + [p for p in v.unklar if None not in (p.app, p.pumpe)] if abs(p.welt - e.bolus.zeit) < timedelta(seconds=1) and trifft(p.pumpe)]
             for p in (fehlt or statt)[:1]:
                 dazu(p.pumpe, p.welt, "nur an der Pumpe")
     return aus

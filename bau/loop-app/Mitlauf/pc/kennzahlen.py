@@ -29,6 +29,7 @@ NICHT = ("grenze", "hand", "offen", "langsam", "abstand", "teile", "ohne")      
 ETWA_GLEICH = (0.3, 0.1)                     # IE oder Anteil ihrer Dosis, eigene Zahl vom PC-Programm. Das Diabetesteam legt sie fest
 VIERTEL = 15
 DANACH = timedelta(hours=4)                  # so lange zählt der Zucker nach einer Mahlzeit oder Dosis
+TIEF_AB = timedelta(minutes=30)                # ab da kommt ein Unterzucker von dieser Dosis, davor war er schon da
 rund = lambda v: math.floor(v + 0.5)              # wie Math.round
 je1 = lambda v: rund((v + 1e-9) * 10) / 10        # kaufmännisch wie in der App: 38,95 liegt manchmal knapp darunter und wird trotzdem 39,0
 je2 = lambda v: rund(v * 100) / 100
@@ -84,9 +85,9 @@ def mitte(sortiert) -> float:
 
 
 def fuenf(werte) -> list | None:
-    """5, 25, 50, 75 und 95 %."""
+    """5, 25, 50, 75 und 95 %. Unter 5 Werten nur die Mitte, die anderen sind None: Zwei Nächte sähen sonst aus wie sehr gleichmäßige Nächte."""
     s = sorted(werte)
-    return [quantil(s, p) for p in QUANTILE] if s else None
+    return [quantil(s, p) if p == .5 or len(s) >= AB_TAGEN else None for p in QUANTILE] if s else None
 
 
 def _naechster(reihe, m):
@@ -257,16 +258,26 @@ class Bericht:
                 "pausen": teile("pause"), "geaendert": teile("geaendert"), "auf_null": sum(not p.pause and 0 in (p.rate, p.prozent) and not p.geloescht and p.beginn < bis and (p.ende or self.r.schluss) > von for p in self.d.pumpe), "pod": sum(u.art == "pod" for u in self.umstaende), "umstaende": Counter(u.art for u in self.umstaende if u.art != "pod")}
 
     def von_hand(self) -> list:
-        """[(gesenkt | erhöht | pausiert, Anzahl, davon auf 0, [(von, bis), …], [an so vielen Tagen, …])]. Die Stunden, in denen es an mindestens der Hälfte der Tage so war. Senkt sie jede Nacht von Hand, ist die Kurve gerade, obwohl der Plan nicht stimmt."""
-        aus, von, bis, ende = [], self.tage[0].von, self.tage[-1].bis, lambda p: p.ende or self.r.schluss
-        for wort, art in (("gesenkt", "weniger"), ("erhöht", "mehr"), ("pausiert", "pausiert")):
-            da = [p for p in self.d.pumpe if p.art == art and not p.geloescht and p.beginn < bis and ende(p) > von]
-            mitten = [[self.uhr.welt(datetime.combine(t.datum, datetime.min.time()) + timedelta(hours=h, minutes=30)) for t in self.tage] for h in range(24)]
-            wie_oft = [sum(any(p.beginn <= z < ende(p) for p in da) for z in mitten[h]) for h in range(24)]
-            oft = [h for h in range(24) if 2 * wie_oft[h] >= len(self.tage)]
-            stuecke = [(0, 24)] if len(oft) == 24 else [(h, next(n for n in range(h + 1, h + 25) if n % 24 not in oft) % 24 or 24) for h in oft if (h - 1) % 24 not in oft]
-            if da and (stuecke or art != "pausiert"):                          # einzelne Pausen stehen schon in der Tabelle
-                aus.append((wort, len(da), 0 if art == "pausiert" else sum(0 in (p.rate, p.prozent) for p in da), stuecke, sorted({wie_oft[h] for h in oft})))
+        """[({gesenkt | erhöht | pausiert: (Anzahl, davon auf 0)}, [(von, bis, wenigstens, höchstens so viele Tage), …], was an den anderen Tagen lief)]. Die Stunden, in denen es an mindestens der Hälfte der Tage so war. Senkt sie jede Nacht von Hand, ist die Kurve gerade, obwohl der Plan nicht stimmt.
+        Eine frühere Pause trägt sie als „100 % weniger“ ein: Ergänzen sich Pausen und „Weniger“ in denselben Stunden, zählen sie gemeinsam. Zuletzt „nie“: Dort lief an keinem Tag der Plan. „immer“: An den anderen Tagen lief er. „manchmal“: weder noch."""
+        von, bis, ende, tage = self.tage[0].von, self.tage[-1].bis, lambda p: p.ende or self.r.schluss, len(self.tage)
+        worte = {"weniger": "gesenkt", "mehr": "erhöht", "pausiert": "pausiert"}
+        da = {a: [p for p in self.d.pumpe if p.art == a and not p.geloescht and p.beginn < bis and ende(p) > von] for a in worte}
+        mitten = [[self.uhr.welt(datetime.combine(t.datum, datetime.min.time()) + timedelta(hours=h, minutes=30)) for t in self.tage] for h in range(24)]
+        lief = {a: [[any(p.beginn <= z < ende(p) for p in da[a]) for z in mitten[h]] for h in range(24)] for a in worte}
+        an = lambda h, arten: sum(any(lief[a][h][i] for a in arten) for i in range(tage))
+        oft = lambda arten: [h for h in range(24) if 2 * an(h, arten) >= tage]
+        beide, aus = ("weniger", "pausiert"), []
+        zusammen = any(an(h, beide) > max(an(h, ("weniger",)), an(h, ("pausiert",))) for h in oft(beide))
+        for arten in (beide, ("mehr",)) if zusammen else (("weniger",), ("mehr",), ("pausiert",)):
+            stunden = oft(arten)
+            zahl = {worte[a]: (len(l), 0 if a == "pausiert" else sum(0 in (p.rate, p.prozent) for p in l)) for a in arten for l in [[p for p in da[a] if a != "pausiert" or any(p.beginn <= z < ende(p) for h in stunden for z in mitten[h])]] if l}      # einzelne Pausen stehen schon in der Tabelle
+            sprung = lambda h: 4 * abs(an(h, arten) - an((h - 1) % 24, arten)) >= tage      # so viel mehr oder weniger Tage als in der Stunde davor: eine andere Gewohnheit, sie bekommt ihre eigene Zahl
+            anfang = [h for h in stunden if (h - 1) % 24 not in stunden or sprung(h)]
+            stuecke = [(h, next((n for n in range(h + 1, h + 24) if n % 24 not in stunden or n % 24 in anfang), h + 24)) for h in anfang] or [(0, 24)] * bool(stunden)
+            if zahl:
+                alle = [an(h, worte) for h in stunden]
+                aus.append((zahl, [(*((0, 24) if y - x == 24 else (x, y % 24 or 24)), min(l), max(l)) for x, y in stuecke for l in [[an(h % 24, arten) for h in range(x, y)]]], "nie" if all(n == tage for n in alle) else "immer" if alle == [an(h, arten) for h in stunden] else "manchmal"))
         return aus
 
     def _nahe(self, t, von, bis):
@@ -289,9 +300,13 @@ class Bericht:
         """Eine Mahlzeit, zu der sie Insulin nahm, mit der Pumpe oder dem Pen. „Nur Essen“ mit später eingetragener „Korrektur“ gehört nicht dazu."""
         return e.bolus.gramm > 0 and e.bolus.einheiten > 0
 
+    def gegen_tief(self, x):
+        """Essen ohne Insulin gegen einen zu tiefen Zucker, auch wenn sie den Schalter „Gegen Unterzucker“ vergaß."""
+        return x.bolus.gramm > 0 and not x.bolus.einheiten and (x.gegen or self._nahe(self.gegessen(x), 0, 0).get(0, 999) < 80)
+
     def naechste(self, e):
         """Kommt in den 4 Stunden danach das nächste Essen? Was sie gegen einen zu tiefen Zucker isst, zählt nicht, das ist eine Folge von dieser Dosis, auch wenn sie den Schalter „Gegen Unterzucker“ vergaß."""
-        t, zu = self.gegessen(e), lambda x: self.mit_insulin(x) or x.bolus.gramm > 0 and not x.gegen and self._nahe(self.gegessen(x), 0, 0).get(0, 999) >= 80
+        t, zu = self.gegessen(e), lambda x: self.mit_insulin(x) or x.bolus.gramm > 0 and not self.gegen_tief(x)
         return any(x.id != e.id and t <= self.gegessen(x) < t + DANACH and zu(x) for x in self.d.eintraege)
 
     def dazu(self, e, ab):
@@ -300,7 +315,7 @@ class Bericht:
 
     def rund_ums_essen(self) -> dict:
         """Je Tageszeit die Kurve von 1 Stunde vor bis 4 Stunden nach einer Mahlzeit mit Insulin (F27, Regel 11). Daran beurteilt ein Team den Kohlenhydratfaktor.
-        Alles Essen ohne Insulin bleibt draußen, auch wenn sie den Schalter „Gegen Unterzucker“ vergaß: Danach steigt der Zucker, mit dem Faktor hat das nichts zu tun. Und Mahlzeiten ohne einen einzigen Sensorwert danach, von denen weiß niemand etwas (`ohne`). `dazu`: Bei so vielen kam noch Essen oder Insulin dazu."""
+        Alles Essen ohne Insulin bleibt draußen, auch wenn sie den Schalter „Gegen Unterzucker“ vergaß: Danach steigt der Zucker, mit dem Faktor hat das nichts zu tun. Und Mahlzeiten ohne einen einzigen Sensorwert danach, von denen weiß niemand etwas (`ohne`). `dazu`: Bei so vielen kam noch Essen oder Insulin dazu, `gegen`: bei so vielen Essen gegen Unterzucker. Ist das oft so, hebt es die Kurve wieder an, und sie sieht aus wie bei einem richtigen Faktor."""
         aus = {}
         for name in REIHENFOLGE[:4]:
             essen = [e for e in self.eintraege if self.mit_insulin(e) and tageszeit(self.gegessen_ort(e)) == name]
@@ -309,6 +324,7 @@ class Bericht:
             folgt = sum(map(self.naechste, essen)) * 2 > len(essen)            # dann zeigt das Ende der Kurve die nächste Mahlzeit, nicht diese
             aus[name] = {"zahl": len(essen), "folgt": folgt, "abstand": self.abstand(essen), "essen": essen, "gramm": rund(sum(e.bolus.gramm for e in essen) / len(essen)) if essen else None,
                          "ohne": len(alle) - len(essen), "dazu": sum(self.dazu(e, self.gegessen(e)) for e in essen),
+                         "gegen": sum(any(x.id != e.id and TIEF_AB <= self.gegessen(x) - self.gegessen(e) < DANACH and self.gegen_tief(x) for x in self.d.eintraege) for e in essen),
                          "kurve": [(m, fuenf([r[m] for r in reihen if m in r])) for m in range(-60, 241, VIERTEL)] if len(essen) >= AB_TAGEN and not folgt else []}
         return aus
 

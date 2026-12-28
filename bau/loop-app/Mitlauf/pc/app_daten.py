@@ -758,6 +758,12 @@ def auswerten(d: AppDaten, grenzen=None, pumpe=None, vergleich=None):
         if d.fehlt_bis and b.zeit < d.fehlt_bis and x.hinweis == "Sensorlücke nach dem Bolus":
             x.hinweis = FEHLT
         aus.append(x)
+    export = lambda e: bool(vergleich and vergleich.von and vergleich.von <= pv._uhr(d)(e.bolus.zeit) <= vergleich.bis)      # dann sagt es der Vergleich
+    dosen = sorted((e for e in d.eintraege if e.bolus.einheiten > 0), key=lambda e: e.bolus.zeit)
+    zweimal = [y for x, y in zip(dosen, dosen[1:]) if (x.bolus.einheiten, x.bolus.gramm, x.pumpe) == (y.bolus.einheiten, y.bolus.gramm, y.pumpe) and y.bolus.zeit - x.bolus.zeit <= timedelta(minutes=15) and not export(y)]
+    if zweimal:
+        r.hinweise.append("Diese Dosen stehen zweimal kurz hintereinander da, mit derselben Menge und denselben Gramm: " + ", ".join(f"{e.ort:%d.%m. %H:%M}" for e in zweimal)
+                          + ". War es nur eine, ist eine zu viel eingetragen, und Loop rechnete danach mit zu viel Insulin. Bitte nachfragen und in der App löschen.")
     if offen:
         r.hinweise.append("Diese verzögerten Boli wurden an der Pumpe vermutlich abgebrochen, der Abbruch fehlt oder steht zu spät: " + ", ".join(f"{z:%d.%m. %H:%M}" for z in (v.ort for v, _ in offen))
                           + ". Loop rechnet danach mit zu viel Insulin. Bitte nachfragen.")

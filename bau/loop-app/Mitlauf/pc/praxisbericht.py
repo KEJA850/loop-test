@@ -124,7 +124,15 @@ def zug(punkte, x, y, luecke):
 
 
 def flaeche(kurve, oben, unten, x, y, farbe, mehr=""):
-    return f'<path d="M{"L".join(f"{x(m):.1f} {y(q[oben]):.1f}" for m, q in kurve)}L{"L".join(f"{x(m):.1f} {y(q[unten]):.1f}" for m, q in reversed(kurve))}Z" fill="{farbe}" {mehr}/>' if kurve else ""
+    """Zwischen zwei Linien. Über eine Lücke wird nichts gezogen, auch nicht, wo nur die Mitte bekannt ist."""
+    stuecke, vor = [], None
+    for m, q in kurve:
+        if q[oben] is None:
+            continue
+        if vor is None or m - vor > kz.VIERTEL:
+            stuecke.append([])
+        stuecke[-1].append((m, q)); vor = m
+    return "".join(f'<path d="M{"L".join(f"{x(m):.1f} {y(q[oben]):.1f}" for m, q in s)}L{"L".join(f"{x(m):.1f} {y(q[unten]):.1f}" for m, q in reversed(s))}Z" fill="{farbe}" {mehr}/>' for s in stuecke)
 
 
 def tageskurve(b, e):
@@ -133,13 +141,16 @@ def tageskurve(b, e):
     y = lambda v: 8 + hoch - min(HOCH, v) / HOCH * hoch
     if not q:
         return svg(PX, 248, stundenachse(8, 8 + hoch, True) + ptext(PX / 2, 120, "keine Werte vom Sensor"), "Keine Werte vom Sensor")
-    linie = lambda i, breit, mehr="": f'<path d="{zug([(m, w[i]) for m, w in q], pX, y, kz.VIERTEL)}" fill="none" stroke="{TINTE}" stroke-width="{breit}" stroke-linejoin="round" {mehr}/>'
+    linie = lambda i, breit, mehr="": f'<path d="{zug([(m, w[i]) for m, w in q if w[i] is not None], pX, y, kz.VIERTEL)}" fill="none" stroke="{TINTE}" stroke-width="{breit}" stroke-linejoin="round" {mehr}/>'
     s = (flaeche(q, 4, 0, pX, y, "#E3E8EB") + flaeche(q, 3, 1, pX, y, "#B9C4CB") if viele else "") + stundenachse(8, 8 + hoch, True)
     s += "".join(strecke(LINKS, y(v), PX - RECHTS, y(v), "#2E8B62", 'stroke-width="1.5"') for v in (70, 180)) + "".join(ptext(LINKS - 5, y(v) + 4, e(v), "end", FETT if v in (70, 180) else "") for v in (0, 70, 180, 250, 350))
     gestrichelt, vor = 'stroke-dasharray="4 3"', 999
     s += (linie(0, 1, gestrichelt) + linie(4, 1, gestrichelt) + linie(1, 1) + linie(3, 1) if viele else "") + linie(2, 2.6)
     for i, name in ((0, "5 %"), (1, "25 %"), (2, "50 %"), (3, "75 %"), (4, "95 %")) if viele else ((2, "Mitte"),):
-        vor = min(vor - 11, y(q[-1][1][i]) + 4); s += ptext(PX - RECHTS + 4, vor, name, "start", FETT if i == 2 else "")
+        wert = next((w[i] for _, w in reversed(q) if w[i] is not None), None)
+        if wert is None:
+            continue
+        vor = min(vor - 11, y(wert) + 4); s += ptext(PX - RECHTS + 4, vor, name, "start", FETT if i == 2 else "")
     return svg(PX, 248, s, f"Tageskurve aus {len(b.tage)} Tagen")
 
 
@@ -156,9 +167,9 @@ def _zucker(b, e):
     y = lambda v: 82 - min(HOCH, v) / HOCH * 80
     klein = "".join(f'<div><small>{WTAG[t.datum.weekday()]} {kurz(t.datum)}{"*" if t.lueckig else ""}</small>' + svg(90, 84, kasten(0, y(180), 90, y(70) - y(180), BAND) + f'<path d="{zug(t.zucker, lambda m: m / 1440 * 90, y, 16)}" fill="none" stroke="{TINTE}" stroke-width="1.3"/>', f"Zucker am {kurz(t.datum)}") + "</div>" for t in letzte)
     return (f'<div class="zwei"><div><h3>Zeit in den Bereichen</h3><div class="stapel"><div class="saeule">{saeule}</div>{anteile}</div></div><div><h3>Kennzahlen</h3>{zahlen}</div></div>'
-            f'<h3>Tageskurve, Zucker in {e.name}</h3>{tageskurve(b, e)}<p class="legende1">Dicke Linie: Median. {"Dunkle Fläche: 25 bis 75 Prozent der Tage, helle Fläche: 5 bis 95 Prozent." if b.viele() else "Die Flächen gibt es erst ab 5 Tagen."} Grüne Linien: {e(70)} und {e(180)} {e.name}.</p>'
+            f'<h3>Tageskurve, Zucker in {e.name}</h3>{tageskurve(b, e)}<p class="legende1">Dicke Linie: Median. {"Die Flächen gibt es erst ab 5 Tagen." if not b.viele() else "Dunkle Fläche: 25 bis 75 Prozent der Tage, helle Fläche: 5 bis 95 Prozent." + " Wo die Fläche fehlt, gibt es Werte aus weniger als 5 Tagen." * any(not w or w[0] is None for _, w in b.typisch())} Grüne Linien: {e(70)} und {e(180)} {e.name}.</p>'
             f'<h3>Einzelne Tage{", die letzten 14" if len(b.tage) > 14 else ""}, je 0 bis 24 Uhr und 0 bis {e(HOCH)} {e.name}</h3><div class="tagebilder">{klein}</div><p class="legende1">Grün: {e(70)} bis {e(180)} {e.name}.{" * An diesem Tag fehlen mehr als 2 Stunden." if any(t.lueckig for t in letzte) else ""}'
-            f' ¹ alles über {e(180)} zusammen, ² alles unter {e(70)} zusammen. Alle Zahlen sind gerundet: Steht genau die Zielzahl da, kann das Ziel knapp erreicht sein. Übliche Ziele, gedacht für 14 Tage: internationaler Konsens 2019, mittlerer Zucker und GMI: International Diabetes Center 2024.</p>')
+            f' ¹ alles über {e(180)} zusammen, ² alles unter {e(70)} zusammen. Median: An der Hälfte der Tage lag der Zucker höher, an der anderen Hälfte tiefer. GMI: der HbA1c, geschätzt aus dem mittleren Zucker. Alle Zahlen sind gerundet: Steht genau die Zielzahl da, kann das Ziel knapp erreicht sein. Übliche Ziele, gedacht für 14 Tage: internationaler Konsens 2019, mittlerer Zucker und GMI: International Diabetes Center 2024.</p>')
 
 
 # --- Insulin und Essen --------------------------------------------------------------------
@@ -178,6 +189,16 @@ def _nicht_lesbar(b, umstaende) -> str:
     return f"<b>In der Datei nicht lesbar, fehlt hier:</b> {', '.join(([lesbar.aufzaehlung(weg)] if weg else []) + basal)}. " if weg or basal else ""
 
 
+def _widerspruch(b):
+    """Was sich in ihren Einträgen widerspricht und hier eine Zahl falsch macht. Wer recht hat, weiß das Programm nicht, also steht es als „oder“ da."""
+    ids = {x.id for x in b.eintraege}
+    def tage(l):
+        t = list(dict.fromkeys(kurz(x.ort) for x in sorted((x for x, _ in l if x.id in ids), key=lambda x: x.bolus.zeit)))
+        return ", ".join(t[:4]) + " und öfter" * (len(t) > 4)
+    pause, weg = tage(app_daten._dosen_in_pause(b.d)), tage(app_daten._offene_abbrueche(b.d))
+    return (f"<b>Boli aus der Pumpe mitten in einer eingetragenen Pause am {pause}:</b> Die Pause oder die Boli stimmen nicht. " if pause else "") + (f"<b>Verzögerter Bolus am {weg}, vielleicht abgebrochen:</b> Dann kam weniger Insulin an, als hier steht. " if weg else "")
+
+
 def _laut_pumpe(b, v):
     """Was der Pumpenexport anders sagt: (Satz für „Insulin und Essen“, {Tag: Zusatz für „Tag für Tag“}, Satz für „Eingestellte Werte“). Je Blatt nur, was dort eine Zahl falsch macht, und immer mit den Tagen, für die er gilt. Eingerechnet wird nichts."""
     if v is None or v.von is None:
@@ -191,12 +212,12 @@ def _laut_pumpe(b, v):
     teile, fehlt = [], drin("fehlt_app")
     if fehlt:
         teile.append(f"{mal(len(fehlt), 'Bolus fehlt', 'Boli fehlen')} hier, zusammen {ie(kz.je2(sum(p.pumpe for p in fehlt)))} IE")
-    for namen, eins, viele, wort in ((("fehlt_app",), "", "", "Bolus"), (("fehlt_pumpe",), "Bolus steht nur hier", "Boli stehen nur hier", "Bolus nicht da"), (("menge",), "Bolus hatte eine andere Menge", "Boli hatten eine andere Menge", "andere Menge"),
+    for namen, eins, viele, wort in ((("fehlt_app",), "", "", "Bolus"), (("fehlt_pumpe",), "Bolus steht nur hier", "Boli stehen nur hier", "Bolus nicht da"), (("unklar",), "Bolus lässt sich nicht zuordnen", "Boli lassen sich nicht zuordnen", "Bolus nicht zuzuordnen"), (("menge",), "Bolus hatte eine andere Menge", "Boli hatten eine andere Menge", "andere Menge"),
                                      (("zeit",), "Bolus kam zu einer anderen Uhrzeit", "Boli kamen zu einer anderen Uhrzeit", "andere Uhrzeit"), (("verzoegert",), "Bolus kam zum Teil verzögert", "Boli kamen zum Teil verzögert", "zum Teil verzögert"), (("als_pen",), "Dosis vom Pen kam aus der Pumpe", "Dosen vom Pen kamen aus der Pumpe", "Pumpe statt Pen"),
                                      (("essen",), "Mahlzeit hatte andere Gramm", "Mahlzeiten hatten andere Gramm", "andere Gramm"), (("basal_fehlt_app", "basal_fehlt_pumpe", "basal_anders", "basal_rate"), "Pause oder Rate war anders", "Pausen oder Raten waren anders", "andere Pause oder Rate")):
         l = drin(*namen)
         if l and eins:
-            teile.append(mal(len(l), eins, viele))
+            teile.append(mal(v.wie_viele_unklar(l) if namen == ("unklar",) else len(l), eins, viele) + (f", höchstens {max(abs(p.minuten) for p in l)} Minuten daneben" + ", oder die Uhr der Pumpe ging anders" * any(abs(m) >= pv.SPRUNG for _, m in v.uhren) if wort == "andere Uhrzeit" else ""))
         for p in l:
             am(p, wort, p.pumpe or 0.0)
     unklar = any(f.weg and f.art in ("Basalrate", lesbar.IRGENDEINER) for f in b.d.unlesbar)      # sonst stünde daneben ein alter Plan aus der App
@@ -258,7 +279,7 @@ def _insulin(b, e, umstaende, laut="") -> list:
     rund_ums = b.rund_ums_essen()
     mit = sum(map(b.mit_insulin, essen))
     ohne, stumm = s["essen"] - mit, sum(v["ohne"] for v in rund_ums.values())
-    zahl_, dazu = (sum(v[n] for v in rund_ums.values() if v["kurve"]) for n in ("zahl", "dazu")); nachts = mit - sum(v["zahl"] for v in rund_ums.values()) - stumm      # der Satz gilt für die Kurven, die da sind
+    dazu = ", ".join(f"{name} {v['dazu']} von {v['zahl']}" + f" ({v['gegen']} gegen Unterzucker)" * bool(v["gegen"]) for name, v in rund_ums.items() if v["kurve"] and v["dazu"]); nachts = mit - sum(v["zahl"] for v in rund_ums.values()) - stumm      # der Satz gilt für die Kurven, die da sind
     for name, v in rund_ums.items():
         k = [(m, q) for m, q in v["kurve"] if q]
         bild = kasten(24, y(180), 126, y(70) - y(180), BAND) + (flaeche(k, 3, 1, x0, y, "#B9C4CB", 'opacity=".8"') + f'<path d="{zug([(m, q[2]) for m, q in k], x0, y, kz.VIERTEL)}" fill="none" stroke="{TINTE}" stroke-width="2"/>' if k else ptext(101, 40, "danach meist noch") + ptext(101, 54, "eine Mahlzeit") if v["folgt"] and v["zahl"] >= kz.AB_TAGEN else ptext(87, 44, "zu wenige"))
@@ -278,8 +299,8 @@ def _insulin(b, e, umstaende, laut="") -> list:
             + "</div></div>")
     unten = f'<h3>Zucker rund ums Essen in {e.name}, von 1 Stunde davor bis 4 Stunden danach</h3><div class="vierer">{bilder}</div>'
     nicht = [t for n, t in ((ohne, f"{mal(ohne, 'Eintrag', 'Einträge')} ohne Insulin, davon {s['gegen']} gegen Unterzucker"), (stumm, f"{mal(stumm, 'Mahlzeit', 'Mahlzeiten')} ohne Sensorwerte danach")) if n]
-    zum_essen = "Nur Mahlzeiten mit Insulin. " if s["essen"] else ""
-    zum_essen += f"Bei {dazu} von {zahl_} kam in den 4 Stunden noch Essen oder Insulin dazu, das Ende der Kurve sagt dann wenig. " if dazu else ""
+    zum_essen = "<b>Zucker rund ums Essen:</b> Nur Mahlzeiten mit Insulin. " if s["essen"] else ""
+    zum_essen += f"In den 4 Stunden danach kam noch Essen oder Insulin dazu: {dazu}. Das Ende der Kurve sagt dann wenig. " if dazu else ""      # je Tageszeit: Kam es abends 13 von 14 mal vor, sagt genau dieses Bild nichts über den Faktor
     zum_essen += (f"Nicht dabei: {', '.join(nicht)}. " if nicht else "") + (f"Essen in der Nacht, 22 bis 5 Uhr, ist hier nicht dabei: {mal(nachts, 'Eintrag', 'Einträge')}. " if nachts else "")
     wort = lambda m: f"{abs(m)} Minuten {'nach' if m > 0 else 'vor'} dem Essen"
     je = {n: v["abstand"] for n, v in rund_ums.items() if v["zahl"] >= kz.AB_TAGEN}
@@ -289,14 +310,26 @@ def _insulin(b, e, umstaende, laut="") -> list:
     elif fern:
         zum_essen += "Das Insulin kam (Median) " + ", ".join(f"am {n} {wort(m)}" for n, m in fern.items()) + ". "
     basal = "¹ aus Basalplan, Pausen und geänderten Raten. " + ("² zählen im Schnitt nicht mit. " if s["ohne_eintrag"] else "")
-    basal += "An jedem Tag gab die Pumpe mindestens 6 Stunden kein Basalinsulin ab, der Schnitt zählt sie trotzdem. " if s["alle_fremd"] else f"{mal(s['fremd'], 'Tag', 'Tage')} beim Insulin und bei den Boli nicht im Schnitt, da gab die Pumpe mindestens 6 Stunden kein Basalinsulin ab. " if s["fremd"] else ""
+    basal += "An jedem Tag gab die Pumpe laut ihren Einträgen mindestens 6 Stunden kein Basalinsulin ab, der Schnitt zählt sie trotzdem. " if s["alle_fremd"] else f"{mal(s['fremd'], 'Tag', 'Tage')} beim Insulin und bei den Boli nicht im Schnitt, da gab die Pumpe laut ihren Einträgen mindestens 6 Stunden kein Basalinsulin ab. " if s["fremd"] else ""
     allgemein = ((f'Im Zeitraum geändert: {neu} Davor und danach sind hier gemischt. ' if neu else '') + (f'Dabei {mal(len(besondere), "besonderer Tag", "besondere Tage")} ({", ".join(besondere[:4])}{" und mehr" if len(besondere) > 4 else ""}). ' if besondere else '')
             + ('' if umstaende else 'Umstände wie Krankheit sind in diesem Bericht nicht enthalten.'))
     fuss = lambda t: f'<p class="legende1">{t.strip()}</p>' if t.strip() else ""
-    von_hand = b.von_hand(); stunden = lambda z: "den ganzen Tag" if z == [(0, 24)] else "von " + " und ".join(f"{x} bis {y}" for x, y in z) + " Uhr"
-    hand = ", ".join(f"{n} mal {w}" + (f" (davon {null} mal auf 0)" if null else "") + (f", {stunden(z)} an {' bis '.join(map(str, an[:1] + an[1:][-1:]))} von {len(b.tage)} Tagen" if z else "") for w, n, null, z, an in von_hand)
-    hand = (f"<b>Rate von Hand{' und Pausen' * any(w == 'pausiert' for w, *_ in von_hand)}:</b> {hand}. " + ("" if not any(an for *_, an in von_hand) else "Die Kurve zeigt diese Stunden mit der geänderten Rate, nicht mit dem Plan. " if all(an[0] == len(b.tage) for *_, an in von_hand if an) else "Nur an diesen Tagen zeigt die Kurve die geänderte Rate, an den anderen den Plan. ")) if hand else ""
-    davor = _nicht_lesbar(b, umstaende) + f"{laut} " * bool(laut) + f"<b>Umstände, von ihr eingetragen:</b> {arten}. " * bool(umstaende) + hand
+    hand, tage_ = b.von_hand(), len(b.tage)
+    if hand:
+        anzahl = lambda zahl: " und ".join(f"{n} mal {w}" + f" (davon {null} mal auf 0)" * bool(null) for w, (n, null) in zahl.items())
+        spanne = lambda x, y: "den ganzen Tag" if (x, y) == (0, 24) else f"den ganzen Tag außer {y % 24} bis {x or 24} Uhr" if len(stuecke) == 1 and (x - y) % 24 in (1, 2) else f"von {x} bis {y} Uhr"
+        saetze, genannt = [], [was for _, stuecke, was in hand if stuecke]
+        for zahl, stuecke, _ in hand:
+            if len({q[2:] for q in stuecke}) == 1 and stuecke[0][2] == stuecke[0][3] and len(stuecke) > 1:      # überall gleich viele Tage: eine Zahl für alle Uhrzeiten
+                wann = [f"von {' und '.join(f'{x} bis {y}' for x, y, *_ in stuecke)} Uhr an {stuecke[0][2]} von {tage_} Tagen"]
+            else:
+                wann = [f"{spanne(x, y)} an {a}{f' bis {z}' * (z > a)} von {tage_} Tagen" for x, y, a, z in stuecke]
+            saetze.append(", ".join([anzahl(zahl), *wann]))
+        folge = "" if not genannt else "Die Kurve zeigt diese Stunden mit der geänderten Rate, nicht mit dem Plan. " if set(genannt) == {"nie"} else "Nur an diesen Tagen zeigt die Kurve die geänderte Rate" + ", an den anderen den Plan" * ("manchmal" not in genannt) + ". "
+        hand = f"<b>Rate von Hand{' und Pausen' * any('pausiert' in zahl for zahl, *_ in hand)}:</b> {', '.join(saetze)}. {folge}"
+    else:
+        hand = ""
+    davor = _widerspruch(b) + _nicht_lesbar(b, umstaende) + f"{laut} " * bool(laut) + f"<b>Umstände, von ihr eingetragen:</b> {arten}. " * bool(umstaende) + hand
     alles = davor + zum_essen + basal + allgemein                              # ein Absatz, sonst beginnt jede Angabe eine neue Zeile
     if len(umbruch(alles.replace("<b>", "").replace("</b>", ""), UNTEN_BREIT)) <= INSULIN_ZEILEN:
         return [oben + tabellen + unten + fuss(alles)]
@@ -352,7 +385,7 @@ def _wert(name, w, e):
         return f"{'+' if w >= 0 else '−'}{abs(w) / 60:.0f} Minuten zur Weltzeit"
     if name in app_daten.EINZELN:
         return f"{_stufe(name, w[0], e)} {_einheit(name, e)}"
-    return ", ".join(f"{uhr(z[0])} {_stufe(name, z, e)}" for z in w)
+    return ", ".join(f"{uhr(z[0])}\u00a0{_stufe(name, z, e)}" for z in w)      # Uhrzeit und Wert bleiben in einer Zeile
 
 
 def _werte(b, e, laut=""):
@@ -476,7 +509,7 @@ def _tag(b, t, e, wie, umstaende, neben, unten, laut=""):
     gramm, boli, mehr = _beschriftung(b, t, wie, x)
     s = kasten(30, y(180), 474, y(70) - y(180), BAND) + "".join(strecke(x(u * 60), 8, x(u * 60), 194 + mehr) + ptext(min(x(u * 60), BLATT_T - 19), 208 + mehr, f"{u} Uhr") for u in (0, 6, 12, 18, 24)) + "".join(ptext(26, y(v) + 4, e(v), "end") for v in (70, 180, 350))
     s += f'<path d="{zug(t.zucker, x, y, 16)}" fill="none" stroke="{TINTE}" stroke-width="1.8"/>'
-    oben = 150 + HOCH_Z * (max(1, len(gramm)) - 1)
+    oben = 148 + HOCH_Z * (max(1, len(gramm)) - 1)
     for name, ab, zeilen in (("g", 134, gramm), ("IE", oben, boli)):
         s += ptext(26, ab, name, "end") + "".join(ptext(p, ab + HOCH_Z * i, text, "middle", f'style="fill:{TINTE}"') for i, z in enumerate(zeilen) for p, text in z)
     s += f'<g transform="translate(0 {mehr})">'
@@ -495,7 +528,7 @@ def _tag(b, t, e, wie, umstaende, neben, unten, laut=""):
             s += kasten(a, 192 - rate * je, c - a, rate * je, "#A9C4EE" if art == "plan" else "#5E8FD6"); darueber += ptext(a + 5, 188, ie(kz.je2(rate)), "start", f'style="fill:{TINTE}"') if c - a > 30 else ""
     for p in pods:
         s += strecke(x(ort(p)), 164, x(ort(p)), 194, "#B3261E", 'stroke-width="2"'); woerter.append((ort(p), "Pod-Wechsel"))
-    s += darueber + _reihe(161, sorted(woerter), x, True) + ptext(26, 190, "Basal", "end", 'font-size="10"') + "</g>"
+    s += darueber + _reihe(162, sorted(woerter), x, True) + ptext(26, 190, "Basal", "end", 'font-size="10"') + "</g>"
     note = [u for u in da if u.art != "pod"] if umstaende else []
     s += "".join(f'<g transform="translate({x(kz._minuten(u.ort)) - 6:.1f} 9)"><rect width="12" height="12" rx="3" fill="{TINTE}"/><path d="M3 4.5h6M3 7.5h4" stroke="#fff" stroke-width="1.3"/></g>' for u in note if u.ort.date() == t.datum)
     gesamt, basal, bolus = t.insulin
@@ -591,7 +624,8 @@ def praxis(d, tage=14, umstaende=False, mindest=kz.MINDESTZAHL, blaetter=BLAETTE
         if "werte" in blaetter:
             teile += [("werte", "Eingestellte Werte", s) for s in _werte(b, e, laut_werte)]
         if "tage" in blaetter:
-            legende = f'<p class="legende1">{LEGENDE_TAGE.format(e.name, e(70), e(180), e(HOCH))}</p>'
+            zettel = " Zettel über der Kurve: Umstand, steht daneben oder darunter." if umstaende and any(u.art != "pod" for u in b.umstaende) else ""
+            legende = f'<p class="legende1">{LEGENDE_TAGE.format(e.name, e(70), e(180), e(HOCH))}{zettel}</p>'
             teile += [("tage", "Tag für Tag", s) for s in _tage(b, e, v["wie"], umstaende, legende, laut_tage)]
     return _papier(teile, b.tage, d.kopf.get("fassung"), "Bericht")
 
@@ -600,7 +634,7 @@ def praxis(d, tage=14, umstaende=False, mindest=kz.MINDESTZAHL, blaetter=BLAETTE
 FARBE_ART = {"null": "#9C3F0C", "weniger": "#EA9550", "plan": "#D3D6DA", "mehr": "#6D9FE0", "nicht": "url(#schraeg)"}
 SCHRAEG = '<defs><pattern id="schraeg" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#51606B" stroke-width="1.6"/></pattern></defs>'
 RAND = f'stroke="{GRAU}" stroke-width=".6"'
-WARNUNG = "Nichts davon wurde abgegeben. Der PC hat alle 5 Minuten neu gerechnet, was die Automatik in diesem Moment getan hätte. Jede Zeile steht für sich, man darf sie nicht zusammenzählen. Wie der Zucker dann verlaufen wäre, weiß niemand."
+WARNUNG = "Nichts davon wurde abgegeben. Der PC hat alle 5 Minuten neu gerechnet, was die Automatik in diesem Moment getan hätte. Jeder dieser Durchgänge steht für sich, man darf sie nicht zusammenzählen. Wie der Zucker dann verlaufen wäre, weiß niemand."
 
 
 def _fluss(kopf, bloecke, erste, weitere) -> list:

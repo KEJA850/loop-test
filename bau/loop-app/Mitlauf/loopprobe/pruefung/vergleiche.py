@@ -56,7 +56,11 @@ class Mithoerer:
     def essen(self, zeit):
         """Der letzte Rasterpunkt davor. Loop zaehlt ein Essen schon bis 5 Minuten vor seinem Beginn mit (CarbStatus.swift, dynamicCarbsOnBoard)."""
         z = la._ab(zeit)
-        return sum(m.gramm - m.aufgenommen(z) for m in self.m[0] if m.start - la.RASTER <= z and m.start <= zeit) if self.m else 0.0
+        def offen(m):
+            # Solange beobachtet wird, zaehlt Loop beim aktiven Essen nur Abschnitte, die ganz vorbei sind (CarbStatus.swift:73-78). Fuer die Vorhersage zaehlt es den angefangenen anteilig mit (:107-128), so rechnet auch `aufgenommen`
+            if m._linie is None or z > m._linie[-1][1]: return m.gramm - m.aufgenommen(z)
+            return max(0.0, m.gramm - sum(g for _, ende, g in m._linie if ende <= z))
+        return sum(offen(m) for m in self.m[0] if m.start - la.RASTER <= z and m.start <= zeit) if self.m else 0.0
 
 
 def main():
