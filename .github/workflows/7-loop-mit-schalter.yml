@@ -1,0 +1,95 @@
+name: 7. Loop mit unserem Schalter
+run-name: "Loop im Original, nur mit unserem Schalter"
+# F1: Macht der Schalter wieder alles an, was die Testfassung sperrt? Geprüft wird mit Loops eigenen Tests, im Simulator.
+# Von der fertigen App ist hier nichts dabei, es liegen nur die Platzhalter. Was herauskommt, ist Loop, wie es jeder bei LoopKit holen kann. Eine App für ein iPhone entsteht nicht, aufgehoben werden nur Protokolle.
+on:
+  workflow_dispatch:
+
+# Kein Schlüssel, nur lesen (ablaeufe_pruefen.py)
+permissions:
+  contents: read
+
+env:
+  FASSUNG: fertig-automatik
+
+jobs:
+  tests:
+    name: Loops Tests im Simulator
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - name: Richtiges Projekt?
+        if: github.event.repository.private
+        run: |
+          echo "::error::„7. Loop mit unserem Schalter“ läuft nur im öffentlichen Projekt, dort kostet es nichts."
+          exit 1
+      - name: Xcode wählen
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+      - name: Loops Original holen (3.14.15)
+        uses: actions/checkout@v5
+        with:
+          repository: LoopKit/LoopWorkspace
+          ref: c35bca46311e1a1f5b587168b0524614a970404a
+          submodules: recursive
+          persist-credentials: false
+      - name: Unser Projekt holen
+        uses: actions/checkout@v5
+        with:
+          path: eigen
+          persist-credentials: false
+      - name: Original prüfen und unseren Ordner darüberlegen
+        run: python3 eigen/bau/loop-app/Mitlauf/darueberlegen.py
+      # Liegt hier doch einmal etwas von der fertigen App, ist sofort Schluss
+      - name: Nur die Platzhalter?
+        run: |
+          [ "$(cat Mitlauf/stand.txt)" = mitlauf ] && [ ! -e patches/07-fertig.patch ] && [ ! -e Mitlauf/tor1_fertig.py ] && [ "$(find Mitlauf/Fertig Mitlauf/Tests/Fertig -type f | wc -l)" -eq 2 ] || { echo "::error::Hier liegt etwas von der fertigen App. Dieser Ablauf ist nur für Loop im Original"; exit 1; }
+      - name: Patches anwenden
+        run: bash Mitlauf/schritt_neu.sh
+      - name: Fassung eintragen
+        run: printf '\n#include "Mitlauf/Fassung-%s.xcconfig"\n' "$FASSUNG" >> LoopConfigOverride.xcconfig
+      - name: Projekt vorbereiten
+        run: |
+          python3 Mitlauf/projekt_vorbereiten.py "$FASSUNG"
+          python3 Mitlauf/tor2.py "$FASSUNG" Debug
+      - name: Übersetzen
+        id: bau
+        run: |
+          set -o pipefail
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme LoopWorkspace -destination 'platform=iOS Simulator,name=iPhone 17' -skipMacroValidation -skipPackagePluginValidation build-for-testing 2>&1 | tee bauen.log | { xcbeautify --quiet || cat > /dev/null; }
+      - name: Fehler vom Übersetzen
+        if: failure() && steps.bau.outcome == 'failure'
+        run: |
+          { echo "### Fehler beim Übersetzen"; echo '```'; grep -E "error:" bauen.log | sed "s#$GITHUB_WORKSPACE/##g" | sort -u | head -150; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Simulator starten und warten, bis der Mac ruhig ist
+        run: python3 Mitlauf/simulator.py starten
+      - name: Testen
+        run: |
+          python3 Mitlauf/simulator.py messen last.txt & messen=$!
+          xcodebuild -workspace LoopWorkspace.xcworkspace -scheme LoopWorkspace -destination "$ZIEL" -parallel-testing-enabled NO -skipMacroValidation -skipPackagePluginValidation test-without-building 2>&1 | tee test.log | xcbeautify --report junit --report-path ergebnis || true
+          pruefe() { python3 Mitlauf/testergebnis.py "$FASSUNG" ergebnis/junit.xml test.log --berichte ~/Library/Logs/DiagnosticReports "$@"; }
+          pruefe --nochmal nochmal.txt > ergebnis.txt 2>&1 && gut=0 || gut=1
+          if [ $gut -ne 0 ] && [ -s nochmal.txt ]; then
+            xcodebuild -workspace LoopWorkspace.xcworkspace -scheme LoopWorkspace -destination "$ZIEL" -parallel-testing-enabled NO -skipMacroValidation -skipPackagePluginValidation $(sed 's/^/-only-testing:/' nochmal.txt) test-without-building > nochmal.log 2>&1 || true
+            pruefe --zweiter nochmal.log > ergebnis.txt 2>&1 && gut=0 || gut=1
+          fi
+          kill $messen 2> /dev/null || true
+          { cat ergebnis.txt; python3 Mitlauf/simulator.py auswerten last.txt; } | tee -a "$GITHUB_STEP_SUMMARY"; exit $gut
+      - name: Warum ist etwas abgestürzt?
+        if: always() && steps.bau.outcome == 'success'
+        run: python3 Mitlauf/abstuerze.py ~/Library/Logs/DiagnosticReports abstuerze.txt
+      - name: Testbericht aufheben
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: testbericht
+          retention-days: 3
+          path: |
+            bauen.log
+            test.log
+            nochmal.log
+            ergebnis.txt
+            ergebnis
+            abstuerze.txt

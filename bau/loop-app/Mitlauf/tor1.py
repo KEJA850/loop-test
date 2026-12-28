@@ -16,22 +16,12 @@ ERLAUBT_BEIDE = {
 }
 # In 07-beide ändert keine Zeile etwas an der Pumpe oder am Bolus, und keine gilt nur in der fertigen App
 NICHT_IN_BEIDEN = re.compile(r"enact|bolus|resumeDelivery|suspendDelivery|TempBasal|VOLLFASSUNG", re.I)
-ERLAUBT = {
-    "Loop/Loop/Managers/DeviceDataManager.swift": "F3, F7, F8, F9, F12, F13", "Loop/Loop/Managers/LoopAppManager.swift": "F3, F5, F8, F21, F23",
-    "Loop/Loop/Extensions/DeviceDataManager+BolusEntryViewModelDelegate.swift": "F8", "Loop/Loop/Managers/LoopDataManager.swift": "F8, F11, F12", "Loop/Common/Models/PumpManager.swift": "F3", "Loop/Loop/Managers/CGMManager.swift": "F3",
-    "LoopOnboarding/LoopOnboardingKitUI/Views/WelcomeView.swift": "F4", "Loop/Loop/View Controllers/StatusTableViewController.swift": "F5, F9, F11",
-    "Loop/Loop/Views/BolusEntryView.swift": "F8", "Loop/Loop/Managers/NotificationManager.swift": "F8",
-    "Loop/Loop/Managers/DeliveryUncertaintyAlertManager.swift": "F9", "Loop/Loop/Views/ManualEntryDoseView.swift": "F13",
-    "Loop/Loop/View Controllers/InsulinDeliveryTableViewController.swift": "F13", "Loop/Loop/View Controllers/CarbAbsorptionViewController.swift": "F13",
-    "Loop/Loop/Managers/Alerts/AlertManager.swift": "F11, F14", "Loop/Loop/Views/SettingsView.swift": "F10, F20",
-    "Loop/Loop/Managers/AlertPermissionsChecker.swift": "F20",
-    "Loop/Loop/Views/AlertManagementView.swift": "F20", "Loop/Loop/Views/NotificationsCriticalAlertPermissionsView.swift": "F20",
-    "Loop/Loop/Localizable.xcstrings": "F7",
-}
-# Schutzzeilen aus 07-fertig, deren Fehlen man der App nicht ansieht: Kennung am Ende der Zeile -> was in dieser Zeile stehen muss.
-# Sie kommen mit ihrem Schritt hinein: Sperre beim Speichern der Basalraten (F9), Frage und Zeitfenster vor der Automatik (F8, F10), die drei Stellen bei falscher Pause (F12), Logo (F4), Insulinsorte (F7).
-# Hier und nicht in sperren_pruefen.py, denn das läuft auch schon vor 07-fertig und wäre dort immer rot.
-PFLICHT_07 = {}
+# Was nur für die fertige App gilt, steht in tor1_fertig.py: welche Dateien 07-fertig anfassen darf, seine Schutzzeilen, eigene Aufrufe an die Pumpe und was noch fehlt. Die Datei gibt es nur im Stand fertig (T0)
+nur_fertig = None
+if (ws / "patches/07-fertig.patch").exists():
+    if not (ws / "Mitlauf/tor1_fertig.py").is_file(): sys.exit("::error::Mitlauf/tor1_fertig.py fehlt. Ohne sie ist an der fertigen App nichts geprüft")
+    import tor1_fertig as nur_fertig
+ERLAUBT, PFLICHT_07, EIGENE_AUFRUFE = (nur_fertig.ERLAUBT, nur_fertig.PFLICHT_07, nur_fertig.EIGENE_AUFRUFE) if nur_fertig else ({}, {}, ())
 TESTSAETZE = ("kein Insulin ab", "nicht betroffen", "Testmodus", "Loop Test")
 def testsaetze(t): return [s for s in TESTSAETZE if (re.search(s + r"(?![a-zäöüß])", t) if s == TESTSAETZE[0] else s in t)]      # „kein Insulin abgegeben“ ist erlaubt (F6, F8)
 def lies(p): return p.read_text(encoding="utf-8", errors="replace")
@@ -50,7 +40,7 @@ fertig = ws / "patches/07-fertig.patch"
 if fertig.exists():
     t = lies(fertig)
     for d in re.findall(r"^diff --git a/(.+?) b/", t, re.M):
-        if d not in ERLAUBT: weg.append(f"07-fertig ändert {d}, die Datei steht nicht auf der Liste in tor1.py")
+        if d not in ERLAUBT: weg.append(f"07-fertig ändert {d}, die Datei steht nicht auf der Liste in tor1_fertig.py")
     for z in re.findall(r"^\+(?!\+\+)(.*)$", t, re.M):
         for s in testsaetze(z): weg.append(f"Testsatz „{s}“ in 07-fertig: {z.strip()[:80]}")
     # „Wiederholen“ gibt nichts mehr ab (F8). Immer nachsehen, auch wenn 07-fertig den Teil dazu gar nicht enthält, denn genau dann fehlt er
@@ -66,17 +56,17 @@ if fertig.exists():
                 for k in re.findall(r"// (PFLICHT-07-\d+)\s*$", z): da.setdefault(k, []).append(ohne_kommentar(z))
         for k, soll in PFLICHT_07.items():
             if len(da.get(k, [])) != 1 or soll not in da[k][0]: weg.append(f"{k} fehlt, steht zweimal da oder ist verändert (Fassung {f}), verlangt ist: {soll}")
-        for k in sorted(set(da) - set(PFLICHT_07)): weg.append(f"{k} steht im Code, aber nicht auf der Liste PFLICHT_07 in tor1.py (Fassung {f})")
+        for k in sorted(set(da) - set(PFLICHT_07)): weg.append(f"{k} steht im Code, aber nicht auf der Liste PFLICHT_07 in tor1_fertig.py (Fassung {f})")
 for ordner in ("Gemeinsam", "Fertig", "Widget"):
     for p in sorted((ws / "Mitlauf" / ordner).rglob("*.swift")):
         t = lies(p)
         for s in testsaetze(t): weg.append(f"Testsatz „{s}“ in Mitlauf/{ordner}/{p.name}, er gehört nach Mitlauf/Test/TestTexte.swift")
-# Eigene Aufrufe an die Pumpe: nur „Fortsetzen“ und „Abbrechen“ auf unserer Startseite (F5, F9), je einmal und nur in Mitlauf/Fertig
+# Eigene Aufrufe an die Pumpe: nur die aus tor1_fertig.py, je einmal und nur in Mitlauf/Fertig. Im öffentlichen Stand also gar keiner
 PUMPE = re.compile(r"\.(enactBolus|enactTempBasal|suspendDelivery|resumeDelivery|cancelBolus|syncBasalRateSchedule|syncDeliveryLimits|prepareForDeactivation)\s*[({]")
 rufe = [(p, a) for p in sorted((ws / "Mitlauf").rglob("*.swift")) if "Tests" not in p.parts for a in PUMPE.findall(ohne_kommentar(lies(p)))]
 for p, a in rufe:
-    if "Fertig" not in p.parts or a not in ("resumeDelivery", "cancelBolus"): weg.append(f"{a} in {p.relative_to(ws).as_posix()}, erlaubt sind nur Fortsetzen und Abbrechen in Mitlauf/Fertig")
-for a in ("resumeDelivery", "cancelBolus"):
+    if "Fertig" not in p.parts or a not in EIGENE_AUFRUFE: weg.append(f"{a} in {p.relative_to(ws).as_posix()}, " + (f"erlaubt sind nur {', '.join(EIGENE_AUFRUFE)} in Mitlauf/Fertig" if EIGENE_AUFRUFE else "in diesem Stand ruft nichts von uns die Pumpe auf"))
+for a in EIGENE_AUFRUFE:
     if sum(x == a for _, x in rufe) > 1: weg.append(f"{a} wird in Mitlauf/Fertig mehr als einmal aufgerufen")
 # Die eigene Kopie für den Rückblick (F21, dazu Pod-Stelle F25 und Notizen F26) liest nur: Sie ändert nichts in Loop, wartet nie, lässt Loop nicht neu rechnen und stürzt nicht ab.
 VERBOTEN = [(re.compile(r"\b(?:add(?!Observer\b)|delete|purge|store|enact|sync(?!Identifier\b)|setSync|replace(?!Subrange\b|Item)|reset|record|clear|cancel|deliver)[A-Z]\w*\s*[({]|\bmutateSettings\b"), "ändert etwas in Loop"),
@@ -163,6 +153,10 @@ if "Grundlage" in sk.paket(mitlauf)[1]:
     if not grundlage: weg.append(f"Grundlage steht in Package.swift, in Mitlauf/bau/kern/{ort} liegt aber nichts")
     for p in grundlage:
         for s in testsaetze(lies(p)): weg.append(f"Testsatz „{s}“ in {p.name} aus Grundlage, die bekommt auch die fertige App")
+# Was fehlt, bevor ein Bau der fertigen App auf ein iPhone darf (F17). Sonst ein Hinweis, mit AUF_EIN_IPHONE=ja rot. Das setzt jeder Ablauf, der einmal hochlädt
+offen = nur_fertig.offen(ws, lies, lambda p: ohne_kommentar(aufgeloest(lies(p), FERTIG["fertig"]))) if nur_fertig else []
+if os.environ.get("AUF_EIN_IPHONE") == "ja": weg += [f"So darf die fertige App auf kein iPhone. {o}" for o in offen]
+elif offen: print(f"Noch {len(offen)} Punkte offen, mit diesem Stand geht nichts auf ein iPhone:", *offen, sep="\n  - ")
 for w in weg: print(f"::error::{w}")
 print(seite)
 if not weg: print("Tor 1: Liste für 07-beide" + (" und 07-fertig" if fertig.exists() else "") + ", Testsätze, „Wiederholen“ und Zeitstempel stimmen. Geprüfte Dateien der Mitschrift:", len(kopie) or "noch keine")
