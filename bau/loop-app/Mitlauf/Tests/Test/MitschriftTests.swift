@@ -69,6 +69,18 @@ final class MitschriftTests: XCTestCase {
         await withCheckedContinuation { weiter in m.wennFertig { weiter.resume() } }
     }
 
+    /// Loop meldet sich bei uns und beim Test zugleich, und unter Linux ist offen, wer es zuerst erfaehrt. Fragt der Test dann schon
+    /// `fertig`, weiss die Mitschrift noch von nichts. Darum erst warten, bis so viele Zeilen dastehen.
+    private func durchgang(_ w: Probewelt, _ m: MitschriftDurchgang, bis anzahl: Int, file: StaticString = #filePath, line: UInt = #line) async throws {
+        await w.durchgang()
+        _ = await warte { zeilen.count >= anzahl }
+        await fertig(m)
+        guard zeilen.count == anzahl else {
+            XCTFail("\(zeilen.count) Zeilen statt \(anzahl)", file: file, line: line)
+            throw CocoaError(.fileReadUnknown)
+        }
+    }
+
     private func starte(_ m: MitschriftDurchgang) async {
         m.beginne()
         await fertig(m)
@@ -609,14 +621,11 @@ final class MitschriftTests: XCTestCase {
         await starte(m)
         try w.setzeWerte()
         await w.gleicheAb()
-        await w.durchgang()
-        await fertig(m)
-        XCTAssertEqual(zeilen.count, 1)
+        try await durchgang(w, m, bis: 1)
         XCTAssertTrue(zeilen[0].hasSuffix(",null,\"missingDataError:glucose\",null,null,null,null,null,null,null]"), zeilen[0])
 
         try await w.gib((0..<30).reversed().map { (jetzt.addingTimeInterval(-60 - Double($0) * 300), 180 - Double($0)) })
-        await w.durchgang()
-        await fertig(m)
+        try await durchgang(w, m, bis: 2)
         // Gleich danach zeichnet Loop fuer seine Dienste noch etwas auf (LoopDataManager.swift:954), das zaehlt nicht.
         let alles = await withCheckedContinuation { weiter in
             speicher.executeDosingDecisionQuery(fromQueryAnchor: nil, limit: 100) { weiter.resume(returning: $0) }
