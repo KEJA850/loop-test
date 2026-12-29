@@ -1,0 +1,74 @@
+# Fingerprobe: neutrale Flächen im Simulator, mit echten Berührungen. Nur von Hand gestartet.
+# Braucht keine Zugangsdaten, unterschreibt nichts und schickt nichts weg, außer dem Protokoll als Artefakt dieses Laufs.
+name: 8. Fingerprobe
+run-name: Fingerprobe
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fingerprobe
+  cancel-in-progress: true
+
+env:
+  PROBE: bau/fingerprobe
+
+jobs:
+  probe:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "iOS 27 neueste, mittel", rechner: xcode-27, ios: neueste, groesse: mittel }
+          - { name: "iOS 27 neueste, klein", rechner: xcode-27, ios: neueste, groesse: klein }
+          - { name: "iOS 27 neueste, groß", rechner: xcode-27, ios: neueste, groesse: gross }
+          - { name: "iOS 26 neueste, mittel", rechner: macos-26, ios: neueste, groesse: mittel }
+          - { name: "iOS 18, mittel", rechner: macos-15, ios: aelteste, groesse: mittel }
+    runs-on: ${{ matrix.rechner }}
+    timeout-minutes: 40
+    steps:
+      - name: Holen
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Projektdatei und Skripte passen
+        run: |
+          xcodebuild -version
+          python3 "$PROBE/projekt_machen.py" --nur-sehen
+          python3 "$PROBE/geraet.py" --probe
+          python3 "$PROBE/tabelle.py" --probe
+      - name: iPhone anlegen
+        run: |
+          geraet=$(python3 "$PROBE/geraet.py" "${{ matrix.ios }}" "${{ matrix.groesse }}")
+          echo "GERAET=$geraet" >> "$GITHUB_ENV"
+          # Startet nebenher, während übersetzt wird
+          xcrun simctl boot "$geraet"
+      - name: Übersetzen
+        run: |
+          set -o pipefail
+          xcodebuild -project "$PROBE/Fingerprobe.xcodeproj" -scheme Fingerprobe -destination "id=$GERAET" -derivedDataPath bauordner build-for-testing 2>&1 | tee bau.log | grep --line-buffered -E "error:|warning:|BUILD" || { tail -80 bau.log; exit 1; }
+      - name: Warten, bis das iPhone läuft
+        timeout-minutes: 12
+        run: xcrun simctl bootstatus "$GERAET"
+      - name: Finger
+        run: |
+          set -o pipefail
+          # --line-buffered: Bricht jemand den Lauf ab, steht trotzdem da, wie weit er kam
+          xcodebuild -project "$PROBE/Fingerprobe.xcodeproj" -scheme Fingerprobe -destination "id=$GERAET" -derivedDataPath bauordner -resultBundlePath finger.xcresult test-without-building 2>&1 | tee finger.log | grep --line-buffered -E "error:|Test Case|FP-|TEST|Executed"
+      - name: Zusammenfassen
+        if: always()
+        run: |
+          [ ! -f finger.log ] || python3 "$PROBE/tabelle.py" finger.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Protokoll aufheben
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: fingerprobe-${{ matrix.rechner }}-${{ matrix.groesse }}
+          retention-days: 14
+          path: |
+            bau.log
+            finger.log
+            finger.xcresult

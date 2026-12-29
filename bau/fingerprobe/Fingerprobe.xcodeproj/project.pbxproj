@@ -1,0 +1,440 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+		107D0B9F6C803C08ADD7D5C1 = {
+			isa = PBXBuildFile;
+			fileRef = B997480F9E8A78E895806AA5;
+		};
+		19F7D6ECB56FA4EE607C1251 = {
+			isa = PBXBuildFile;
+			fileRef = 0AC27B5E1305AD9BA1285B7A;
+		};
+		2EED236196318C5F6B6970C0 = {
+			isa = PBXBuildFile;
+			fileRef = D06DE01BD93DCF25C498107B;
+		};
+		561F994031220F07BFC75052 = {
+			isa = PBXBuildFile;
+			fileRef = AA36D0D5DF43F0418CB1DB7A;
+		};
+		9D5D204F9A539C58F47412E1 = {
+			isa = PBXBuildFile;
+			fileRef = A7AB215598A3A497D6D8DFA6;
+		};
+		B92D4D5E4CC2E5EC210C99CC = {
+			isa = PBXBuildFile;
+			fileRef = 0777A08EF6BB52F134AC3320;
+		};
+		BEEFAEBCA62E2C900DC4645D = {
+			isa = PBXBuildFile;
+			fileRef = 8664DB961BE51104892C64C6;
+		};
+		C70A3FE3A0759E136DD3C238 = {
+			isa = PBXBuildFile;
+			fileRef = A7AB215598A3A497D6D8DFA6;
+		};
+		F4A86719C94DD6540EE1EEA2 = {
+			isa = PBXBuildFile;
+			fileRef = D3F4AD941DE7FA2B07BF3F9F;
+		};
+		FD4F27403D72FA37C8B2BECC = {
+			isa = PBXBuildFile;
+			fileRef = 14901A86A773C8270DD0C430;
+		};
+		190B433961DBE138DCD17D6E = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7DFF8A18C990589550D8A339;
+			proxyType = 1;
+			remoteGlobalIDString = A9868506653ED0CA223AA576;
+			remoteInfo = Fingerprobe;
+		};
+		0777A08EF6BB52F134AC3320 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Buehne.swift;
+			path = App/Buehne.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		0AC27B5E1305AD9BA1285B7A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = Handspiel.m;
+			path = UITests/Handspiel.m;
+			sourceTree = SOURCE_ROOT;
+		};
+		14901A86A773C8270DD0C430 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Fingerregel.swift;
+			path = App/Fingerregel.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		81C525558AE21191758275FF = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = FingerprobeUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		8664DB961BE51104892C64C6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Meldebuch.swift;
+			path = App/Meldebuch.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		A7AB215598A3A497D6D8DFA6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Stand.swift;
+			path = App/Stand.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		AA36D0D5DF43F0418CB1DB7A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Fingertests.swift;
+			path = UITests/Fingertests.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		B997480F9E8A78E895806AA5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Probefall.swift;
+			path = UITests/Probefall.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		D06DE01BD93DCF25C498107B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Programm.swift;
+			path = App/Programm.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		D3F4AD941DE7FA2B07BF3F9F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Fingerknopf.swift;
+			path = App/Fingerknopf.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		F2634FEEF57446819D66FBB9 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Fingerprobe.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		366D631CDF4479E7F47A005B = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		39EC4D7E31743173EC972DC6 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		016EDE7A608F97DF5644A052 = {
+			isa = PBXGroup;
+			children = (
+				A973FC1359DB21FD3A24C437,
+				24A7924CF7FF30BC0E00AA27,
+				502C742EE7CD6A049C21A8C7,
+			);
+			sourceTree = "<group>";
+		};
+		24A7924CF7FF30BC0E00AA27 = {
+			isa = PBXGroup;
+			children = (
+				AA36D0D5DF43F0418CB1DB7A,
+				0AC27B5E1305AD9BA1285B7A,
+				B997480F9E8A78E895806AA5,
+			);
+			name = UITests;
+			sourceTree = "<group>";
+		};
+		502C742EE7CD6A049C21A8C7 = {
+			isa = PBXGroup;
+			children = (
+				F2634FEEF57446819D66FBB9,
+				81C525558AE21191758275FF,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A973FC1359DB21FD3A24C437 = {
+			isa = PBXGroup;
+			children = (
+				0777A08EF6BB52F134AC3320,
+				D3F4AD941DE7FA2B07BF3F9F,
+				14901A86A773C8270DD0C430,
+				8664DB961BE51104892C64C6,
+				D06DE01BD93DCF25C498107B,
+				A7AB215598A3A497D6D8DFA6,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		634C8C8A1F2C334FA207F08A = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FFC32370B5FD6E1EAD05A33A;
+			buildPhases = (
+				4381D5B85D8A8CD83419C24C,
+				39EC4D7E31743173EC972DC6,
+				3E2BB925ACB7681AD9A27B95,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1DEB3B587D4B543F0D402991,
+			);
+			name = FingerprobeUITests;
+			productName = FingerprobeUITests;
+			productReference = 81C525558AE21191758275FF;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A9868506653ED0CA223AA576 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 59C8ACBD77DAAB328F7C3F7A;
+			buildPhases = (
+				95922C79B47C4864D89B20EB,
+				366D631CDF4479E7F47A005B,
+				A3823423A263498AC70837D0,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Fingerprobe;
+			productName = Fingerprobe;
+			productReference = F2634FEEF57446819D66FBB9;
+			productType = "com.apple.product-type.application";
+		};
+		7DFF8A18C990589550D8A339 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A9868506653ED0CA223AA576 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					634C8C8A1F2C334FA207F08A = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A9868506653ED0CA223AA576;
+					};
+				};
+			};
+			buildConfigurationList = D13728E5EA5DF8C12C0A3926;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				Base,
+			);
+			mainGroup = 016EDE7A608F97DF5644A052;
+			productRefGroup = 502C742EE7CD6A049C21A8C7;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A9868506653ED0CA223AA576,
+				634C8C8A1F2C334FA207F08A,
+			);
+		};
+		3E2BB925ACB7681AD9A27B95 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A3823423A263498AC70837D0 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4381D5B85D8A8CD83419C24C = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				561F994031220F07BFC75052,
+				19F7D6ECB56FA4EE607C1251,
+				107D0B9F6C803C08ADD7D5C1,
+				C70A3FE3A0759E136DD3C238,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95922C79B47C4864D89B20EB = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B92D4D5E4CC2E5EC210C99CC,
+				F4A86719C94DD6540EE1EEA2,
+				FD4F27403D72FA37C8B2BECC,
+				BEEFAEBCA62E2C900DC4645D,
+				2EED236196318C5F6B6970C0,
+				9D5D204F9A539C58F47412E1,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1DEB3B587D4B543F0D402991 = {
+			isa = PBXTargetDependency;
+			target = A9868506653ED0CA223AA576;
+			targetProxy = 190B433961DBE138DCD17D6E;
+		};
+		1D843F8067D29A4D25EC013A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = probe.finger.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Fingerprobe;
+				SWIFT_OBJC_BRIDGING_HEADER = UITests/Handspiel.h;
+			};
+			name = Debug;
+		};
+		20C797C7B0E628E47F8594F2 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Fingerprobe;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = probe.finger;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		442585216143D14994A91B01 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGNING_REQUIRED = NO;
+				DEVELOPMENT_TEAM = "";
+			};
+			name = Debug;
+		};
+		8E3E2F4E4A45274F6B978B8C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Fingerprobe;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = probe.finger;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		EEA437A90F73F26661A14178 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = probe.finger.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Fingerprobe;
+				SWIFT_OBJC_BRIDGING_HEADER = UITests/Handspiel.h;
+			};
+			name = Release;
+		};
+		F0DDDAFF6690E171884CC443 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGNING_REQUIRED = NO;
+				DEVELOPMENT_TEAM = "";
+			};
+			name = Release;
+		};
+		59C8ACBD77DAAB328F7C3F7A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E3E2F4E4A45274F6B978B8C,
+				20C797C7B0E628E47F8594F2,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D13728E5EA5DF8C12C0A3926 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				442585216143D14994A91B01,
+				F0DDDAFF6690E171884CC443,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FFC32370B5FD6E1EAD05A33A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1D843F8067D29A4D25EC013A,
+				EEA437A90F73F26661A14178,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+	};
+	rootObject = 7DFF8A18C990589550D8A339;
+}
