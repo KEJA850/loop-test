@@ -238,20 +238,21 @@ final class Buehne {
         case .blattZuUndNeues:
             grund.dismiss(animated: true) { [buch] in
                 buch.schreibe("dismiss fertig, present neues Blatt")
-                grund.present(Seite("Neues Blatt", buch), animated: true) { buch.schreibe("present fertig") }
+                grund.present(Seite("Neues Blatt", buch), animated: true) { buch.esSteht() }
             }
         case .seiteDarueber, .unterSeite: zeigeDarueber(.fullScreen, grund)
         case .blattDarueber, .unterBlatt: zeigeDarueber(.pageSheet, grund)
         case .frageDarueber, .unterFrage:
             let frage = UIAlertController(title: "Frage", message: "Eine Frage liegt darüber.", preferredStyle: .alert)
             frage.addAction(UIAlertAction(title: "Gut", style: .default, handler: nil))
-            grund.present(frage, animated: true) { [buch] in buch.schreibe("present fertig") }
+            grund.present(frage, animated: true) { [buch] in buch.esSteht() }
         case .fensterDarueber, .unterFenster:
             let neues = Meldefenster(szene, "Decke", buch)
             neues.windowLevel = .alert
             neues.rootViewController = Seite("Decke", buch)
             neues.makeKeyAndVisible()
             decke = neues
+            buch.esSteht()
         case .flaecheWeg: knopf.removeFromSuperview()
         case .flaecheVersteckt: knopf.isHidden = true
         case .flaecheTaub: knopf.isUserInteractionEnabled = false
@@ -263,7 +264,7 @@ final class Buehne {
     private func zeigeDarueber(_ wie: UIModalPresentationStyle, _ grund: Seite) {
         let darueber = Seite("Darüber", buch)
         darueber.modalPresentationStyle = wie
-        grund.present(darueber, animated: true) { [buch] in buch.schreibe("present fertig") }
+        grund.present(darueber, animated: true) { [buch] in buch.esSteht() }
     }
 
     private func liesVor() {
@@ -298,7 +299,8 @@ final class Buehne {
             if lage == .zeichen { buch.schliesseZahl() }
             return
         case .haengt:
-            guard geschahUm != nil, !buch.liegt, buch.stille > 4 else { return }
+            // Der vierte Finger kommt erst, wenn der Test gesehen hat, dass die App wieder läuft.
+            guard geschahUm != nil, !buch.liegt, buch.stille > (buch.runde.beruehrungen.count >= 4 ? 1 : 30) else { return }
         case .unterSeite, .unterBlatt, .unterFrage, .unterFenster:
             guard let geschahUm else { return }
             let darunter = buch.runde.beruehrungen.filter(\.bedeckt).count

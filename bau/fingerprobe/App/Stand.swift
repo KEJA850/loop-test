@@ -44,6 +44,8 @@ struct Runde: Codable, Equatable {
     var gerollt = 0.0
     /// Als es geschah, lag der Finger noch. Sonst ist mit dieser Runde nichts gezeigt.
     var lagDabei = false
+    /// Was darüberkommen sollte, ist ganz da.
+    var steht = false
 
     /// So oft hob ein Finger dort ab, wo die Fläche lag.
     func losgelassen(_ flaeche: String) -> Int {

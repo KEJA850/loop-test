@@ -102,6 +102,21 @@ final class Fingertests: Probefall {
     func test20FlaecheTaub() throws { try liegend(.flaecheTaub) }
     func test21AndereWurzel() throws { try liegend(.andereWurzel) }
 
+    /// Der Finger geht weg, während das Blatt noch zugeht. Meldet iOS das Loslassen dann nicht, darf der Tipp trotzdem nicht verloren gehen.
+    func test23LosWaehrendDasBlattZugeht() throws {
+        for lage in [Lage.blattZu, .seiteDarueber] {
+            starte(lage)
+            let da = try bereit()
+            try punkt(mitte("Fläche A", da)).press(forDuration: 0.8)
+            let stand = try bis("Ende der Runde", 40) { !$0.davor.isEmpty }, runde = stand.davor[0]
+            drucke(runde, stand, "kurz")
+            XCTAssertTrue(runde.lagDabei, "Es geschah erst nach dem Finger, damit ist nichts gezeigt")
+            XCTAssertEqual(runde.gezaehlt["Fläche A"] ?? 0, 1, "\(lage)")
+            XCTAssertEqual(runde.haengend, [])
+            app.terminate()
+        }
+    }
+
     /// Auf dem Blatt liegen zwei Finger, einer je Fläche, und es geht zu.
     func test22BlattZuMitZweiFingern() throws {
         let weg = try gefundenerWeg()
@@ -156,7 +171,9 @@ final class Fingertests: Probefall {
         let da = try bereit()
         let orte = try ["Fläche A", "Fläche B", "Fläche C"].map { try mitte($0, da) }
         punkt(orte[2]).tap()
-        Thread.sleep(forTimeInterval: 2)
+        // Solange es noch hereinkommt, kann iOS einen Finger verschlucken. Eine feste Pause reichte auf einem langsamen Mac nicht.
+        try bis("ganz da", 40) { $0.jetzt.steht }
+        Thread.sleep(forTimeInterval: 1)
         try spiele(orte.enumerated().map { Finger($1, 0.1 + 0.6 * Double($0), 0.2 + 0.6 * Double($0)) }, jederFuerSich: false)
         let stand = try bis("Ende der Runde", 60) { !$0.davor.isEmpty }, runde = stand.davor[0]
         drucke(runde, stand)
@@ -174,16 +191,24 @@ final class Fingertests: Probefall {
     // MARK: Zeit, Rand, Vorlesen
 
     /// Fläche C lässt A und B 1,5 Sekunden ruhen, dann hängt die App 2,5 Sekunden. Die Finger dazwischen erfährt sie erst danach.
+    ///
+    /// Pausen zwischen Fingern in einem Auftrag spielt XCTest nicht mit, sie folgen gleich aufeinander. Darum ist der letzte Finger ein eigener Auftrag.
     func test50Haenger() throws {
         starte(.haengt)
         let da = try bereit(), a = try mitte("Fläche A", da), b = try mitte("Fläche B", da), c = try mitte("Fläche C", da)
-        try spiele([Finger(c, 0.1, 0.2), Finger(a, 0.8, 0.9), Finger(b, 1.2, 1.3), Finger(b, 4.0, 4.1)], jederFuerSich: false)
-        let stand = try bis("Ende der Runde", 40) { !$0.davor.isEmpty }, runde = stand.davor[0]
+        try spiele([Finger(c, 0.1, 0.2), Finger(a, 0.3, 0.4), Finger(b, 0.5, 0.6)], jederFuerSich: false)
+        try bis("App läuft wieder", 30) { $0.jetzt.beruehrungen.count >= 3 && !$0.jetzt.beruehrungen.contains { $0.ende.isEmpty } }
+        punkt(b).tap()
+        let stand = try bis("Ende der Runde", 60) { !$0.davor.isEmpty }, runde = stand.davor[0], finger = runde.beruehrungen
         drucke(runde, stand)
-        XCTAssertEqual(runde.beruehrungen.map(\.flaeche), ["Fläche C", "Fläche A", "Fläche B", "Fläche B"])
-        let spaet = runde.beruehrungen.map(\.spaet).max() ?? 0
-        print(String(format: "FP-WERKZEUG Hänger: Die späteste Meldung war %.2f s alt", spaet))
-        XCTAssertGreaterThan(spaet, 0.5, "Kein Finger kam verspätet an, dann ist hier nichts geprüft")
+        XCTAssertEqual(finger.map(\.flaeche), ["Fläche C", "Fläche A", "Fläche B", "Fläche B"])
+        guard finger.count == 4 else { return }
+        // Zuerst, ob der Zeitplan stimmte. Sonst zeigt der Rest nichts.
+        let ruhtAb = finger[0].bis ?? 0
+        XCTAssertLessThan(finger[2].auf - ruhtAb, 1.4, "Der dritte Finger sollte in der Ruhe aufsetzen")
+        XCTAssertGreaterThan(finger[3].auf - ruhtAb, 1.6, "Der vierte Finger sollte nach der Ruhe aufsetzen")
+        print(String(format: "FP-WERKZEUG Hänger: Die späteste Meldung war %.2f s alt", finger.map(\.spaet).max() ?? 0))
+        XCTAssertGreaterThan(finger[2].spaet, 0.5, "Der dritte Finger kam nicht verspätet an, dann ist hier nichts geprüft")
         XCTAssertEqual(runde.gezaehlt["Fläche A"], 1, "Nachsichtig zählt immer")
         XCTAssertEqual(runde.gezaehlt["Fläche B"], 1, "Der Finger aus der Ruhe zählt nicht, der danach schon")
     }

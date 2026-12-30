@@ -105,6 +105,7 @@ final class BuehneTests: XCTestCase {
                 for name in ["Fläche A", "Fläche B", "Fläche C"] { try await spieler.tippe(spieler.finger(da, name)) }
                 let runde = try await spieler.bis("zu Ende") { $0.davor.count > nummer }.davor[nummer]
                 XCTAssertEqual(runde.gezaehlt, ["Fläche C": 1], "\(lage)")
+                XCTAssertTrue(runde.steht, "\(lage)")
                 XCTAssertEqual(runde.beruehrungen.map(\.bedeckt), [false, true, true, true], "\(lage)")
                 XCTAssertEqual(runde.beruehrungen.map(\.flaeche), ["Fläche C", "", "", ""], "\(lage)")
             }

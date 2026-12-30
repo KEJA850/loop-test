@@ -24,7 +24,7 @@ Eine kleine iOS-App aus neutralen Flächen, dazu Tests mit echten Berührungen i
 | `UITests/Fingertests.swift` | die Tests. `UITests/Handspiel.m` spielt mehrere Finger mit inneren Namen von XCTest |
 | `Tests/KnopfTests`, `attrappen` | dieselbe Fläche unter Linux, mit nachgemachtem UIKit |
 
-**Der Maßstab ist immer, was iOS dem Fenster meldete,** nicht, was der Test vorhatte. XCTest setzt einen zweiten Finger, der später dazukommt, manchmal doppelt auf.
+**Der Maßstab ist immer, was iOS dem Fenster meldete,** nicht, was der Test vorhatte. XCTest setzt einen zweiten Finger, der später dazukommt, manchmal doppelt auf, und lässt Pausen zwischen Fingern in einem Auftrag weg.
 
 **Rot wird ein Test nur aus zwei Gründen:** Eine Fläche zählt falsch, oder der Finger kam gar nicht so an, dass etwas gezeigt wäre. Übersprungen wird nichts. Was iOS von sich aus macht, wird nur aufgeschrieben.
 

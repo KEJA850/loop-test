@@ -68,6 +68,7 @@ FEHLER = [
     (M, "        for nummer in offen.keys.sorted() { schreibe(\"Finger \\(nummer): iOS meldete kein Ende\") }\n        offen = [:]\n", ""),
     (M, "        guard offen[nummer] == nil else { return }\n", ""),
     (M, "runde.lagDabei = liegt", "runde.lagDabei = false"),
+    (M, "runde.steht = true", "runde.steht = false"),
     (B, "case .flaecheWeg: knopf.removeFromSuperview()", "case .flaecheWeg: break"),
     (B, "ausgeloest = true\n        spaeter(Self.danach)", "spaeter(Self.danach)"),
     (B, "        buch.bedeckt = false\n", ""),

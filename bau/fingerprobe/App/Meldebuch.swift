@@ -51,6 +51,11 @@ final class Meldebuch: Fingerempfaenger {
         schreibe("jetzt: \(was), Finger liegt: \(liegt ? "ja" : "nein")")
     }
 
+    func esSteht() {
+        runde.steht = true
+        schreibe("present fertig")
+    }
+
     func schreibe(_ text: String) {
         // Eine Grenze, damit eine Schleife von Meldungen das Schild nicht sprengt.
         guard runde.zeilen.count < 400 else { return }
@@ -83,7 +88,7 @@ final class Meldebuch: Fingerempfaenger {
         runde.beruehrungen.append(Beruehrung(
             finger: nummer, flaeche: knopf?.name ?? "", x: Double(ort.x), y: Double(ort.y), auf: finger.timestamp - start, spaet: spaet, bedeckt: bedeckt
         ))
-        schreibe("Fenster „\(fenstername)“: Finger \(nummer) began auf \(knopf.map { "„" + $0.name + "“" } ?? "keiner Fläche"), \(Int(spaet * 1000)) ms alt")
+        schreibe("Fenster „\(fenstername)“: Finger \(nummer) began auf \(knopf.map { "„" + $0.name + "“" } ?? "keiner Fläche") bei \(Int(ort.x)), \(Int(ort.y)), \(Int(spaet * 1000)) ms alt")
         if let knopf { beimAufsetzen(knopf.name) }
     }
 
